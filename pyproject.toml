@@ -50,6 +50,7 @@ dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "ruff>=0.1.0",
+    "correspond>=0.0.8",  # the contract test in tests/test_contract_correspond.py needs it
 ]
 docs = [
     "sphinx>=6.0",
