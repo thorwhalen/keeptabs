@@ -1,4 +1,4 @@
-> built 2026-11-21 18:08 UTC from 04fe7d5 (main) · keeptabs 0.0.1. Details: build_info.json
+> built 2026-12-05 16:53 UTC from 5cdea2c (main) · keeptabs 0.0.2. Details: build_info.json
 
 # index.html.md
 
@@ -1376,18 +1376,16 @@ The current time, timezone-aware, in UTC.
 
 # About this build
 
-This documentation was built on **2026-11-21 18:08 UTC** from commit <a href="https://github.com/thorwhalen/keeptabs/commit/04fe7d59f77649226a3ceef4a2f38915c661523a"><code>04fe7d5</code></a> on branch <code>main</code>, for **keeptabs 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 16:53 UTC** from commit <a href="https://github.com/thorwhalen/keeptabs/commit/5cdea2cd3f7ad3963d5942be47b527571de8e09c"><code>5cdea2c</code></a> on branch <code>main</code>, for **keeptabs 0.0.2** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.1) is behind the latest release on PyPI (0.0.2): `pip install keeptabs` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/keeptabs/commit/04fe7d59f77649226a3ceef4a2f38915c661523a"><code>04fe7d59f77649226a3ceef4a2f38915c661523a</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/keeptabs/commit/5cdea2cd3f7ad3963d5942be47b527571de8e09c"><code>5cdea2cd3f7ad3963d5942be47b527571de8e09c</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -1398,15 +1396,15 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/keeptabs</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/keeptabs/actions/runs/44933746944">44933746944</a>  |
+| Run          | <a href="https://github.com/thorwhalen/keeptabs/actions/runs/47544519401">47544519401</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>04fe7d59f77649226a3ceef4a2f38915c661523a</code> (in the history of the built commit) |
+| Event commit | <code>5cdea2cd3f7ad3963d5942be47b527571de8e09c</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -1425,14 +1423,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/keeptabs/0.0.2/">0.0.2</a>, newer than the documented version (0.0.1).
+Latest release: <a href="https://pypi.org/project/keeptabs/0.0.2/">0.0.2</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/keeptabs && cd keeptabs
-git checkout 04fe7d59f77649226a3ceef4a2f38915c661523a
-pip install "epythet==0.2.23"
+git checkout 5cdea2cd3f7ad3963d5942be47b527571de8e09c
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
