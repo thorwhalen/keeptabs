@@ -37,7 +37,9 @@ EUROPEPMC_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PUBMED_URL = "https://pubmed.ncbi.nlm.nih.gov"
 DOI_URL = "https://doi.org"
 OVERLAP_DAYS = 1
-OPENALEX_OVERLAP_DAYS = 14  # OpenAlex often indexes a work weeks after its publication date
+OPENALEX_OVERLAP_DAYS = (
+    14  # OpenAlex often indexes a work weeks after its publication date
+)
 SAFETY_MAX_ITEMS = 1000  # what one fetch may take once a date cursor bounds it
 SUMMARY_CHARS = 2000
 OPENALEX_MAX_PER_PAGE = 200
@@ -83,7 +85,8 @@ def _json(url, http_get):
         retry = (reply.headers or {}).get("retry-after")
         host = urlparse(url).netloc
         raise RuntimeError(
-            f"{host} answered HTTP {reply.status}" + (f" (retry after {retry}s)" if retry else "")
+            f"{host} answered HTTP {reply.status}"
+            + (f" (retry after {retry}s)" if retry else "")
         )
     return json.loads(reply.body)
 
@@ -109,9 +112,7 @@ def _abstract_from_inverted_index(index) -> str:
     return " ".join(positions[i] for i in sorted(positions))
 
 
-def fetch_openalex(
-    source, *, state, http_get=_http_get, env=os.environ, today=_today
-):
+def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_today):
     """The newest OpenAlex works matching the filter ``source['target']``."""
     today = today()
     since = _since(state, today, overlap=OPENALEX_OVERLAP_DAYS)
@@ -147,7 +148,9 @@ def fetch_openalex(
                     "url": work.get("doi") or work.get("id"),
                     "title": strip_html(work.get("display_name") or ""),
                     "summary": strip_html(
-                        _abstract_from_inverted_index(work.get("abstract_inverted_index"))
+                        _abstract_from_inverted_index(
+                            work.get("abstract_inverted_index")
+                        )
                     )[:SUMMARY_CHARS],
                     "published": work.get("publication_date"),
                     "author": ", ".join(a for a in authors if a) or None,
@@ -159,7 +162,11 @@ def fetch_openalex(
                 }
             )
         next_cursor = (reply.get("meta") or {}).get("next_cursor")
-        if not next_cursor or next_cursor == params["cursor"] or not reply.get("results"):
+        if (
+            not next_cursor
+            or next_cursor == params["cursor"]
+            or not reply.get("results")
+        ):
             break
         params["cursor"] = next_cursor
     return [i for i in items if i["url"]][:limit], _next_state(state, today)
@@ -284,7 +291,8 @@ def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_to
                 "url": _doi_url(doi) or f"{PUBMED_URL}/{pmid}/",
                 "title": strip_html(record.get("title") or ""),
                 "summary": "",
-                "published": _pubmed_date(record.get("sortpubdate")) or record.get("pubdate"),
+                "published": _pubmed_date(record.get("sortpubdate"))
+                or record.get("pubdate"),
                 "author": ", ".join(a for a in authors if a) or None,
                 "guid": f"pmid:{pmid}",
                 "extra": {
@@ -332,9 +340,9 @@ def fetch_europepmc(source, *, state, http_get=_http_get, env=os.environ, today=
                     "author": strip_html(record.get("authorString") or "") or None,
                     "guid": f"{record['source']}:{record['id']}",
                     "extra": {
-                        "venue": ((record.get("journalInfo") or {}).get("journal") or {}).get(
-                            "title"
-                        ),
+                        "venue": (
+                            (record.get("journalInfo") or {}).get("journal") or {}
+                        ).get("title"),
                         "open_access": record.get("isOpenAccess") == "Y",
                     },
                 }
