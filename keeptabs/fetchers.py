@@ -258,3 +258,12 @@ DEFAULT_FETCHERS = {
     "news_search": fetch_news_search,
     "email": fetch_email,
 }
+
+
+def _add_scholarly_kinds():
+    from keeptabs.scholarly import SCHOLARLY_FETCHERS
+
+    DEFAULT_FETCHERS.update(SCHOLARLY_FETCHERS)
+
+
+_add_scholarly_kinds()

@@ -1,0 +1,54 @@
+{
+ "version": "6.9",
+ "hitCount": 69,
+ "nextCursorMark": "AoJ43PmGo6IDKDU3MDc0Mjg0",
+ "nextPageUrl": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=%22music+therapy%22+AND+FIRST_IDATE%3A%5B2026-11-25+TO+*%5D&cursorMark=AoJ43PmGo6IDKDU3MDc0Mjg0&resultType=core&pageSize=2&sort=FIRST_IDATE_D+desc&format=json",
+ "request": {
+  "queryString": "\"music therapy\" AND FIRST_IDATE:[2026-11-25 TO *]",
+  "resultType": "core",
+  "cursorMark": "*",
+  "pageSize": 2,
+  "sort": "FIRST_IDATE_D desc",
+  "synonym": false
+ },
+ "resultList": {
+  "result": [
+   {
+    "id": "43138911",
+    "source": "MED",
+    "pmid": "43138911",
+    "doi": "10.1016/j.earlhumdev.2026.106731",
+    "title": "Music therapy in the NICU is Associated with more frequent parental-led infant-directed singing after discharge- A prospective observational cohort study. ",
+    "authorString": "Epstein S, Gilder K, Noy-Kalderon G, Simmonds A, Yakubovich D, Litig E, Grinblatt E, Arnon S.",
+    "journalInfo": {
+     "journal": {
+      "title": "Early human development"
+     }
+    },
+    "abstractText": "Individual music therapy (IMT) in the neonatal intensive care unit (NICU) increasingly emphasizes parents as primary agents of musical interaction through supported infant-directed singing (IDS), fostering early communication and co-regulation. However, little is known about parents' independent use of IDS after discharge. This prospective observational cohort study examined parents' independent use of IDS following NICU-based IMT. A total of 127 preterm infants (<32\u202fweeks' gestation) and their parents were followed monthly for six months after discharge to assess frequency IDS use at home, an",
+    "isOpenAccess": "N",
+    "citedByCount": 0,
+    "firstPublicationDate": "2026-12-02",
+    "firstIndexDate": "2026-12-05"
+   },
+   {
+    "id": "43138796",
+    "source": "MED",
+    "pmid": "43138796",
+    "doi": "10.1016/j.evalprogplan.2026.102847",
+    "title": "Guzheng five-element music therapy intervention and sleep-related mental restoration: Experiential appraisal and EEG evidence across varying stress and insomnia levels. ",
+    "authorString": "Si Y, Ho HY.",
+    "journalInfo": {
+     "journal": {
+      "title": "Evaluation and program planning"
+     }
+    },
+    "abstractText": "This study investigated the psychophysiological and experiential effects of Five-Element Music Therapy (FEMT), delivered through live guzheng performance, on sleep-related mental restoration among individuals with varying severities of stress and insomnia. 66 adult participants underwent the one-hour therapy session, with outcomes assessed via pre- and post-intervention EEG attention and meditation parameters of the MindWave Mobile, evaluations of music likeability, perceived effectiveness, and continuation and recommendation intentions (C&RI). The music was performed improvisationally by a pr",
+    "isOpenAccess": "N",
+    "citedByCount": 0,
+    "firstPublicationDate": "2026-11-26",
+    "firstIndexDate": "2026-12-05"
+   }
+  ]
+ }
+}

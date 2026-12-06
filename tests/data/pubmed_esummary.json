@@ -1,0 +1,120 @@
+{
+ "header": {
+  "type": "esummary",
+  "version": "0.3"
+ },
+ "result": {
+  "uids": [
+   "43138911",
+   "43138796"
+  ],
+  "43138911": {
+   "uid": "43138911",
+   "pubdate": "2026 Dec 2",
+   "epubdate": "2026 Dec 2",
+   "source": "Early Hum Dev",
+   "authors": [
+    {
+     "name": "Epstein S",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Gilder K",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Noy-Kalderon G",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Simmonds A",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Yakubovich D",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Litig E",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Grinblatt E",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Arnon S",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "title": "Music therapy in the NICU is Associated with more frequent parental-led infant-directed singing after discharge- A prospective observational cohort study.",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "43138911"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1016/j.earlhumdev.2026.106731"
+    },
+    {
+     "idtype": "pii",
+     "idtypen": 4,
+     "value": "S0378-3782(26)00257-4"
+    }
+   ],
+   "fulljournalname": "Early human development",
+   "elocationid": "doi: 10.1016/j.earlhumdev.2026.106731",
+   "sortpubdate": "2026/12/02 00:00"
+  },
+  "43138796": {
+   "uid": "43138796",
+   "pubdate": "2026 Nov 26",
+   "epubdate": "2026 Nov 26",
+   "source": "Eval Program Plann",
+   "authors": [
+    {
+     "name": "Si Y",
+     "authtype": "Author",
+     "clusterid": ""
+    },
+    {
+     "name": "Ho HY",
+     "authtype": "Author",
+     "clusterid": ""
+    }
+   ],
+   "title": "Guzheng five-element music therapy intervention and sleep-related mental restoration: Experiential appraisal and EEG evidence across varying stress and insomnia levels.",
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "idtypen": 1,
+     "value": "43138796"
+    },
+    {
+     "idtype": "doi",
+     "idtypen": 3,
+     "value": "10.1016/j.evalprogplan.2026.102847"
+    },
+    {
+     "idtype": "pii",
+     "idtypen": 4,
+     "value": "S0149-7189(26)00097-2"
+    }
+   ],
+   "fulljournalname": "Evaluation and program planning",
+   "elocationid": "doi: 10.1016/j.evalprogplan.2026.102847",
+   "sortpubdate": "2026/11/26 00:00"
+  }
+ }
+}

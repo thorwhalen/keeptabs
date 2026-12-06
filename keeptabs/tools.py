@@ -245,7 +245,7 @@ def add_source(
     source_id: str = None,
     rootdir: str = None,
 ) -> dict:
-    """Add a source to a watch, or replace the one with the same id. `target` is the feed URL, the search query, the `owner/name` repository or the newsletter sender address, by `kind` (feed, arxiv, github_releases, hackernews, news_search, email; any other kind needs its own fetcher at run time). `keep_all` keeps every item without a keyword match, for a source already dedicated to the topic."""
+    """Add a source to a watch, or replace the one with the same id. `target` is the feed URL, the search query, the `owner/name` repository or the newsletter sender address, by `kind` (feed, arxiv, github_releases, hackernews, news_search, email, openalex, crossref, pubmed, europepmc; any other kind needs its own fetcher at run time). `keep_all` keeps every item without a keyword match, for a source already dedicated to the topic."""
     specs, spec = _load(watch_id, rootdir)
     source = {"kind": kind, target_field(kind): target, "keep_all": keep_all}
     source.update(
