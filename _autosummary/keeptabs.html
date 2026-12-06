@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -415,7 +415,7 @@ and match what is new, and ask “what’s new” whenever you like.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.escape_text" title="keeptabs.escape_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">escape_text</span></code></a>(text)</p></td>
 <td><p>Text that renders as itself, on one line, in Markdown and in HTML: no link, tag, mention, heading or emphasis of its own.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.http_get" title="keeptabs.http_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_get</span></code></a>(url, *[, etag, last_modified, timeout])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.http_get" title="keeptabs.http_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_get</span></code></a>(url, *[, etag, last_modified, ...])</p></td>
 <td><p>GET a URL politely: identified, and conditional when validators are known.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.keyword_matcher" title="keeptabs.keyword_matcher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyword_matcher</span></code></a>(item, spec, *[, mall])</p></td>
@@ -529,8 +529,12 @@ tag, mention, heading or emphasis of its own.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="keeptabs.http_get">
-<span class="sig-prename descclassname"><span class="pre">keeptabs.</span></span><span class="sig-name descname"><span class="pre">http_get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">etag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_modified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#http_get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.http_get" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">keeptabs.</span></span><span class="sig-name descname"><span class="pre">http_get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">etag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_modified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#http_get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.http_get" title="Link to this definition">#</a></dt>
 <dd><p>GET a URL politely: identified, and conditional when validators are known.</p>
+<p><code class="docutils literal notranslate"><span class="pre">headers</span></code> adds or replaces request headers (an <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> for a service
+that needs credentials); <code class="docutils literal notranslate"><span class="pre">data</span></code> (bytes) makes the request a POST with that body,
+for the token call of an OAuth service. A fetcher passes either one **only when it
+needs it**, so an <code class="docutils literal notranslate"><span class="pre">http_get</span></code> that predates them keeps working for every other kind.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="keeptabs.fetchers.html#keeptabs.fetchers.Response" title="keeptabs.fetchers.Response"><code class="xref py py-class docutils literal notranslate"><span class="pre">Response</span></code></a></span></p>
@@ -737,7 +741,7 @@ digest already reported is not reported again.</p>
 <td><p>Deciding whether an item belongs to a watch, and to which part of it.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="keeptabs.scholarly.html#module-keeptabs.scholarly" title="keeptabs.scholarly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scholarly</span></code></a></p></td>
-<td><p>Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.</p></td>
+<td><p>Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.spec.html#module-keeptabs.spec" title="keeptabs.spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec</span></code></a></p></td>
 <td><p>The watch specification: what one tracked area is, and how it is watched.</p></td>

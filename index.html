@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=47de8214"></script>
+    <script src="_static/documentation_options.js?v=8c5712d9"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -436,10 +436,14 @@ keeptabs<span class="w"> </span>tick<span class="w"> </span>--watch<span class="
 <td><p>a Europe PMC query</p></td>
 <td><p>newest by first index date; preprints and open-access status; no key</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">epo_ops</span></code></p></td>
+<td><p>an <a class="reference external" href="https://developers.epo.org">EPO Open Patent Services</a> CQL query, e.g. <code class="docutils literal notranslate"><span class="pre">ta=(music</span> <span class="pre">and</span> <span class="pre">synthesis)</span></code></p></td>
+<td><p>patent documents by publication date (the first fetch looks back 30 days; OPS cannot sort); needs <code class="docutils literal notranslate"><span class="pre">EPO_OPS_KEY</span></code> and <code class="docutils literal notranslate"><span class="pre">EPO_OPS_SECRET</span></code> (a free registration; yours to do)</p></td>
+</tr>
 </tbody>
 </table>
 </div>
-<p>The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at <code class="docutils literal notranslate"><span class="pre">max_items</span></code>. A patent source (EPO Open Patent Services, which needs registration) is not built in: add one through the <code class="docutils literal notranslate"><span class="pre">fetchers=</span></code> argument of <code class="docutils literal notranslate"><span class="pre">tick</span></code>.</p>
+<p>The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at <code class="docutils literal notranslate"><span class="pre">max_items</span></code>. <code class="docutils literal notranslate"><span class="pre">epo_ops</span></code> is the one kind that needs credentials (an OAuth token call; the key and secret go to the token endpoint only). A fetcher of your own can send request headers or a POST body through <code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">headers=...,</span> <span class="pre">data=...)</span></code>; pass them only when needed, so an <code class="docutils literal notranslate"><span class="pre">http_get</span></code> that predates them keeps working for the other kinds.</p>
 <p>Some things only you can do, such as subscribing to a newsletter or providing a key. An agent records them with <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">add-action</span></code>, the sources that depend on them are skipped until <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">resolve-action</span></code>, and <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">pending</span></code> lists what is waiting on you.</p>
 </section>
 <section id="asking">
@@ -567,7 +571,7 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 01:32 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241">6cd28fa</a> (main) · keeptabs 0.0.3 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 07:13 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/1f59317f0a82292781ae1f128a510ee4af56ab8c">1f59317</a> (main) · keeptabs 0.0.4 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

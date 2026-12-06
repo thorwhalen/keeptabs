@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -402,7 +402,11 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">source</span></code> is one normalized source record of a spec,</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">state</span></code> is what the fetcher stored last time (validators, cursors),</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">http_get</span></code> is the one door to the network, so tests and other HTTP clients
-replace it with a single argument,</p></li>
+replace it with a single argument. Its contract: <code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">*,</span> <span class="pre">etag=None,</span>
+<span class="pre">last_modified=None,</span> <span class="pre">timeout=...,</span> <span class="pre">headers=None,</span> <span class="pre">data=None)</span> <span class="pre">-&gt;</span> <span class="pre">Response</span></code>; a fetcher
+passes <code class="docutils literal notranslate"><span class="pre">headers</span></code> (credentials) or <code class="docutils literal notranslate"><span class="pre">data</span></code> (a POST body) only when it needs them,
+so a replacement that predates them still serves every other kind. A replacement
+must not log those arguments: they can hold a credential,</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">items</span></code> are raw item dicts with at least <code class="docutils literal notranslate"><span class="pre">url</span></code> and <code class="docutils literal notranslate"><span class="pre">title</span></code>.</p></li>
 </ul>
 <p><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_FETCHERS</span></code> maps a source kind to its fetcher. Pass your own mapping
@@ -434,7 +438,7 @@ escaped again where it is rendered (<a class="reference internal" href="keeptabs
 <tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_news_search" title="keeptabs.fetchers.fetch_news_search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_news_search</span></code></a>(source, *, state[, http_get])</p></td>
 <td><p>News articles matching <code class="docutils literal notranslate"><span class="pre">source['query']</span></code>, through Google News RSS.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.http_get" title="keeptabs.fetchers.http_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_get</span></code></a>(url, *[, etag, last_modified, timeout])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.http_get" title="keeptabs.fetchers.http_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_get</span></code></a>(url, *[, etag, last_modified, ...])</p></td>
 <td><p>GET a URL politely: identified, and conditional when validators are known.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.strip_html" title="keeptabs.fetchers.strip_html"><code class="xref py py-obj docutils literal notranslate"><span class="pre">strip_html</span></code></a>(text)</p></td>
@@ -516,8 +520,12 @@ cursor is the time of the newest message seen.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="keeptabs.fetchers.http_get">
-<span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">http_get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">etag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_modified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#http_get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.http_get" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">http_get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">etag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_modified</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#http_get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.http_get" title="Link to this definition">#</a></dt>
 <dd><p>GET a URL politely: identified, and conditional when validators are known.</p>
+<p><code class="docutils literal notranslate"><span class="pre">headers</span></code> adds or replaces request headers (an <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> for a service
+that needs credentials); <code class="docutils literal notranslate"><span class="pre">data</span></code> (bytes) makes the request a POST with that body,
+for the token call of an OAuth service. A fetcher passes either one **only when it
+needs it**, so an <code class="docutils literal notranslate"><span class="pre">http_get</span></code> that predates them keeps working for every other kind.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#keeptabs.fetchers.Response" title="keeptabs.fetchers.Response"><code class="xref py py-class docutils literal notranslate"><span class="pre">Response</span></code></a></span></p>

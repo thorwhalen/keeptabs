@@ -9,6 +9,7 @@ keeptabs.scholarly
    .. autosummary::
    
       fetch_crossref
+      fetch_epo_ops
       fetch_europepmc
       fetch_openalex
       fetch_pubmed

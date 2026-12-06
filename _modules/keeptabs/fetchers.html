@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -719,7 +719,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">- ``source`` is one normalized source record of a spec,</span>
 <span class="sd">- ``state`` is what the fetcher stored last time (validators, cursors),</span>
 <span class="sd">- ``http_get`` is the one door to the network, so tests and other HTTP clients</span>
-<span class="sd">  replace it with a single argument,</span>
+<span class="sd">  replace it with a single argument. Its contract: ``http_get(url, *, etag=None,</span>
+<span class="sd">  last_modified=None, timeout=..., headers=None, data=None) -&gt; Response``; a fetcher</span>
+<span class="sd">  passes ``headers`` (credentials) or ``data`` (a POST body) only when it needs them,</span>
+<span class="sd">  so a replacement that predates them still serves every other kind. A replacement</span>
+<span class="sd">  must not log those arguments: they can hold a credential,</span>
 <span class="sd">- ``items`` are raw item dicts with at least ``url`` and ``title``.</span>
 
 <span class="sd">:data:`DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping</span>
@@ -767,15 +771,31 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="http_get">
 <a class="viewcode-back" href="../../_autosummary/keeptabs.fetchers.html#keeptabs.http_get">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">http_get</span><span class="p">(</span>
-    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">etag</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">last_modified</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">HTTP_TIMEOUT_SECONDS</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">etag</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">last_modified</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="n">HTTP_TIMEOUT_SECONDS</span><span class="p">,</span>
+    <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">data</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Response</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""GET a URL politely: identified, and conditional when validators are known."""</span>
-    <span class="n">headers</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="n">USER_AGENT</span><span class="p">,</span> <span class="s2">"Accept"</span><span class="p">:</span> <span class="s2">"*/*"</span><span class="p">}</span>
+<span class="w">    </span><span class="sd">"""GET a URL politely: identified, and conditional when validators are known.</span>
+
+<span class="sd">    ``headers`` adds or replaces request headers (an ``Authorization`` for a service</span>
+<span class="sd">    that needs credentials); ``data`` (bytes) makes the request a POST with that body,</span>
+<span class="sd">    for the token call of an OAuth service. A fetcher passes either one **only when it</span>
+<span class="sd">    needs it**, so an ``http_get`` that predates them keeps working for every other kind.</span>
+<span class="sd">    """</span>
+    <span class="n">sent</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="n">USER_AGENT</span><span class="p">,</span> <span class="s2">"Accept"</span><span class="p">:</span> <span class="s2">"*/*"</span><span class="p">}</span>
     <span class="k">if</span> <span class="n">etag</span><span class="p">:</span>
-        <span class="n">headers</span><span class="p">[</span><span class="s2">"If-None-Match"</span><span class="p">]</span> <span class="o">=</span> <span class="n">etag</span>
+        <span class="n">sent</span><span class="p">[</span><span class="s2">"If-None-Match"</span><span class="p">]</span> <span class="o">=</span> <span class="n">etag</span>
     <span class="k">if</span> <span class="n">last_modified</span><span class="p">:</span>
-        <span class="n">headers</span><span class="p">[</span><span class="s2">"If-Modified-Since"</span><span class="p">]</span> <span class="o">=</span> <span class="n">last_modified</span>
-    <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
+        <span class="n">sent</span><span class="p">[</span><span class="s2">"If-Modified-Since"</span><span class="p">]</span> <span class="o">=</span> <span class="n">last_modified</span>
+    <span class="n">secret</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"authorization"</span><span class="p">}</span>
+    <span class="n">sent</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">secret</span><span class="p">})</span>
+    <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">sent</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">secret</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>  <span class="c1"># never forwarded along a redirect, to another host</span>
+        <span class="n">request</span><span class="o">.</span><span class="n">add_unredirected_header</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">reply</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>

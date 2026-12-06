@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.3" />
+  <meta name="docsearch:version" content="0.0.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -712,7 +712,7 @@ window.runMermaid = runMermaid;</script>
                 <article class="bd-article">
                   
   <h1>Source code for keeptabs.scholarly</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.</span>
+<span></span><span class="sd">"""Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.</span>
 
 <span class="sd">Each fetcher follows the fetcher contract of :mod:`keeptabs.fetchers`</span>
 <span class="sd">(``fetch(source, *, state, http_get) -&gt; (items, state)``) and keeps one date in its</span>
@@ -726,20 +726,26 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">- ``openalex``: an OpenAlex ``filter`` string, e.g. ``primary_topic.id:T11309``;</span>
 <span class="sd">- ``crossref``: a Crossref ``filter`` string, e.g. ``container-title:Computer Music Journal``;</span>
 <span class="sd">- ``pubmed``: a PubMed query, e.g. ``"music therapy"[Title/Abstract]``;</span>
-<span class="sd">- ``europepmc``: a Europe PMC query, e.g. ``"music therapy" AND OPEN_ACCESS:y``.</span>
+<span class="sd">- ``europepmc``: a Europe PMC query, e.g. ``"music therapy" AND OPEN_ACCESS:y``;</span>
+<span class="sd">- ``epo_ops``: an EPO Open Patent Services CQL query, e.g. ``ta=(music and synthesis)``.</span>
 
 <span class="sd">Keys and contact addresses come from the environment (``env=``), never from a spec,</span>
 <span class="sd">and every one is optional: ``OPENALEX_API_KEY`` and ``OPENALEX_MAILTO`` (a larger</span>
 <span class="sd">daily budget), ``CROSSREF_MAILTO`` (Crossref's polite pool), ``NCBI_API_KEY``</span>
-<span class="sd">(10 requests per second instead of 3). The services' replies are other people's</span>
+<span class="sd">(10 requests per second instead of 3). ``epo_ops`` is the exception: it needs</span>
+<span class="sd">``EPO_OPS_KEY`` and ``EPO_OPS_SECRET`` (registration at developers.epo.org), sent</span>
+<span class="sd">only to the token endpoint, and a fetch without them says so. The services' replies are other people's</span>
 <span class="sd">text: it is stripped of markup here and escaped again where it is rendered.</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span><span class="p">,</span> <span class="n">urlencode</span><span class="p">,</span> <span class="n">urlparse</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.fetchers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.fetchers</span><span class="w"> </span><span class="kn">import</span> <span class="n">http_get</span> <span class="k">as</span> <span class="n">_http_get</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.fetchers</span><span class="w"> </span><span class="kn">import</span> <span class="n">strip_html</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.spec</span><span class="w"> </span><span class="kn">import</span> <span class="n">target_field</span>
@@ -748,16 +754,24 @@ window.runMermaid = runMermaid;</script>
 <span class="n">CROSSREF_API</span> <span class="o">=</span> <span class="s2">"https://api.crossref.org/works"</span>
 <span class="n">EUTILS</span> <span class="o">=</span> <span class="s2">"https://eutils.ncbi.nlm.nih.gov/entrez/eutils"</span>
 <span class="n">EUROPEPMC_API</span> <span class="o">=</span> <span class="s2">"https://www.ebi.ac.uk/europepmc/webservices/rest/search"</span>
+<span class="n">EPO_OPS_TOKEN_API</span> <span class="o">=</span> <span class="s2">"https://ops.epo.org/3.2/auth/accesstoken"</span>
+<span class="n">EPO_OPS_SEARCH_API</span> <span class="o">=</span> <span class="s2">"https://ops.epo.org/3.2/rest-services/published-data/search/biblio"</span>
+<span class="n">ESPACENET_URL</span> <span class="o">=</span> <span class="s2">"https://worldwide.espacenet.com/patent/search"</span>
 <span class="n">PUBMED_URL</span> <span class="o">=</span> <span class="s2">"https://pubmed.ncbi.nlm.nih.gov"</span>
 <span class="n">DOI_URL</span> <span class="o">=</span> <span class="s2">"https://doi.org"</span>
 <span class="n">OVERLAP_DAYS</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">OPENALEX_OVERLAP_DAYS</span> <span class="o">=</span> <span class="mi">14</span>  <span class="c1"># OpenAlex often indexes a work weeks after its publication date</span>
+<span class="n">OPENALEX_OVERLAP_DAYS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="mi">14</span>  <span class="c1"># OpenAlex often indexes a work weeks after its publication date</span>
+<span class="p">)</span>
 <span class="n">SAFETY_MAX_ITEMS</span> <span class="o">=</span> <span class="mi">1000</span>  <span class="c1"># what one fetch may take once a date cursor bounds it</span>
 <span class="n">SUMMARY_CHARS</span> <span class="o">=</span> <span class="mi">2000</span>
 <span class="n">OPENALEX_MAX_PER_PAGE</span> <span class="o">=</span> <span class="mi">200</span>
 <span class="n">CROSSREF_MAX_ROWS</span> <span class="o">=</span> <span class="mi">1000</span>
 <span class="n">EUROPEPMC_MAX_PAGE</span> <span class="o">=</span> <span class="mi">1000</span>
 <span class="n">PUBMED_MAX_RETMAX</span> <span class="o">=</span> <span class="mi">200</span>
+<span class="n">EPO_OPS_MAX_RANGE</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># documents one biblio search request may return</span>
+<span class="n">EPO_OPS_MAX_POSITION</span> <span class="o">=</span> <span class="mi">2000</span>  <span class="c1"># OPS returns nothing past this result position</span>
+<span class="n">EPO_OPS_FIRST_LOOKBACK_DAYS</span> <span class="o">=</span> <span class="mi">30</span>  <span class="c1"># OPS cannot sort: the first fetch asks for this window</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_today</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">date</span><span class="p">:</span>
@@ -789,16 +803,42 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">state</span><span class="p">,</span> <span class="s2">"since"</span><span class="p">:</span> <span class="n">today</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()}</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_json</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">http_get</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The JSON reply to a GET. A non-200 status is an error that names the host, never</span>
-<span class="sd">    the URL (it can carry a key); ``Retry-After`` is passed on."""</span>
-    <span class="n">reply</span> <span class="o">=</span> <span class="n">http_get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
-        <span class="n">retry</span> <span class="o">=</span> <span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"retry-after"</span><span class="p">)</span>
-        <span class="n">host</span> <span class="o">=</span> <span class="n">urlparse</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">netloc</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2"> answered HTTP </span><span class="si">{</span><span class="n">reply</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (retry after </span><span class="si">{</span><span class="n">retry</span><span class="si">}</span><span class="s2">s)"</span> <span class="k">if</span> <span class="n">retry</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">http_get</span><span class="p">,</span> <span class="o">**</span><span class="n">request</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``http_get(url, **request)`` (``request``: extra arguments, passed only when</span>
+<span class="sd">    given), with an HTTP error status returned as a reply instead of raised: the stock</span>
+<span class="sd">    ``http_get`` raises on every status but 304, which would hide the headers a service</span>
+<span class="sd">    explains itself with (``Retry-After``, a rejection reason)."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">http_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="o">**</span><span class="n">request</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">urllib</span><span class="o">.</span><span class="n">error</span><span class="o">.</span><span class="n">HTTPError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001 - the status is what matters</span>
+            <span class="n">body</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span>
+        <span class="k">return</span> <span class="n">Response</span><span class="p">(</span>
+            <span class="n">error</span><span class="o">.</span><span class="n">code</span><span class="p">,</span> <span class="n">body</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">error</span><span class="o">.</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
         <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raise for a status other than 200: the error names the host, never the URL (it</span>
+<span class="sd">    can carry a key); ``Retry-After`` and a service's rejection reason are passed on."""</span>
+    <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="k">return</span>
+    <span class="n">headers</span> <span class="o">=</span> <span class="n">reply</span><span class="o">.</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">retry</span><span class="p">,</span> <span class="n">reason</span> <span class="o">=</span> <span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"retry-after"</span><span class="p">),</span> <span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"x-rejection-reason"</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">urlparse</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">netloc</span><span class="si">}</span><span class="s2"> answered HTTP </span><span class="si">{</span><span class="n">reply</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s2">"</span>
+        <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">reason</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">" (retry after </span><span class="si">{</span><span class="n">retry</span><span class="si">}</span><span class="s2">s)"</span> <span class="k">if</span> <span class="n">retry</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="o">+</span> <span class="n">hint</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_json</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">http_get</span><span class="p">,</span> <span class="o">**</span><span class="n">request</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The JSON reply to a GET; a non-200 status is an error (:func:`_check`)."""</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">http_get</span><span class="p">,</span> <span class="o">**</span><span class="n">request</span><span class="p">)</span>
+    <span class="n">_check</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
 
 
@@ -825,9 +865,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="fetch_openalex">
 <a class="viewcode-back" href="../../_autosummary/keeptabs.scholarly.html#keeptabs.scholarly.fetch_openalex">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">fetch_openalex</span><span class="p">(</span>
-    <span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">_http_get</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="n">_today</span>
-<span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_openalex</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">_http_get</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="n">_today</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""The newest OpenAlex works matching the filter ``source['target']``."""</span>
     <span class="n">today</span> <span class="o">=</span> <span class="n">today</span><span class="p">()</span>
     <span class="n">since</span> <span class="o">=</span> <span class="n">_since</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="n">OPENALEX_OVERLAP_DAYS</span><span class="p">)</span>
@@ -863,7 +901,9 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"url"</span><span class="p">:</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
                     <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
                     <span class="s2">"summary"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span>
-                        <span class="n">_abstract_from_inverted_index</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"abstract_inverted_index"</span><span class="p">))</span>
+                        <span class="n">_abstract_from_inverted_index</span><span class="p">(</span>
+                            <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"abstract_inverted_index"</span><span class="p">)</span>
+                        <span class="p">)</span>
                     <span class="p">)[:</span><span class="n">SUMMARY_CHARS</span><span class="p">],</span>
                     <span class="s2">"published"</span><span class="p">:</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publication_date"</span><span class="p">),</span>
                     <span class="s2">"author"</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">authors</span> <span class="k">if</span> <span class="n">a</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
@@ -875,7 +915,11 @@ window.runMermaid = runMermaid;</script>
                 <span class="p">}</span>
             <span class="p">)</span>
         <span class="n">next_cursor</span> <span class="o">=</span> <span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"meta"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"next_cursor"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">next_cursor</span> <span class="ow">or</span> <span class="n">next_cursor</span> <span class="o">==</span> <span class="n">params</span><span class="p">[</span><span class="s2">"cursor"</span><span class="p">]</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="ow">not</span> <span class="n">next_cursor</span>
+            <span class="ow">or</span> <span class="n">next_cursor</span> <span class="o">==</span> <span class="n">params</span><span class="p">[</span><span class="s2">"cursor"</span><span class="p">]</span>
+            <span class="ow">or</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">)</span>
+        <span class="p">):</span>
             <span class="k">break</span>
         <span class="n">params</span><span class="p">[</span><span class="s2">"cursor"</span><span class="p">]</span> <span class="o">=</span> <span class="n">next_cursor</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">items</span> <span class="k">if</span> <span class="n">i</span><span class="p">[</span><span class="s2">"url"</span><span class="p">]][:</span><span class="n">limit</span><span class="p">],</span> <span class="n">_next_state</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span></div>
@@ -1006,7 +1050,8 @@ window.runMermaid = runMermaid;</script>
                 <span class="s2">"url"</span><span class="p">:</span> <span class="n">_doi_url</span><span class="p">(</span><span class="n">doi</span><span class="p">)</span> <span class="ow">or</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">PUBMED_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">pmid</span><span class="si">}</span><span class="s2">/"</span><span class="p">,</span>
                 <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
                 <span class="s2">"summary"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
-                <span class="s2">"published"</span><span class="p">:</span> <span class="n">_pubmed_date</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sortpubdate"</span><span class="p">))</span> <span class="ow">or</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pubdate"</span><span class="p">),</span>
+                <span class="s2">"published"</span><span class="p">:</span> <span class="n">_pubmed_date</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sortpubdate"</span><span class="p">))</span>
+                <span class="ow">or</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pubdate"</span><span class="p">),</span>
                 <span class="s2">"author"</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">authors</span> <span class="k">if</span> <span class="n">a</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
                 <span class="s2">"guid"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"pmid:</span><span class="si">{</span><span class="n">pmid</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                 <span class="s2">"extra"</span><span class="p">:</span> <span class="p">{</span>
@@ -1057,9 +1102,9 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"author"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authorString"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
                     <span class="s2">"guid"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">'source'</span><span class="p">]</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                     <span class="s2">"extra"</span><span class="p">:</span> <span class="p">{</span>
-                        <span class="s2">"venue"</span><span class="p">:</span> <span class="p">((</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"journalInfo"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"journal"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-                            <span class="s2">"title"</span>
-                        <span class="p">),</span>
+                        <span class="s2">"venue"</span><span class="p">:</span> <span class="p">(</span>
+                            <span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"journalInfo"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"journal"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+                        <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">),</span>
                         <span class="s2">"open_access"</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"isOpenAccess"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"Y"</span><span class="p">,</span>
                     <span class="p">},</span>
                 <span class="p">}</span>
@@ -1072,11 +1117,140 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_aslist</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""OPS's JSON turns a one-element collection into the element itself."""</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ops_token</span><span class="p">(</span><span class="n">http_get</span><span class="p">,</span> <span class="n">env</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""An OPS access token (OAuth client credentials), from ``EPO_OPS_KEY`` and</span>
+<span class="sd">    ``EPO_OPS_SECRET``. Neither appears in an error message."""</span>
+    <span class="n">key</span><span class="p">,</span> <span class="n">secret</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"EPO_OPS_KEY"</span><span class="p">),</span> <span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"EPO_OPS_SECRET"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">key</span> <span class="ow">and</span> <span class="n">secret</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="s2">"epo_ops needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment "</span>
+            <span class="s2">"(register an application at developers.epo.org)"</span>
+        <span class="p">)</span>
+    <span class="n">basic</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">secret</span><span class="si">}</span><span class="s2">"</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="n">reply</span> <span class="o">=</span> <span class="n">_get</span><span class="p">(</span>
+        <span class="n">EPO_OPS_TOKEN_API</span><span class="p">,</span>
+        <span class="n">http_get</span><span class="p">,</span>
+        <span class="n">headers</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Basic </span><span class="si">{</span><span class="n">basic</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/x-www-form-urlencoded"</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="n">data</span><span class="o">=</span><span class="sa">b</span><span class="s2">"grant_type=client_credentials"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">_check</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">EPO_OPS_TOKEN_API</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="s2">": check EPO_OPS_KEY and EPO_OPS_SECRET"</span><span class="p">)</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"access_token"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">token</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"the EPO OPS token reply holds no access_token"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">token</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ops_text</span><span class="p">(</span><span class="n">node</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``$`` text of an OPS JSON node (or the first of several)."""</span>
+    <span class="n">node</span> <span class="o">=</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">node</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">node</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">node</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ops_date</span><span class="p">(</span><span class="n">compact</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``20261203`` as ``2026-12-03``."""</span>
+    <span class="k">if</span> <span class="n">compact</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">compact</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span> <span class="ow">and</span> <span class="n">compact</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">compact</span><span class="p">[:</span><span class="mi">4</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">compact</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">compact</span><span class="p">[</span><span class="mi">6</span><span class="p">:]</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ops_pick</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">lang</span><span class="o">=</span><span class="s2">"en"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``lang`` node of an OPS JSON collection, else its first, else ``{}``."""</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">nodes</span> <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@lang"</span><span class="p">)</span> <span class="o">==</span> <span class="n">lang</span><span class="p">),</span> <span class="n">nodes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">nodes</span> <span class="k">else</span> <span class="p">{})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ops_applicants</span><span class="p">(</span><span class="n">biblio</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Applicant names, in the ``epodoc`` form (``original`` repeats them)."""</span>
+    <span class="n">applicants</span> <span class="o">=</span> <span class="p">((</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parties"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicants"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicant"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">_ops_text</span><span class="p">((</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicant-name"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">applicants</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@data-format"</span><span class="p">,</span> <span class="s2">"epodoc"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"epodoc"</span>
+    <span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ops_item</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@doc-number"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">biblio</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"bibliographic-data"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">country</span><span class="p">,</span> <span class="n">kind</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@country"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@kind"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">country</span><span class="si">}{</span><span class="n">doc</span><span class="p">[</span><span class="s1">'@doc-number'</span><span class="p">]</span><span class="si">}{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">_aslist</span><span class="p">((</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publication-reference"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"document-id"</span><span class="p">))</span>
+    <span class="n">docdb</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span> <span class="k">if</span> <span class="n">i</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@document-id-type"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"docdb"</span><span class="p">),</span> <span class="p">{})</span>
+    <span class="n">abstract</span> <span class="o">=</span> <span class="n">_ops_pick</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"abstract"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"url"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ESPACENET_URL</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">({</span><span class="s1">'q'</span><span class="p">:</span><span class="w"> </span><span class="sa">f</span><span class="s1">'pn=</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s1">'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">_ops_pick</span><span class="p">(</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"invention-title"</span><span class="p">))</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span> <span class="ow">or</span> <span class="n">number</span><span class="p">,</span>
+        <span class="s2">"summary"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_ops_text</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">abstract</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p"</span><span class="p">))))[</span>
+            <span class="p">:</span><span class="n">SUMMARY_CHARS</span>
+        <span class="p">],</span>
+        <span class="s2">"published"</span><span class="p">:</span> <span class="n">_ops_date</span><span class="p">(</span><span class="n">_ops_text</span><span class="p">(</span><span class="n">docdb</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date"</span><span class="p">))),</span>
+        <span class="s2">"author"</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_ops_applicants</span><span class="p">(</span><span class="n">biblio</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"guid"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"ops:</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"extra"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"family_id"</span><span class="p">:</span> <span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@family-id"</span><span class="p">)},</span>
+    <span class="p">}</span>
+
+
+<div class="viewcode-block" id="fetch_epo_ops">
+<a class="viewcode-back" href="../../_autosummary/keeptabs.scholarly.html#keeptabs.scholarly.fetch_epo_ops">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_epo_ops</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">_http_get</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="n">_today</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Patent documents published since the last fetch that match the CQL query</span>
+<span class="sd">    ``source['target']`` (EPO Open Patent Services).</span>
+
+<span class="sd">    One token call (OAuth client credentials), then ``published-data/search/biblio``</span>
+<span class="sd">    pages of up to :data:`EPO_OPS_MAX_RANGE` documents. OPS cannot sort, so the query</span>
+<span class="sd">    is always bounded by ``pd&gt;=`` a day before the last fetch (the first fetch looks</span>
+<span class="sd">    back :data:`EPO_OPS_FIRST_LOOKBACK_DAYS` days). No hit is an HTTP 404 from OPS,</span>
+<span class="sd">    taken as an empty result; any other refusal (quota, credentials) is an error that</span>
+<span class="sd">    names the host and OPS's reason.</span>
+<span class="sd">    """</span>
+    <span class="n">today</span> <span class="o">=</span> <span class="n">today</span><span class="p">()</span>
+    <span class="n">since</span> <span class="o">=</span> <span class="n">_since</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="n">today</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">EPO_OPS_FIRST_LOOKBACK_DAYS</span><span class="p">)</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+    <span class="n">query</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">_target</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="si">}</span><span class="s2">) and pd&gt;=</span><span class="si">{</span><span class="n">since</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'-'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="n">_limit</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">since</span><span class="p">)</span>
+    <span class="n">auth</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"Authorization"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Bearer </span><span class="si">{</span><span class="n">_ops_token</span><span class="p">(</span><span class="n">http_get</span><span class="p">,</span><span class="w"> </span><span class="n">env</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"Accept"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">items</span><span class="p">,</span> <span class="n">start</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">1</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">limit</span> <span class="ow">and</span> <span class="n">start</span> <span class="o">&lt;=</span> <span class="n">EPO_OPS_MAX_POSITION</span><span class="p">:</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">limit</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">),</span> <span class="n">EPO_OPS_MAX_RANGE</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">EPO_OPS_MAX_POSITION</span><span class="p">)</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EPO_OPS_SEARCH_API</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">({</span><span class="s1">'q'</span><span class="p">:</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="s1">'Range'</span><span class="p">:</span><span class="w"> </span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s1">'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">reply</span> <span class="o">=</span> <span class="n">_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">http_get</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">auth</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>  <span class="c1"># OPS answers "no hit" as not found</span>
+            <span class="k">break</span>
+        <span class="n">_check</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span>
+        <span class="n">search</span> <span class="o">=</span> <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ops:world-patent-data"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="s2">"ops:biblio-search"</span>
+        <span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">search</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@total-result-count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">docs</span> <span class="o">=</span> <span class="n">_aslist</span><span class="p">((</span><span class="n">search</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ops:search-result"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exchange-documents"</span><span class="p">))</span>
+        <span class="n">items</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+            <span class="n">item</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span> <span class="k">if</span> <span class="p">(</span><span class="n">item</span> <span class="o">:=</span> <span class="n">_ops_item</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exchange-document"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}))</span>
+        <span class="p">)</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">end</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">docs</span> <span class="ow">or</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="n">total</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="n">items</span><span class="p">[:</span><span class="n">limit</span><span class="p">],</span> <span class="n">_next_state</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span></div>
+
+
+
 <span class="n">SCHOLARLY_FETCHERS</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"openalex"</span><span class="p">:</span> <span class="n">fetch_openalex</span><span class="p">,</span>
     <span class="s2">"crossref"</span><span class="p">:</span> <span class="n">fetch_crossref</span><span class="p">,</span>
     <span class="s2">"pubmed"</span><span class="p">:</span> <span class="n">fetch_pubmed</span><span class="p">,</span>
     <span class="s2">"europepmc"</span><span class="p">:</span> <span class="n">fetch_europepmc</span><span class="p">,</span>
+    <span class="s2">"epo_ops"</span><span class="p">:</span> <span class="n">fetch_epo_ops</span><span class="p">,</span>
 <span class="p">}</span>
 </pre></div>
 

@@ -24,7 +24,7 @@ With parts of your own (stores, fetchers, a matcher, a summarizer, senders):
 | [`deliver`](#keeptabs.deliver)(text, channels, \*, title[, dry_run, ...])   | Send a digest to each channel reference, such as `email:me@example.org`, `github:owner/repo#12` (a discussion) or `slack:`.    |
 |-------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
 | [`escape_text`](#keeptabs.escape_text)(text)                                    | Text that renders as itself, on one line, in Markdown and in HTML: no link, tag, mention, heading or emphasis of its own.      |
-| [`http_get`](#keeptabs.http_get)(url, \*[, etag, last_modified, timeout])    | GET a URL politely: identified, and conditional when validators are known.                                                     |
+| [`http_get`](#keeptabs.http_get)(url, \*[, etag, last_modified, ...])        | GET a URL politely: identified, and conditional when validators are known.                                                     |
 | [`keyword_matcher`](#keeptabs.keyword_matcher)(item, spec, \*[, mall])              | Score an item against a spec's keywords, subtopics and entities.                                                               |
 | [`make_digest`](#keeptabs.make_digest)(spec, mall, \*[, since, now, ...])       | Build a digest, store it, and deliver it (for real only when `send`).                                                          |
 | [`memory_mall`](#keeptabs.memory_mall)()                                        | The stores of one watch, in memory: for tests and throwaway runs.                                                              |
@@ -91,9 +91,14 @@ ping &#64;someone about &#35;12 &#35; A heading
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.http_get(url, , etag=None, last_modified=None, timeout=30)
+### keeptabs.http_get(url, , etag=None, last_modified=None, timeout=30, headers=None, data=None)
 
 GET a URL politely: identified, and conditional when validators are known.
+
+`headers` adds or replaces request headers (an `Authorization` for a service
+that needs credentials); `data` (bytes) makes the request a POST with that body,
+for the token call of an OAuth service. A fetcher passes either one \*\*only when it
+needs it\*\*, so an `http_get` that predates them keeps working for every other kind.
 
 * **Return type:**
   [`Response`](keeptabs.fetchers.html.md#keeptabs.fetchers.Response)
@@ -256,7 +261,7 @@ digest already reported is not reported again.
 | [`engine`](keeptabs.engine.html.md#module-keeptabs.engine)       | The scheduled run: work out what is due, acquire it, match it, store it.                         |
 | [`fetchers`](keeptabs.fetchers.html.md#module-keeptabs.fetchers)   | Acquiring raw items from each kind of source.                                                    |
 | [`matching`](keeptabs.matching.html.md#module-keeptabs.matching)   | Deciding whether an item belongs to a watch, and to which part of it.                            |
-| [`scholarly`](keeptabs.scholarly.html.md#module-keeptabs.scholarly) | Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.                                    |
+| [`scholarly`](keeptabs.scholarly.html.md#module-keeptabs.scholarly) | Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.                |
 | [`spec`](keeptabs.spec.html.md#module-keeptabs.spec)           | The watch specification: what one tracked area is, and how it is watched.                        |
 | [`stores`](keeptabs.stores.html.md#module-keeptabs.stores)       | Where specs and acquired data live, behind `MutableMapping` interfaces.                          |
 | [`util`](keeptabs.util.html.md#module-keeptabs.util)           | Small pure helpers: app directories, durations, timestamps, URL canonicalisation.                |

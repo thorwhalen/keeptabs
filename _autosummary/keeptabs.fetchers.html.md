@@ -7,7 +7,11 @@ A fetcher is a function `fetch(source, *, state, http_get) -> (items, state)`:
 - `source` is one normalized source record of a spec,
 - `state` is what the fetcher stored last time (validators, cursors),
 - `http_get` is the one door to the network, so tests and other HTTP clients
-  replace it with a single argument,
+  replace it with a single argument. Its contract: `http_get(url, *, etag=None,
+  last_modified=None, timeout=..., headers=None, data=None) -> Response`; a fetcher
+  passes `headers` (credentials) or `data` (a POST body) only when it needs them,
+  so a replacement that predates them still serves every other kind. A replacement
+  must not log those arguments: they can hold a credential,
 - `items` are raw item dicts with at least `url` and `title`.
 
 `DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping
@@ -19,16 +23,16 @@ escaped again where it is rendered ([`keeptabs.digest`](keeptabs.digest.html.md#
 
 ### Functions
 
-| [`extract_links`](#keeptabs.fetchers.extract_links)(text)                               | The distinct http(s) links in a text, in order of appearance.                |
-|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`fetch_arxiv`](#keeptabs.fetchers.fetch_arxiv)(source, \*, state[, http_get])        | The newest arXiv papers matching `source['query']` (arXiv query syntax).     |
-| [`fetch_email`](#keeptabs.fetchers.fetch_email)(source, \*, state[, http_get, ...])   | Newsletter issues in the inbox, from `source['sender']` (all mail if empty). |
-| [`fetch_feed`](#keeptabs.fetchers.fetch_feed)(source, \*, state[, http_get])         | An RSS, Atom or JSON feed at `source['url']`.                                |
-| [`fetch_github_releases`](#keeptabs.fetchers.fetch_github_releases)(source, \*, state[, ...])   | The releases of the repository `source['repo']` (`owner/name`).              |
-| [`fetch_hackernews`](#keeptabs.fetchers.fetch_hackernews)(source, \*, state[, http_get])   | The newest Hacker News stories matching `source['query']`.                   |
-| [`fetch_news_search`](#keeptabs.fetchers.fetch_news_search)(source, \*, state[, http_get])  | News articles matching `source['query']`, through Google News RSS.           |
-| [`http_get`](#keeptabs.fetchers.http_get)(url, \*[, etag, last_modified, timeout]) | GET a URL politely: identified, and conditional when validators are known.   |
-| [`strip_html`](#keeptabs.fetchers.strip_html)(text)                                  | Readable text from an HTML fragment, with no tag left in it.                 |
+| [`extract_links`](#keeptabs.fetchers.extract_links)(text)                              | The distinct http(s) links in a text, in order of appearance.                |
+|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| [`fetch_arxiv`](#keeptabs.fetchers.fetch_arxiv)(source, \*, state[, http_get])       | The newest arXiv papers matching `source['query']` (arXiv query syntax).     |
+| [`fetch_email`](#keeptabs.fetchers.fetch_email)(source, \*, state[, http_get, ...])  | Newsletter issues in the inbox, from `source['sender']` (all mail if empty). |
+| [`fetch_feed`](#keeptabs.fetchers.fetch_feed)(source, \*, state[, http_get])        | An RSS, Atom or JSON feed at `source['url']`.                                |
+| [`fetch_github_releases`](#keeptabs.fetchers.fetch_github_releases)(source, \*, state[, ...])  | The releases of the repository `source['repo']` (`owner/name`).              |
+| [`fetch_hackernews`](#keeptabs.fetchers.fetch_hackernews)(source, \*, state[, http_get])  | The newest Hacker News stories matching `source['query']`.                   |
+| [`fetch_news_search`](#keeptabs.fetchers.fetch_news_search)(source, \*, state[, http_get]) | News articles matching `source['query']`, through Google News RSS.           |
+| [`http_get`](#keeptabs.fetchers.http_get)(url, \*[, etag, last_modified, ...])    | GET a URL politely: identified, and conditional when validators are known.   |
+| [`strip_html`](#keeptabs.fetchers.strip_html)(text)                                 | Readable text from an HTML fragment, with no tag left in it.                 |
 
 ### Classes
 
@@ -80,9 +84,14 @@ The newest Hacker News stories matching `source['query']`.
 
 News articles matching `source['query']`, through Google News RSS.
 
-### keeptabs.fetchers.http_get(url, , etag=None, last_modified=None, timeout=30)
+### keeptabs.fetchers.http_get(url, , etag=None, last_modified=None, timeout=30, headers=None, data=None)
 
 GET a URL politely: identified, and conditional when validators are known.
+
+`headers` adds or replaces request headers (an `Authorization` for a service
+that needs credentials); `data` (bytes) makes the request a POST with that body,
+for the token call of an OAuth service. A fetcher passes either one \*\*only when it
+needs it\*\*, so an `http_get` that predates them keeps working for every other kind.
 
 * **Return type:**
   [`Response`](#keeptabs.fetchers.Response)

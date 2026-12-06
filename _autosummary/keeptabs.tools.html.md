@@ -63,7 +63,7 @@ Add comma-separated keywords to a watch, or to one of its subtopics (created if 
 
 ### keeptabs.tools.add_source(watch_id, kind, target, , title=None, cadence=None, keep_all=False, source_id=None, rootdir=None)
 
-Add a source to a watch, or replace the one with the same id. `target` is the feed URL, the search query, the `owner/name` repository or the newsletter sender address, by `kind` (feed, arxiv, github_releases, hackernews, news_search, email, openalex, crossref, pubmed, europepmc; any other kind needs its own fetcher at run time). `keep_all` keeps every item without a keyword match, for a source already dedicated to the topic.
+Add a source to a watch, or replace the one with the same id. `target` is the feed URL, the search query, the `owner/name` repository or the newsletter sender address, by `kind` (feed, arxiv, github_releases, hackernews, news_search, email, openalex, crossref, pubmed, europepmc, epo_ops; any other kind needs its own fetcher at run time). `keep_all` keeps every item without a keyword match, for a source already dedicated to the topic.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

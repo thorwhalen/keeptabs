@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-06T01:32:32Z",
+  "built_at": "2026-12-06T07:13:46Z",
   "package": {
     "name": "keeptabs",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "display_name": "keeptabs",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "6cd28fac0f4f090f1e57830e8db41dc582c93241",
-    "short_commit": "6cd28fa",
+    "commit": "1f59317f0a82292781ae1f128a510ee4af56ab8c",
+    "short_commit": "1f59317",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/keeptabs",
-    "commit_url": "https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241",
+    "commit_url": "https://github.com/thorwhalen/keeptabs/commit/1f59317f0a82292781ae1f128a510ee4af56ab8c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/keeptabs",
-    "sha": "6cd28fac0f4f090f1e57830e8db41dc582c93241",
+    "sha": "1f59317f0a82292781ae1f128a510ee4af56ab8c",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47593477704",
-    "run_url": "https://github.com/thorwhalen/keeptabs/actions/runs/47593477704",
+    "run_id": "47621684975",
+    "run_url": "https://github.com/thorwhalen/keeptabs/actions/runs/47621684975",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 10,
-    "objects_documented": 89
+    "objects_documented": 90
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.3",
+    "latest": "0.0.4",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/keeptabs && cd keeptabs\ngit checkout 6cd28fac0f4f090f1e57830e8db41dc582c93241\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/keeptabs && cd keeptabs\ngit checkout 1f59317f0a82292781ae1f128a510ee4af56ab8c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
