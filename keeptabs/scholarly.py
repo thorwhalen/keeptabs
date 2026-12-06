@@ -41,7 +41,9 @@ CROSSREF_API = "https://api.crossref.org/works"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 EUROPEPMC_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 EPO_OPS_TOKEN_API = "https://ops.epo.org/3.2/auth/accesstoken"
-EPO_OPS_SEARCH_API = "https://ops.epo.org/3.2/rest-services/published-data/search/biblio"
+EPO_OPS_SEARCH_API = (
+    "https://ops.epo.org/3.2/rest-services/published-data/search/biblio"
+)
 ESPACENET_URL = "https://worldwide.espacenet.com/patent/search"
 PUBMED_URL = "https://pubmed.ncbi.nlm.nih.gov"
 DOI_URL = "https://doi.org"
@@ -57,7 +59,9 @@ EUROPEPMC_MAX_PAGE = 1000
 PUBMED_MAX_RETMAX = 200
 EPO_OPS_MAX_RANGE = 100  # documents one biblio search request may return
 EPO_OPS_MAX_POSITION = 2000  # OPS returns nothing past this result position
-EPO_OPS_FIRST_LOOKBACK_DAYS = 30  # OPS cannot sort: the first fetch asks for this window
+EPO_OPS_FIRST_LOOKBACK_DAYS = (
+    30  # OPS cannot sort: the first fetch asks for this window
+)
 
 
 def _today() -> date:
@@ -443,7 +447,9 @@ def _ops_pick(nodes, lang="en") -> dict:
 
 def _ops_applicants(biblio) -> list:
     """Applicant names, in the ``epodoc`` form (``original`` repeats them)."""
-    applicants = ((biblio.get("parties") or {}).get("applicants") or {}).get("applicant")
+    applicants = ((biblio.get("parties") or {}).get("applicants") or {}).get(
+        "applicant"
+    )
     return [
         _ops_text((a.get("applicant-name") or {}).get("name"))
         for a in _aslist(applicants)
@@ -462,10 +468,11 @@ def _ops_item(doc) -> dict | None:
     abstract = _ops_pick(doc.get("abstract"))
     return {
         "url": f"{ESPACENET_URL}?{urlencode({'q': f'pn={number}'})}",
-        "title": strip_html(_ops_pick(biblio.get("invention-title")).get("$", "")) or number,
-        "summary": strip_html(" ".join(_ops_text(p) for p in _aslist(abstract.get("p"))))[
-            :SUMMARY_CHARS
-        ],
+        "title": strip_html(_ops_pick(biblio.get("invention-title")).get("$", ""))
+        or number,
+        "summary": strip_html(
+            " ".join(_ops_text(p) for p in _aslist(abstract.get("p")))
+        )[:SUMMARY_CHARS],
         "published": _ops_date(_ops_text(docdb.get("date"))),
         "author": ", ".join(a for a in _ops_applicants(biblio) if a) or None,
         "guid": f"ops:{number}",
@@ -485,9 +492,10 @@ def fetch_epo_ops(source, *, state, http_get=_http_get, env=os.environ, today=_t
     names the host and OPS's reason.
     """
     today = today()
-    since = _since(state, today) or (
-        today - timedelta(days=EPO_OPS_FIRST_LOOKBACK_DAYS)
-    ).isoformat()
+    since = (
+        _since(state, today)
+        or (today - timedelta(days=EPO_OPS_FIRST_LOOKBACK_DAYS)).isoformat()
+    )
     query = f"({_target(source)}) and pd>={since.replace('-', '')}"
     limit = _limit(source, since)
     auth = {
@@ -496,8 +504,12 @@ def fetch_epo_ops(source, *, state, http_get=_http_get, env=os.environ, today=_t
     }
     items, start = [], 1
     while len(items) < limit and start <= EPO_OPS_MAX_POSITION:
-        end = min(start + min(limit - len(items), EPO_OPS_MAX_RANGE) - 1, EPO_OPS_MAX_POSITION)
-        url = f"{EPO_OPS_SEARCH_API}?{urlencode({'q': query, 'Range': f'{start}-{end}'})}"
+        end = min(
+            start + min(limit - len(items), EPO_OPS_MAX_RANGE) - 1, EPO_OPS_MAX_POSITION
+        )
+        url = (
+            f"{EPO_OPS_SEARCH_API}?{urlencode({'q': query, 'Range': f'{start}-{end}'})}"
+        )
         reply = _get(url, http_get, headers=auth)
         if reply.status == 404:  # OPS answers "no hit" as not found
             break
@@ -506,7 +518,9 @@ def fetch_epo_ops(source, *, state, http_get=_http_get, env=os.environ, today=_t
             "ops:biblio-search"
         ) or {}
         total = int(search.get("@total-result-count") or 0)
-        docs = _aslist((search.get("ops:search-result") or {}).get("exchange-documents"))
+        docs = _aslist(
+            (search.get("ops:search-result") or {}).get("exchange-documents")
+        )
         items.extend(
             item for d in docs if (item := _ops_item(d.get("exchange-document") or {}))
         )

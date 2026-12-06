@@ -75,7 +75,10 @@ def http_get(
     secret = {k: v for k, v in (headers or {}).items() if k.lower() == "authorization"}
     sent.update({k: v for k, v in (headers or {}).items() if k not in secret})
     request = urllib.request.Request(url, data=data, headers=sent)
-    for name, value in secret.items():  # never forwarded along a redirect, to another host
+    for (
+        name,
+        value,
+    ) in secret.items():  # never forwarded along a redirect, to another host
         request.add_unredirected_header(name, value)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as reply:
