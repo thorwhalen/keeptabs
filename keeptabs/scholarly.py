@@ -24,10 +24,11 @@ text: it is stripped of markup here and escaped again where it is rendered.
 import json
 import os
 from datetime import date, datetime, timedelta, timezone
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlparse
 
 from keeptabs.fetchers import http_get as _http_get
 from keeptabs.fetchers import strip_html
+from keeptabs.spec import target_field
 
 OPENALEX_API = "https://api.openalex.org/works"
 CROSSREF_API = "https://api.crossref.org/works"
@@ -36,6 +37,8 @@ EUROPEPMC_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PUBMED_URL = "https://pubmed.ncbi.nlm.nih.gov"
 DOI_URL = "https://doi.org"
 OVERLAP_DAYS = 1
+OPENALEX_OVERLAP_DAYS = 14  # OpenAlex often indexes a work weeks after its publication date
+SAFETY_MAX_ITEMS = 1000  # what one fetch may take once a date cursor bounds it
 SUMMARY_CHARS = 2000
 OPENALEX_MAX_PER_PAGE = 200
 CROSSREF_MAX_ROWS = 1000
@@ -47,12 +50,25 @@ def _today() -> date:
     return datetime.now(timezone.utc).date()
 
 
-def _since(state, today) -> str | None:
-    """The day to ask from: the day before the last fetch, or ``None`` on the first."""
+def _target(source) -> str:
+    """What to fetch: the source's kind-specific field (``filter`` or ``query``), else ``target``."""
+    return source.get(target_field(source["kind"])) or source["target"]
+
+
+def _since(state, today, *, overlap=OVERLAP_DAYS) -> str | None:
+    """The day to ask from: ``overlap`` days before the last fetch, or ``None`` on the
+    first fetch (and when the stored day is unreadable)."""
     last = (state or {}).get("since")
-    if not last:
+    try:
+        return (date.fromisoformat(last) - timedelta(days=overlap)).isoformat()
+    except (TypeError, ValueError):
         return None
-    return (date.fromisoformat(last) - timedelta(days=OVERLAP_DAYS)).isoformat()
+
+
+def _limit(source, since) -> int:
+    """Once a date bounds the fetch, take everything new (up to a safety cap) rather
+    than only ``max_items``: the cursor moves on, so what is cut off would be lost."""
+    return max(source["max_items"], SAFETY_MAX_ITEMS) if since else source["max_items"]
 
 
 def _next_state(state, today) -> dict:
@@ -60,11 +76,20 @@ def _next_state(state, today) -> dict:
 
 
 def _json(url, http_get):
-    return json.loads(http_get(url).body)
+    """The JSON reply to a GET. A non-200 status is an error that names the host, never
+    the URL (it can carry a key); ``Retry-After`` is passed on."""
+    reply = http_get(url)
+    if reply.status != 200:
+        retry = (reply.headers or {}).get("retry-after")
+        host = urlparse(url).netloc
+        raise RuntimeError(
+            f"{host} answered HTTP {reply.status}" + (f" (retry after {retry}s)" if retry else "")
+        )
+    return json.loads(reply.body)
 
 
 def _doi_url(doi) -> str | None:
-    return f"{DOI_URL}/{quote(doi, safe='/()')}" if doi else None
+    return f"{DOI_URL}/{quote(doi.lower(), safe='/()')}" if doi else None
 
 
 def _join_filters(*parts) -> str:
@@ -89,11 +114,13 @@ def fetch_openalex(
 ):
     """The newest OpenAlex works matching the filter ``source['target']``."""
     today = today()
-    since = _since(state, today)
-    limit = source["max_items"]
+    since = _since(state, today, overlap=OPENALEX_OVERLAP_DAYS)
+    limit = _limit(source, since)
     params = {
         "filter": _join_filters(
-            source["target"], f"from_publication_date:{since}" if since else None
+            _target(source),
+            f"from_publication_date:{since}" if since else None,
+            f"to_publication_date:{today.isoformat()}",  # future-dated works would crowd out the rest
         ),
         "sort": "publication_date:desc",
         "per-page": min(limit, OPENALEX_MAX_PER_PAGE),
@@ -117,14 +144,14 @@ def fetch_openalex(
             )
             items.append(
                 {
-                    "url": work.get("doi") or work["id"],
+                    "url": work.get("doi") or work.get("id"),
                     "title": strip_html(work.get("display_name") or ""),
                     "summary": strip_html(
                         _abstract_from_inverted_index(work.get("abstract_inverted_index"))
                     )[:SUMMARY_CHARS],
                     "published": work.get("publication_date"),
                     "author": ", ".join(a for a in authors if a) or None,
-                    "guid": work["id"],
+                    "guid": work.get("id"),
                     "extra": {
                         "venue": venue,
                         "cited_by_count": work.get("cited_by_count"),
@@ -132,10 +159,10 @@ def fetch_openalex(
                 }
             )
         next_cursor = (reply.get("meta") or {}).get("next_cursor")
-        if not next_cursor or not reply.get("results"):
+        if not next_cursor or next_cursor == params["cursor"] or not reply.get("results"):
             break
         params["cursor"] = next_cursor
-    return items[:limit], _next_state(state, today)
+    return [i for i in items if i["url"]][:limit], _next_state(state, today)
 
 
 def _crossref_date(parts) -> str | None:
@@ -144,24 +171,29 @@ def _crossref_date(parts) -> str | None:
         numbers = (parts or {}).get("date-parts", [[]])[0]
     except (AttributeError, IndexError, TypeError):
         return None
-    if not numbers or numbers[0] is None:
+    known = []
+    for number in numbers[:3]:
+        if number is None:
+            break
+        known.append(number)
+    if not known:
         return None
-    return "-".join([f"{numbers[0]:04d}"] + [f"{n:02d}" for n in numbers[1:3]])
+    return "-".join([f"{known[0]:04d}"] + [f"{n:02d}" for n in known[1:]])
 
 
 def fetch_crossref(source, *, state, http_get=_http_get, env=os.environ, today=_today):
-    """The newest Crossref works (by index date) matching the filter ``source['target']``."""
+    """The newest Crossref works (by creation date) matching the filter ``source['target']``."""
     today = today()
     since = _since(state, today)
-    limit = min(source["max_items"], CROSSREF_MAX_ROWS)
+    limit = min(_limit(source, since), CROSSREF_MAX_ROWS)
     params = {
         "filter": _join_filters(
-            source["target"], f"from-index-date:{since}" if since else None
+            _target(source), f"from-created-date:{since}" if since else None
         ),
         "rows": limit,
-        "sort": "indexed",
+        "sort": "created",
         "order": "desc",
-        "select": "DOI,title,URL,abstract,author,container-title,indexed,issued,published",
+        "select": "DOI,title,URL,abstract,author,container-title,created,issued,published",
     }
     if env.get("CROSSREF_MAILTO"):
         params["mailto"] = env["CROSSREF_MAILTO"]
@@ -176,7 +208,7 @@ def fetch_crossref(source, *, state, http_get=_http_get, env=os.environ, today=_
         containers = work.get("container-title") or []
         items.append(
             {
-                "url": work.get("URL") or _doi_url(work.get("DOI")),
+                "url": _doi_url(work.get("DOI")) or work.get("URL"),
                 "title": strip_html(titles[0]) if titles else work.get("DOI", ""),
                 "summary": strip_html(work.get("abstract") or "")[:SUMMARY_CHARS],
                 "published": _crossref_date(work.get("issued"))
@@ -189,6 +221,15 @@ def fetch_crossref(source, *, state, http_get=_http_get, env=os.environ, today=_
     return [i for i in items if i["url"]], _next_state(state, today)
 
 
+def _pubmed_date(value) -> str | None:
+    """``'2026/12/02 00:00'`` (PubMed's sort date) as ``'2026-12-02'``."""
+    day = (value or "").split(" ")[0].replace("/", "-")
+    try:
+        return date.fromisoformat(day).isoformat()
+    except ValueError:
+        return None
+
+
 def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_today):
     """Records newly entered into PubMed that match the query ``source['target']``.
 
@@ -198,7 +239,7 @@ def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_to
     """
     today = today()
     since = _since(state, today)
-    term = source["target"]
+    term = _target(source)
     if since:
         term = f'({term}) AND ("{since.replace("-", "/")}"[edat] : "3000"[edat])'
     key = {"api_key": env["NCBI_API_KEY"]} if env.get("NCBI_API_KEY") else {}
@@ -208,7 +249,7 @@ def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_to
             {
                 "db": "pubmed",
                 "term": term,
-                "retmax": min(source["max_items"], PUBMED_MAX_RETMAX),
+                "retmax": min(_limit(source, since), PUBMED_MAX_RETMAX),
                 "retmode": "json",
                 "sort": "pub_date",
                 **key,
@@ -240,10 +281,10 @@ def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_to
         authors = [a.get("name") for a in record.get("authors") or []]
         items.append(
             {
-                "url": f"{PUBMED_URL}/{pmid}/",
+                "url": _doi_url(doi) or f"{PUBMED_URL}/{pmid}/",
                 "title": strip_html(record.get("title") or ""),
                 "summary": "",
-                "published": record.get("sortpubdate") or record.get("pubdate"),
+                "published": _pubmed_date(record.get("sortpubdate")) or record.get("pubdate"),
                 "author": ", ".join(a for a in authors if a) or None,
                 "guid": f"pmid:{pmid}",
                 "extra": {
@@ -259,10 +300,10 @@ def fetch_europepmc(source, *, state, http_get=_http_get, env=os.environ, today=
     """The newest Europe PMC records (by first index date) matching ``source['target']``."""
     today = today()
     since = _since(state, today)
-    query = source["target"]
+    query = _target(source)
     if since:
         query = f"({query}) AND FIRST_IDATE:[{since} TO *]"
-    limit = source["max_items"]
+    limit = _limit(source, since)
     params = {
         "query": query,
         "format": "json",
@@ -276,6 +317,8 @@ def fetch_europepmc(source, *, state, http_get=_http_get, env=os.environ, today=
         reply = _json(f"{EUROPEPMC_API}?{urlencode(params)}", http_get)
         results = (reply.get("resultList") or {}).get("result", [])
         for record in results:
+            if not record.get("id") or not record.get("source"):
+                continue
             doi = record.get("doi")
             items.append(
                 {

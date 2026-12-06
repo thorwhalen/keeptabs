@@ -74,8 +74,8 @@ keeptabs tick --watch music-ai --force
 | `news_search` | search words | news articles |
 | `email` | sender address | newsletters in a mailbox, read through [correspond](https://github.com/thorwhalen/correspond); needs `pip install 'keeptabs[mail]'` |
 | `openalex` | an [OpenAlex filter](https://docs.openalex.org/how-to-use-the-api/get-lists-of-entities/filter-entity-lists), e.g. `primary_topic.id:T11309` | newest works; optional `OPENALEX_API_KEY` and `OPENALEX_MAILTO` |
-| `crossref` | a [Crossref filter](https://api.crossref.org/swagger-ui/index.html), e.g. `container-title:Computer Music Journal` | newest by index date; optional `CROSSREF_MAILTO` (polite pool) |
-| `pubmed` | a PubMed query, e.g. `"music therapy"[Title/Abstract]` | records by entry date; no abstract; optional `NCBI_API_KEY`; combine MeSH terms with free text |
+| `crossref` | a [Crossref filter](https://api.crossref.org/swagger-ui/index.html), e.g. `container-title:Computer Music Journal` | newest by creation date; optional `CROSSREF_MAILTO` (polite pool) |
+| `pubmed` | a PubMed query, e.g. `"music therapy"[Title/Abstract]` | records by entry date (DOI url when known); no abstract; optional `NCBI_API_KEY`; combine MeSH terms with free text |
 | `europepmc` | a Europe PMC query | newest by first index date; preprints and open-access status; no key |
 
 The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at `max_items`. A patent source (EPO Open Patent Services, which needs registration) is not built in: add one through the `fetchers=` argument of `tick`.

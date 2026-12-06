@@ -76,7 +76,7 @@ def test_openalex_reads_works_and_keeps_a_day_cursor():
     assert first["url"].startswith("https://doi.org/") and first["guid"].startswith("https://openalex.org/W")
     assert first["published"] and first["title"]
     query = _query(web.urls[0])
-    assert query["filter"] == "primary_topic.id:T11309"  # no date on the first fetch
+    assert query["filter"] == "primary_topic.id:T11309,to_publication_date:2026-12-06"  # no lower bound on the first fetch
     assert "api_key" not in query and "mailto" not in query
     # the next fetch asks from the day before the last one, with the key from the environment
     _, again = fetch_openalex(
@@ -87,7 +87,7 @@ def test_openalex_reads_works_and_keeps_a_day_cursor():
         today=lambda: TODAY,
     )
     second = _query(web.urls[-1])
-    assert second["filter"].endswith("from_publication_date:2026-12-05")
+    assert "from_publication_date:2026-11-22" in second["filter"]  # a fortnight of overlap
     assert second["api_key"] == "k" and second["mailto"] == "me@example.org"
     assert again == {"since": "2026-12-06"}
 
@@ -144,8 +144,8 @@ def test_crossref_reads_works_by_index_date():
     assert items[0]["extra"]["venue"] == "Computer Music Journal"
     fetch_crossref(src, state=state, http_get=web, env={"CROSSREF_MAILTO": "me@example.org"}, today=lambda: TODAY)
     query = _query(web.urls[-1])
-    assert query["filter"].endswith("from-index-date:2026-12-05")
-    assert query["mailto"] == "me@example.org" and query["sort"] == "indexed"
+    assert query["filter"].endswith("from-created-date:2026-12-05") and query["sort"] == "created"
+    assert query["mailto"] == "me@example.org" 
 
 
 def test_pubmed_searches_by_entry_date_then_summarises():
@@ -153,7 +153,8 @@ def test_pubmed_searches_by_entry_date_then_summarises():
     src = _source("pubmed", '"music therapy"[Title/Abstract]')
     items, state = fetch_pubmed(src, state={}, http_get=web, env={}, today=lambda: TODAY)
     assert [i["guid"] for i in items] == ["pmid:43138911", "pmid:43138796"]
-    assert items[0]["url"] == "https://pubmed.ncbi.nlm.nih.gov/43138911/"
+    assert items[0]["url"].startswith("https://doi.org/10.1016/")  # the DOI, so it matches other sources
+    assert items[0]["published"] == "2026-12-02"
     assert items[0]["extra"]["doi"] and items[0]["author"].startswith("Epstein S")
     assert state == {"since": "2026-12-06"}
     assert "[edat]" not in _query(web.urls[0])["term"]
@@ -185,3 +186,58 @@ def test_replies_are_stripped_of_markup():
     (item,), _ = fetch_crossref(_source("crossref", "x"), state={}, http_get=web, env={}, today=lambda: TODAY)
     assert "<" not in item["title"] and "<" not in item["summary"]
     assert item["summary"] == "Para & more"
+
+
+def test_a_normalized_spec_source_runs_through_the_default_fetcher():
+    spec = normalize_spec(
+        {
+            "id": "w",
+            "title": "W",
+            "sources": [{"kind": "pubmed", "query": '"music therapy"'}],
+        }
+    )
+    web = _web({"esearch.fcgi": "pubmed_esearch.json", "esummary.fcgi": "pubmed_esummary.json"})
+    (source,) = spec["sources"]
+    items, _ = DEFAULT_FETCHERS["pubmed"](source, state={}, http_get=web)
+    assert len(items) == 2 and "music+therapy" in web.urls[0].replace("%22", "").replace("%20", "+")
+
+
+def test_a_non_200_reply_names_the_host_and_never_the_url_or_key():
+    web = lambda url, **kw: Response(429, b"<html>slow down</html>", {"retry-after": "30"})  # noqa: E731
+    with pytest.raises(RuntimeError) as caught:
+        fetch_openalex(
+            _source("openalex", "x"), state={}, http_get=web, env={"OPENALEX_API_KEY": "SECRETKEY"}, today=lambda: TODAY
+        )
+    message = str(caught.value)
+    assert "429" in message and "api.openalex.org" in message and "30" in message
+    assert "SECRETKEY" not in message
+
+
+def test_a_dated_fetch_takes_more_than_max_items_so_the_cursor_loses_nothing():
+    web = _web({"api.crossref.org": "crossref_works.json"})
+    fetch_crossref(_source("crossref", "x", max_items=5), state={"since": "2026-12-01"}, http_get=web, env={}, today=lambda: TODAY)
+    assert int(_query(web.urls[0])["rows"]) > 5
+
+
+def test_an_unreadable_cursor_restarts_instead_of_failing_forever():
+    web = _web({"api.crossref.org": "crossref_works.json"})
+    items, state = fetch_crossref(_source("crossref", "x"), state={"since": "garbage"}, http_get=web, env={}, today=lambda: TODAY)
+    assert items and state == {"since": "2026-12-06"} and "from-created-date" not in web.urls[0]
+
+
+def test_malformed_records_are_skipped_not_fatal():
+    ox = {"results": [{"display_name": "no id"}, {"id": "https://openalex.org/W9", "display_name": "ok"}], "meta": {}}
+    items, _ = fetch_openalex(_source("openalex", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(ox).encode()), env={}, today=lambda: TODAY)
+    assert [i["guid"] for i in items] == ["https://openalex.org/W9"]
+    ep = {"resultList": {"result": [{"title": "no id"}, {"id": "1", "source": "MED", "title": "ok"}]}}
+    items, _ = fetch_europepmc(_source("europepmc", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(ep).encode()), env={}, today=lambda: TODAY)
+    assert [i["guid"] for i in items] == ["MED:1"]
+    cr = {"message": {"items": [{"DOI": "10.1/X", "title": ["t"], "issued": {"date-parts": [[2020, None]]}}]}}
+    (item,), _ = fetch_crossref(_source("crossref", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(cr).encode()), env={}, today=lambda: TODAY)
+    assert item["published"] == "2020" and item["url"] == "https://doi.org/10.1/x"
+
+
+def test_a_repeated_cursor_ends_paging():
+    page = {"results": [{"id": "https://openalex.org/W1", "display_name": "t"}], "meta": {"next_cursor": "*"}}
+    items, _ = fetch_openalex(_source("openalex", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(page).encode()), env={}, today=lambda: TODAY)
+    assert len(items) == 1
