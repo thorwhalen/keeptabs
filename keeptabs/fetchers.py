@@ -5,7 +5,11 @@ A fetcher is a function ``fetch(source, *, state, http_get) -> (items, state)``:
 - ``source`` is one normalized source record of a spec,
 - ``state`` is what the fetcher stored last time (validators, cursors),
 - ``http_get`` is the one door to the network, so tests and other HTTP clients
-  replace it with a single argument,
+  replace it with a single argument. Its contract: ``http_get(url, *, etag=None,
+  last_modified=None, timeout=..., headers=None, data=None) -> Response``; a fetcher
+  passes ``headers`` (credentials) or ``data`` (a POST body) only when it needs them,
+  so a replacement that predates them still serves every other kind. A replacement
+  must not log those arguments: they can hold a credential,
 - ``items`` are raw item dicts with at least ``url`` and ``title``.
 
 :data:`DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping
@@ -68,8 +72,11 @@ def http_get(
         sent["If-None-Match"] = etag
     if last_modified:
         sent["If-Modified-Since"] = last_modified
-    sent.update(headers or {})
+    secret = {k: v for k, v in (headers or {}).items() if k.lower() == "authorization"}
+    sent.update({k: v for k, v in (headers or {}).items() if k not in secret})
     request = urllib.request.Request(url, data=data, headers=sent)
+    for name, value in secret.items():  # never forwarded along a redirect, to another host
+        request.add_unredirected_header(name, value)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as reply:
             return Response(

@@ -284,7 +284,7 @@ def test_epo_ops_reads_the_search_reply():
     assert first["published"] == "2026-12-03"
     assert first["author"] == "ACME AUDIO GMBH, SYNTH LABS LTD"  # the epodoc names, once each
     assert first["summary"] == "A neural network generates audio frames. Latency is below ten milliseconds."
-    assert _query(first["url"]) == {"CC": "EP", "NR": "4400001A1", "KC": "A1"}
+    assert _query(first["url"]) == {"q": "pn=EP4400001A1"}
     # OPS's JSON collapses one-element collections: the second document holds objects, not lists
     assert (second["title"], second["published"], second["author"]) == ("Music generation apparatus", "2026-11-26", "TUNE INC")
     assert state == {"since": "2026-12-06"}
@@ -350,9 +350,103 @@ def test_epo_ops_errors_name_the_host_and_never_a_secret(kwargs):
     assert "ops.epo.org" in text and KEY not in text and SECRET not in text
 
 
-def test_a_plain_http_get_without_the_new_arguments_still_serves_the_other_kinds():
-    from keeptabs.scholarly import fetch_europepmc
+def test_kinds_other_than_epo_ops_never_pass_the_new_arguments():
+    from keeptabs.scholarly import fetch_europepmc, fetch_pubmed
 
-    web = _web({"europepmc": "europepmc_search.json"})  # accepts any kwargs, but is never given these
-    fetch_europepmc(_source("europepmc", "x"), state={}, http_get=web, today=lambda: TODAY)
-    assert web.urls
+    seen = []
+
+    def strict(url):  # an http_get that predates headers= and data=: any extra argument is a TypeError
+        seen.append(url)
+        name = "europepmc_search.json" if "europepmc" in url else "pubmed_esearch.json" if "esearch" in url else "pubmed_esummary.json"
+        return Response(200, (DATA / name).read_bytes())
+
+    fetch_europepmc(_source("europepmc", "x"), state={}, http_get=strict, today=lambda: TODAY)
+    fetch_pubmed(_source("pubmed", "x"), state={}, http_get=strict, today=lambda: TODAY)
+    assert len(seen) >= 2
+
+
+def test_epo_ops_first_fetch_looks_back_a_bounded_window():
+    from keeptabs.scholarly import fetch_epo_ops
+
+    web = _ops_web()
+    fetch_epo_ops(_source("epo_ops", "ta=music"), state={}, http_get=web, env=OPS_ENV, today=lambda: TODAY)
+    assert _query(web.calls[1]["url"])["q"] == "(ta=music) and pd>=20261106"  # 30 days before 2026-12-06
+
+
+def test_epo_ops_no_hit_is_an_empty_result_and_the_cursor_moves_on():
+    from keeptabs.scholarly import fetch_epo_ops
+
+    web = _ops_web(search_status=404)
+    items, state = fetch_epo_ops(
+        _source("epo_ops", "ta=zzz"), state={"since": "2026-12-05"}, http_get=web, env=OPS_ENV, today=lambda: TODAY
+    )
+    assert items == [] and state == {"since": "2026-12-06"}
+
+
+def test_epo_ops_never_asks_past_the_last_position_ops_serves(monkeypatch):
+    from keeptabs import scholarly
+    from keeptabs.scholarly import fetch_epo_ops
+
+    full = json.loads((DATA / "epo_ops_search.json").read_text())
+    full["ops:world-patent-data"]["ops:biblio-search"]["@total-result-count"] = "99999"
+    web = _ops_web(lambda url: json.dumps(full).encode())
+    monkeypatch.setattr(scholarly, "EPO_OPS_MAX_POSITION", 4)
+    monkeypatch.setattr(scholarly, "EPO_OPS_MAX_RANGE", 2)
+    fetch_epo_ops(
+        {**_source("epo_ops", "ta=music"), "max_items": 50}, state={}, http_get=web, env=OPS_ENV, today=lambda: TODAY
+    )
+    assert [_query(c["url"])["Range"] for c in web.calls[1:]] == ["1-2", "3-4"]
+
+
+def test_the_stock_http_get_turns_an_http_error_into_an_explained_refusal(monkeypatch):
+    """A 403 raises in urllib; the scholarly fetchers read it as a reply, so the OPS reason survives."""
+    import io
+    import urllib.error
+
+    from keeptabs import fetchers
+    from keeptabs.scholarly import fetch_epo_ops
+
+    def refuse(request, timeout=None):
+        url = request.full_url
+        if "accesstoken" in url:
+            return _FakeReply(200, (DATA / "epo_ops_token.json").read_bytes())
+        raise urllib.error.HTTPError(url, 403, "Forbidden", {"X-Rejection-Reason": "IndividualQuotaPerHour"}, io.BytesIO(b"quota"))
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", refuse)
+    with pytest.raises(RuntimeError, match=r"ops.epo.org answered HTTP 403 \(IndividualQuotaPerHour\)"):
+        fetch_epo_ops(_source("epo_ops", "ta=music"), state={}, env=OPS_ENV, today=lambda: TODAY)
+
+
+class _FakeReply:
+    def __init__(self, status, body):
+        self.status, self._body, self.headers = status, body, {}
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_http_get_adds_headers_and_posts_a_body_and_keeps_credentials_off_redirects(monkeypatch):
+    from keeptabs import fetchers
+
+    seen = {}
+
+    def capture(request, timeout=None):
+        seen["request"] = request
+        return _FakeReply(200, b"{}")
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", capture)
+    fetchers.http_get("https://example.org/x", headers={"Authorization": "Bearer t", "Accept": "application/json"}, data=b"a=b")
+    request = seen["request"]
+    assert request.get_method() == "POST" and request.data == b"a=b"
+    assert request.get_header("Accept") == "application/json"  # replaces the default
+    assert request.get_header("User-agent") == fetchers.USER_AGENT
+    assert "Authorization" not in request.headers  # unredirected: not copied to another host on a 3xx
+    assert request.unredirected_hdrs["Authorization"] == "Bearer t"
+    fetchers.http_get("https://example.org/x")
+    assert seen["request"].get_method() == "GET"
