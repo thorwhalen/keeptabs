@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "message-type": "work-list",
+ "message-version": "1.0.0",
+ "message": {
+  "facets": {},
+  "total-results": 80,
+  "items": [
+   {
+    "DOI": "10.2307/3679529",
+    "title": [
+     "A Tutorial on Digital Sound Synthesis Techniques"
+    ],
+    "URL": "https://doi.org/10.2307/3679529",
+    "author": [
+     {
+      "given": "Giovanni",
+      "family": "de Poli",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Computer Music Journal"
+    ],
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       12,
+       5
+      ]
+     ],
+     "date-time": "2026-12-05T10:10:42Z",
+     "timestamp": 1796465442587
+    },
+    "issued": {
+     "date-parts": [
+      [
+       1983
+      ]
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       1983
+      ]
+     ]
+    }
+   },
+   {
+    "DOI": "10.1162/comj.2006.30.2.19",
+    "title": [
+     "Oscillator and Filter Algorithms for Virtual Analog Synthesis"
+    ],
+    "URL": "https://doi.org/10.1162/comj.2006.30.2.19",
+    "author": [
+     {
+      "given": "Vesa",
+      "family": "V\u00e4lim\u00e4ki",
+      "sequence": "first",
+      "affiliation": [
+       {
+        "name": "Helsinki University of Technology Laboratory of Acoustics and Audio Signal Processing P.O. Box 3000, FI-02015 TKK, Espoo, Finland /"
+       }
+      ],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     },
+     {
+      "given": "Antti",
+      "family": "Huovilainen",
+      "sequence": "additional",
+      "affiliation": [
+       {
+        "name": "Helsinki University of Technology Laboratory of Acoustics and Audio Signal Processing P.O. Box 3000, FI-02015 TKK, Espoo, Finland /"
+       }
+      ],
+      "role": [
+       {
+        "vocabulary": "crossref",
+        "role": "author"
+       }
+      ]
+     }
+    ],
+    "container-title": [
+     "Computer Music Journal"
+    ],
+    "indexed": {
+     "date-parts": [
+      [
+       2026,
+       12,
+       5
+      ]
+     ],
+     "date-time": "2026-12-05T10:10:41Z",
+     "timestamp": 1796465441125
+    },
+    "issued": {
+     "date-parts": [
+      [
+       2006,
+       6
+      ]
+     ]
+    },
+    "published": {
+     "date-parts": [
+      [
+       2006,
+       6
+      ]
+     ]
+    }
+   }
+  ],
+  "items-per-page": 2,
+  "query": {
+   "start-index": 0,
+   "search-terms": null
+  }
+ }
+}

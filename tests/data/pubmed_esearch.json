@@ -1,0 +1,24 @@
+{
+ "header": {
+  "type": "esearch",
+  "version": "0.3"
+ },
+ "esearchresult": {
+  "count": "28",
+  "retmax": "2",
+  "retstart": "0",
+  "idlist": [
+   "43138911",
+   "43138796"
+  ],
+  "translationset": [],
+  "querytranslation": "\"music therapy\"[Title/Abstract] AND 2026/11/20:3000/12/31[Date - Entry]",
+  "warninglist": {
+   "phrasesignored": [],
+   "quotedphrasesnotfound": [],
+   "outputmessages": [
+    "Unknown sort schema 'most recent' ignored"
+   ]
+  }
+ }
+}

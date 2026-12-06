@@ -20,6 +20,10 @@ SOURCE_KINDS = (
     "hackernews",
     "news_search",
     "email",
+    "openalex",
+    "crossref",
+    "pubmed",
+    "europepmc",
 )
 
 # What identifies the thing to fetch, per source kind. Other kinds use ``target``.
@@ -31,6 +35,10 @@ SOURCE_TARGET_FIELD = {
     "hackernews": "query",
     "news_search": "query",
     "email": "sender",
+    "openalex": "filter",
+    "crossref": "filter",
+    "pubmed": "query",
+    "europepmc": "query",
 }
 
 DEFAULT_SOURCE_CADENCE = "1d"

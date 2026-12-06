@@ -1,0 +1,70 @@
+{
+ "meta": {
+  "count": 128,
+  "page": 1,
+  "per_page": 2
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W7225916953",
+   "doi": "https://doi.org/10.1007/978-3-032-31995-1_61",
+   "display_name": "AURORA: Adaptive Routing of Specialized Audio Transformers for Efficient Sound Classification",
+   "publication_date": "2027-02-02",
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Aditya Hriday Rath"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Priyansh Surana"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Arnitha Satish"
+     }
+    }
+   ],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Lecture notes in networks and systems"
+    }
+   },
+   "cited_by_count": 0
+  },
+  {
+   "id": "https://openalex.org/W7242611458",
+   "doi": "https://doi.org/10.1007/978-981-92-6872-6_19",
+   "display_name": "Multimodal Audio\u2013Visual Transcription of the Dutar with Geometric Priors and Soft-DTW",
+   "publication_date": "2027-02-02",
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Ismail Tursunr"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Elham Eli"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Xirali Ablat"
+     }
+    }
+   ],
+   "abstract_inverted_index": null,
+   "primary_location": {
+    "source": {
+     "display_name": "Communications in computer and information science"
+    }
+   },
+   "cited_by_count": 0
+  }
+ ],
+ "group_by": []
+}
