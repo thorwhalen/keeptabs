@@ -1,0 +1,169 @@
+{
+  "ops:world-patent-data": {
+    "@xmlns": {
+      "ops": "http://ops.epo.org",
+      "$": "http://www.epo.org/exchange"
+    },
+    "ops:biblio-search": {
+      "@total-result-count": "2",
+      "ops:query": {
+        "@syntax": "CQL",
+        "$": "ta=(music and synthesis)"
+      },
+      "ops:search-result": {
+        "exchange-documents": [
+          {
+            "exchange-document": {
+              "@system": "ops.epo.org",
+              "@family-id": "88001",
+              "@country": "EP",
+              "@doc-number": "4400001",
+              "@kind": "A1",
+              "bibliographic-data": {
+                "publication-reference": {
+                  "document-id": [
+                    {
+                      "@document-id-type": "docdb",
+                      "country": {
+                        "$": "EP"
+                      },
+                      "doc-number": {
+                        "$": "4400001"
+                      },
+                      "kind": {
+                        "$": "A1"
+                      },
+                      "date": {
+                        "$": "20261203"
+                      }
+                    },
+                    {
+                      "@document-id-type": "epodoc",
+                      "doc-number": {
+                        "$": "EP4400001"
+                      },
+                      "date": {
+                        "$": "20261203"
+                      }
+                    }
+                  ]
+                },
+                "invention-title": [
+                  {
+                    "@lang": "de",
+                    "$": "Verfahren zur Klangsynthese"
+                  },
+                  {
+                    "@lang": "en",
+                    "$": "Method of real-time sound synthesis <b>with</b> a neural network"
+                  },
+                  {
+                    "@lang": "fr",
+                    "$": "Procede de synthese sonore"
+                  }
+                ],
+                "parties": {
+                  "applicants": {
+                    "applicant": [
+                      {
+                        "@sequence": "1",
+                        "@data-format": "epodoc",
+                        "applicant-name": {
+                          "name": {
+                            "$": "ACME AUDIO GMBH"
+                          }
+                        }
+                      },
+                      {
+                        "@sequence": "1",
+                        "@data-format": "original",
+                        "applicant-name": {
+                          "name": {
+                            "$": "Acme Audio GmbH"
+                          }
+                        }
+                      },
+                      {
+                        "@sequence": "2",
+                        "@data-format": "epodoc",
+                        "applicant-name": {
+                          "name": {
+                            "$": "SYNTH LABS LTD"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "abstract": [
+                {
+                  "@lang": "en",
+                  "p": [
+                    {
+                      "$": "A neural network generates audio frames."
+                    },
+                    {
+                      "$": "Latency is below ten milliseconds."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "exchange-document": {
+              "@system": "ops.epo.org",
+              "@family-id": "88002",
+              "@country": "WO",
+              "@doc-number": "2026123456",
+              "@kind": "A2",
+              "bibliographic-data": {
+                "publication-reference": {
+                  "document-id": {
+                    "@document-id-type": "docdb",
+                    "country": {
+                      "$": "WO"
+                    },
+                    "doc-number": {
+                      "$": "2026123456"
+                    },
+                    "kind": {
+                      "$": "A2"
+                    },
+                    "date": {
+                      "$": "20261126"
+                    }
+                  }
+                },
+                "invention-title": {
+                  "@lang": "en",
+                  "$": "Music generation apparatus"
+                },
+                "parties": {
+                  "applicants": {
+                    "applicant": {
+                      "@sequence": "1",
+                      "@data-format": "epodoc",
+                      "applicant-name": {
+                        "name": {
+                          "$": "TUNE INC"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "abstract": {
+                "@lang": "en",
+                "p": {
+                  "$": "An apparatus."
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

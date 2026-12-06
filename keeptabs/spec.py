@@ -24,6 +24,7 @@ SOURCE_KINDS = (
     "crossref",
     "pubmed",
     "europepmc",
+    "epo_ops",
 )
 
 # What identifies the thing to fetch, per source kind. Other kinds use ``target``.
@@ -39,6 +40,7 @@ SOURCE_TARGET_FIELD = {
     "crossref": "filter",
     "pubmed": "query",
     "europepmc": "query",
+    "epo_ops": "query",
 }
 
 DEFAULT_SOURCE_CADENCE = "1d"

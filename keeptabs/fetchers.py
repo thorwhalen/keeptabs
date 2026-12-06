@@ -5,7 +5,11 @@ A fetcher is a function ``fetch(source, *, state, http_get) -> (items, state)``:
 - ``source`` is one normalized source record of a spec,
 - ``state`` is what the fetcher stored last time (validators, cursors),
 - ``http_get`` is the one door to the network, so tests and other HTTP clients
-  replace it with a single argument,
+  replace it with a single argument. Its contract: ``http_get(url, *, etag=None,
+  last_modified=None, timeout=..., headers=None, data=None) -> Response``; a fetcher
+  passes ``headers`` (credentials) or ``data`` (a POST body) only when it needs them,
+  so a replacement that predates them still serves every other kind. A replacement
+  must not log those arguments: they can hold a credential,
 - ``items`` are raw item dicts with at least ``url`` and ``title``.
 
 :data:`DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping
@@ -48,15 +52,31 @@ class Response:
 
 
 def http_get(
-    url: str, *, etag=None, last_modified=None, timeout=HTTP_TIMEOUT_SECONDS
+    url: str,
+    *,
+    etag=None,
+    last_modified=None,
+    timeout=HTTP_TIMEOUT_SECONDS,
+    headers=None,
+    data=None,
 ) -> Response:
-    """GET a URL politely: identified, and conditional when validators are known."""
-    headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    """GET a URL politely: identified, and conditional when validators are known.
+
+    ``headers`` adds or replaces request headers (an ``Authorization`` for a service
+    that needs credentials); ``data`` (bytes) makes the request a POST with that body,
+    for the token call of an OAuth service. A fetcher passes either one **only when it
+    needs it**, so an ``http_get`` that predates them keeps working for every other kind.
+    """
+    sent = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if etag:
-        headers["If-None-Match"] = etag
+        sent["If-None-Match"] = etag
     if last_modified:
-        headers["If-Modified-Since"] = last_modified
-    request = urllib.request.Request(url, headers=headers)
+        sent["If-Modified-Since"] = last_modified
+    secret = {k: v for k, v in (headers or {}).items() if k.lower() == "authorization"}
+    sent.update({k: v for k, v in (headers or {}).items() if k not in secret})
+    request = urllib.request.Request(url, data=data, headers=sent)
+    for name, value in secret.items():  # never forwarded along a redirect, to another host
+        request.add_unredirected_header(name, value)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as reply:
             return Response(
