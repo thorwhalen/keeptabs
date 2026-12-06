@@ -13,11 +13,12 @@
 - [keeptabs.engine](_autosummary/keeptabs.engine.html.md): The scheduled run: work out what is due, acquire it, match it, store it.
 - [keeptabs.fetchers](_autosummary/keeptabs.fetchers.html.md): Acquiring raw items from each kind of source.
 - [keeptabs.matching](_autosummary/keeptabs.matching.html.md): Deciding whether an item belongs to a watch, and to which part of it.
+- [keeptabs.scholarly](_autosummary/keeptabs.scholarly.html.md): Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.
 - [keeptabs.spec](_autosummary/keeptabs.spec.html.md): The watch specification: what one tracked area is, and how it is watched.
 - [keeptabs.stores](_autosummary/keeptabs.stores.html.md): Where specs and acquired data live, behind &#96;MutableMapping&#96; interfaces.
 - [keeptabs.util](_autosummary/keeptabs.util.html.md): Small pure helpers: app directories, durations, timestamps, URL canonicalisation.
 - [For AI agents](ai-agents.html.md): &#96;keeptabs&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-05 16:53 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-06 01:32 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

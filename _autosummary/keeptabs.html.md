@@ -250,12 +250,13 @@ digest already reported is not reported again.
 
 ### Modules
 
-| [`tools`](keeptabs.tools.html.md#module-keeptabs.tools)       | The operations of keeptabs, as plain functions: JSON-able arguments in, a JSON-ready dict out.   |
-|------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
-| [`digest`](keeptabs.digest.html.md#module-keeptabs.digest)     | Answering "what's new", writing it up, and delivering it.                                        |
-| [`engine`](keeptabs.engine.html.md#module-keeptabs.engine)     | The scheduled run: work out what is due, acquire it, match it, store it.                         |
-| [`fetchers`](keeptabs.fetchers.html.md#module-keeptabs.fetchers) | Acquiring raw items from each kind of source.                                                    |
-| [`matching`](keeptabs.matching.html.md#module-keeptabs.matching) | Deciding whether an item belongs to a watch, and to which part of it.                            |
-| [`spec`](keeptabs.spec.html.md#module-keeptabs.spec)         | The watch specification: what one tracked area is, and how it is watched.                        |
-| [`stores`](keeptabs.stores.html.md#module-keeptabs.stores)     | Where specs and acquired data live, behind `MutableMapping` interfaces.                          |
-| [`util`](keeptabs.util.html.md#module-keeptabs.util)         | Small pure helpers: app directories, durations, timestamps, URL canonicalisation.                |
+| [`tools`](keeptabs.tools.html.md#module-keeptabs.tools)         | The operations of keeptabs, as plain functions: JSON-able arguments in, a JSON-ready dict out.   |
+|--------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| [`digest`](keeptabs.digest.html.md#module-keeptabs.digest)       | Answering "what's new", writing it up, and delivering it.                                        |
+| [`engine`](keeptabs.engine.html.md#module-keeptabs.engine)       | The scheduled run: work out what is due, acquire it, match it, store it.                         |
+| [`fetchers`](keeptabs.fetchers.html.md#module-keeptabs.fetchers)   | Acquiring raw items from each kind of source.                                                    |
+| [`matching`](keeptabs.matching.html.md#module-keeptabs.matching)   | Deciding whether an item belongs to a watch, and to which part of it.                            |
+| [`scholarly`](keeptabs.scholarly.html.md#module-keeptabs.scholarly) | Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.                                    |
+| [`spec`](keeptabs.spec.html.md#module-keeptabs.spec)           | The watch specification: what one tracked area is, and how it is watched.                        |
+| [`stores`](keeptabs.stores.html.md#module-keeptabs.stores)       | Where specs and acquired data live, behind `MutableMapping` interfaces.                          |
+| [`util`](keeptabs.util.html.md#module-keeptabs.util)           | Small pure helpers: app directories, durations, timestamps, URL canonicalisation.                |

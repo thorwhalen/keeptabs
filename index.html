@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=e3a6060d"></script>
+    <script src="_static/documentation_options.js?v=47de8214"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.2" />
+  <meta name="docsearch:version" content="0.0.3" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -420,9 +420,26 @@ keeptabs<span class="w"> </span>tick<span class="w"> </span>--watch<span class="
 <td><p>sender address</p></td>
 <td><p>newsletters in a mailbox, read through <a class="reference external" href="https://github.com/thorwhalen/correspond">correspond</a>; needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">'keeptabs[mail]'</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">openalex</span></code></p></td>
+<td><p>an <a class="reference external" href="https://docs.openalex.org/how-to-use-the-api/get-lists-of-entities/filter-entity-lists">OpenAlex filter</a>, e.g. <code class="docutils literal notranslate"><span class="pre">primary_topic.id:T11309</span></code></p></td>
+<td><p>newest works; optional <code class="docutils literal notranslate"><span class="pre">OPENALEX_API_KEY</span></code> and <code class="docutils literal notranslate"><span class="pre">OPENALEX_MAILTO</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">crossref</span></code></p></td>
+<td><p>a <a class="reference external" href="https://api.crossref.org/swagger-ui/index.html">Crossref filter</a>, e.g. <code class="docutils literal notranslate"><span class="pre">container-title:Computer</span> <span class="pre">Music</span> <span class="pre">Journal</span></code></p></td>
+<td><p>newest by creation date; optional <code class="docutils literal notranslate"><span class="pre">CROSSREF_MAILTO</span></code> (polite pool)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pubmed</span></code></p></td>
+<td><p>a PubMed query, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;music</span> <span class="pre">therapy&quot;[Title/Abstract]</span></code></p></td>
+<td><p>records by entry date (DOI url when known); no abstract; optional <code class="docutils literal notranslate"><span class="pre">NCBI_API_KEY</span></code>; combine MeSH terms with free text</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">europepmc</span></code></p></td>
+<td><p>a Europe PMC query</p></td>
+<td><p>newest by first index date; preprints and open-access status; no key</p></td>
+</tr>
 </tbody>
 </table>
 </div>
+<p>The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at <code class="docutils literal notranslate"><span class="pre">max_items</span></code>. A patent source (EPO Open Patent Services, which needs registration) is not built in: add one through the <code class="docutils literal notranslate"><span class="pre">fetchers=</span></code> argument of <code class="docutils literal notranslate"><span class="pre">tick</span></code>.</p>
 <p>Some things only you can do, such as subscribing to a newsletter or providing a key. An agent records them with <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">add-action</span></code>, the sources that depend on them are skipped until <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">resolve-action</span></code>, and <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">pending</span></code> lists what is waiting on you.</p>
 </section>
 <section id="asking">
@@ -550,7 +567,7 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-05 16:53 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/5cdea2cd3f7ad3963d5942be47b527571de8e09c">5cdea2c</a> (main) · keeptabs 0.0.2 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-06 01:32 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241">6cd28fa</a> (main) · keeptabs 0.0.3 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

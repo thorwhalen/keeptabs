@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="alternate" type="text/markdown" href="keeptabs.scholarly.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+<link rel="alternate" type="text/markdown" href="keeptabs.scholarly.html.md">
+<link rel="describedby" href="llms.txt">
+    <title>keeptabs.scholarly &#8212; keeptabs</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=933dc1fd" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+
+    <script src="../_static/documentation_options.js?v=47de8214"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_autosummary/keeptabs.scholarly';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="keeptabs.spec" href="keeptabs.spec.html" />
+    <link rel="prev" title="keeptabs.matching" href="keeptabs.matching.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.3" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">keeptabs</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../ai-agents.html">
+    For AI agents
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/thorwhalen/keeptabs" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../api.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../ai-agents.html">
+    For AI agents
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/thorwhalen/keeptabs" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="keeptabs.html">keeptabs</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.tools.html">keeptabs.tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.digest.html">keeptabs.digest</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.engine.html">keeptabs.engine</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.fetchers.html">keeptabs.fetchers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.matching.html">keeptabs.matching</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">keeptabs.scholarly</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.spec.html">keeptabs.spec</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.stores.html">keeptabs.stores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.util.html">keeptabs.util</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../api.html" class="nav-link">API reference</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="keeptabs.html" class="nav-link">keeptabs</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">keeptabs.scholarly</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="module-keeptabs.scholarly">
+<span id="keeptabs-scholarly"></span><h1>keeptabs.scholarly<a class="headerlink" href="#module-keeptabs.scholarly" title="Link to this heading">#</a></h1>
+<p>Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.</p>
+<p>Each fetcher follows the fetcher contract of <a class="reference internal" href="keeptabs.fetchers.html#module-keeptabs.fetchers" title="keeptabs.fetchers"><code class="xref py py-mod docutils literal notranslate"><span class="pre">keeptabs.fetchers</span></code></a>
+(<code class="docutils literal notranslate"><span class="pre">fetch(source,</span> <span class="pre">*,</span> <span class="pre">state,</span> <span class="pre">http_get)</span> <span class="pre">-&gt;</span> <span class="pre">(items,</span> <span class="pre">state)</span></code>) and keeps one date in its
+cursor, <code class="docutils literal notranslate"><span class="pre">since</span></code>: the day of the last fetch. The next fetch asks for what is dated
+on or after the day <em>before</em> it (<code class="xref py py-data docutils literal notranslate"><span class="pre">OVERLAP_DAYS</span></code>), so an item that arrives late
+is still seen; the engine stores each item once, so the overlap costs nothing. The
+first fetch has no date filter and takes the newest <code class="docutils literal notranslate"><span class="pre">max_items</span></code>.</p>
+<p>Targets, by kind:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">openalex</span></code>: an OpenAlex <code class="docutils literal notranslate"><span class="pre">filter</span></code> string, e.g. <code class="docutils literal notranslate"><span class="pre">primary_topic.id:T11309</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">crossref</span></code>: a Crossref <code class="docutils literal notranslate"><span class="pre">filter</span></code> string, e.g. <code class="docutils literal notranslate"><span class="pre">container-title:Computer</span> <span class="pre">Music</span> <span class="pre">Journal</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pubmed</span></code>: a PubMed query, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;music</span> <span class="pre">therapy&quot;[Title/Abstract]</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">europepmc</span></code>: a Europe PMC query, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;music</span> <span class="pre">therapy&quot;</span> <span class="pre">AND</span> <span class="pre">OPEN_ACCESS:y</span></code>.</p></li>
+</ul>
+<p>Keys and contact addresses come from the environment (<code class="docutils literal notranslate"><span class="pre">env=</span></code>), never from a spec,
+and every one is optional: <code class="docutils literal notranslate"><span class="pre">OPENALEX_API_KEY</span></code> and <code class="docutils literal notranslate"><span class="pre">OPENALEX_MAILTO</span></code> (a larger
+daily budget), <code class="docutils literal notranslate"><span class="pre">CROSSREF_MAILTO</span></code> (Crossref’s polite pool), <code class="docutils literal notranslate"><span class="pre">NCBI_API_KEY</span></code>
+(10 requests per second instead of 3). The services’ replies are other people’s
+text: it is stripped of markup here and escaped again where it is rendered.</p>
+<p class="rubric">Functions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.scholarly.fetch_crossref" title="keeptabs.scholarly.fetch_crossref"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_crossref</span></code></a>(source, *, state[, http_get, ...])</p></td>
+<td><p>The newest Crossref works (by creation date) matching the filter <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.scholarly.fetch_europepmc" title="keeptabs.scholarly.fetch_europepmc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_europepmc</span></code></a>(source, *, state[, ...])</p></td>
+<td><p>The newest Europe PMC records (by first index date) matching <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.scholarly.fetch_openalex" title="keeptabs.scholarly.fetch_openalex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_openalex</span></code></a>(source, *, state[, http_get, ...])</p></td>
+<td><p>The newest OpenAlex works matching the filter <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.scholarly.fetch_pubmed" title="keeptabs.scholarly.fetch_pubmed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_pubmed</span></code></a>(source, *, state[, http_get, ...])</p></td>
+<td><p>Records newly entered into PubMed that match the query <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.scholarly.fetch_crossref">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.scholarly.</span></span><span class="sig-name descname"><span class="pre">fetch_crossref</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">source,</span> <span class="pre">*,</span> <span class="pre">state,</span> <span class="pre">http_get=&lt;function</span> <span class="pre">http_get&gt;,</span> <span class="pre">env=environ({'SHELL':</span> <span class="pre">'/bin/bash',</span> <span class="pre">'SELENIUM_JAR_PATH':</span> <span class="pre">'/usr/share/java/selenium-server.jar',</span> <span class="pre">'GITHUB_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'JAVA_HOME_11_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-11-jdk-amd64',</span> <span class="pre">'JAVA_HOME_25_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'PROJECT_NAME':</span> <span class="pre">'keeptabs',</span> <span class="pre">'PKG_CONFIG_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig',</span> <span class="pre">'GITHUB_PATH':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/add_path_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_ACTION':</span> <span class="pre">'__i2mint_epythet',</span> <span class="pre">'JAVA_HOME':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'GITHUB_RUN_NUMBER':</span> <span class="pre">'19',</span> <span class="pre">'RUNNER_NAME':</span> <span class="pre">'GitHub</span> <span class="pre">Actions</span> <span class="pre">1000080184',</span> <span class="pre">'GRADLE_HOME':</span> <span class="pre">'/usr/share/gradle-9.9.3',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE':</span> <span class="pre">'/opt/actionarchivecache',</span> <span class="pre">'XDG_CONFIG_HOME':</span> <span class="pre">'/home/runner/.config',</span> <span class="pre">'Python_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'MEMORY_PRESSURE_WRITE':</span> <span class="pre">'c29tZSAyMDAwMDAgMjAwMDAwMAA=',</span> <span class="pre">'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':</span> <span class="pre">'1',</span> <span class="pre">'ANT_HOME':</span> <span class="pre">'/usr/share/ant',</span> <span class="pre">'GITHUB_TRIGGERING_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'pythonLocation':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'GITHUB_REF_TYPE':</span> <span class="pre">'branch',</span> <span class="pre">'HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS':</span> <span class="pre">'3650',</span> <span class="pre">'ACTIONS_RUNNER_RETURN_JOB_RESULT_FOR_HOSTED':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_NDK':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'BOOTSTRAP_HASKELL_NONINTERACTIVE':</span> <span class="pre">'1',</span> <span class="pre">'PWD':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'PIPX_BIN_DIR':</span> <span class="pre">'/opt/pipx_bin',</span> <span class="pre">'LOGNAME':</span> <span class="pre">'runner',</span> <span class="pre">'GITHUB_ARTIFACTS_LIST':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_list_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_REPOSITORY_ID':</span> <span class="pre">'1390462165',</span> <span class="pre">'GITHUB_ACTIONS':</span> <span class="pre">'true',</span> <span class="pre">'USE_BAZEL_FALLBACK_VERSION':</span> <span class="pre">'silent:',</span> <span class="pre">'ANDROID_NDK_LATEST_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/30.0.16248370',</span> <span class="pre">'SYSTEMD_EXEC_PID':</span> <span class="pre">'2155',</span> <span class="pre">'GITHUB_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_WORKFLOW_REF':</span> <span class="pre">'thorwhalen/keeptabs/.github/workflows/ci.yml&#64;refs/heads/main',</span> <span class="pre">'POWERSHELL_DISTRIBUTION_CHANNEL':</span> <span class="pre">'GitHub-Actions-Linux',</span> <span class="pre">'RUNNER_ENVIRONMENT':</span> <span class="pre">'github-hosted',</span> <span class="pre">'DOTNET_MULTILEVEL_LOOKUP':</span> <span class="pre">'0',</span> <span class="pre">'GOROOT_1_27_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.27.4/x64',</span> <span class="pre">'GITHUB_REF':</span> <span class="pre">'refs/heads/main',</span> <span class="pre">'RUNNER_OS':</span> <span class="pre">'Linux',</span> <span class="pre">'GITHUB_REF_PROTECTED':</span> <span class="pre">'false',</span> <span class="pre">'HOME':</span> <span class="pre">'/home/runner',</span> <span class="pre">'GITHUB_API_URL':</span> <span class="pre">'https://api.github.com',</span> <span class="pre">'LANG':</span> <span class="pre">'C.UTF-8',</span> <span class="pre">'GOROOT_1_25_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.25.14/x64',</span> <span class="pre">'RUNNER_TRACKING_ID':</span> <span class="pre">'github_d9a3d7f9-4f72-4213-8e4f-7ae82d2d6375',</span> <span class="pre">'RUNNER_ARCH':</span> <span class="pre">'X64',</span> <span class="pre">'MEMORY_PRESSURE_WATCH':</span> <span class="pre">'/sys/fs/cgroup/system.slice/hosted-compute-agent.service/memory.pressure',</span> <span class="pre">'RUNNER_TEMP':</span> <span class="pre">'/home/runner/work/_temp',</span> <span class="pre">'GITHUB_STATE':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/save_state_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'EDGEWEBDRIVER':</span> <span class="pre">'/usr/local/share/edge_driver',</span> <span class="pre">'JAVA_HOME_21_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-21-jdk-amd64',</span> <span class="pre">'GITHUB_ENV':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_env_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_EVENT_PATH':</span> <span class="pre">'/home/runner/work/_temp/_github_workflow/event.json',</span> <span class="pre">'INVOCATION_ID':</span> <span class="pre">'9cf3591bc98d41b6ae53f9d0dd7a93f0',</span> <span class="pre">'GITHUB_EVENT_NAME':</span> <span class="pre">'push',</span> <span class="pre">'GITHUB_RUN_ID':</span> <span class="pre">'47593477704',</span> <span class="pre">'JAVA_HOME_17_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-17-jdk-amd64',</span> <span class="pre">'ANDROID_NDK_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'GITHUB_STEP_SUMMARY':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/step_summary_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'HOMEBREW_NO_AUTO_UPDATE':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'NVM_DIR':</span> <span class="pre">'/home/runner/.nvm',</span> <span class="pre">'SGX_AESM_ADDR':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_RUN_ATTEMPT':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'GITHUB_GRAPHQL_URL':</span> <span class="pre">'https://api.github.com/graphql',</span> <span class="pre">'ACCEPT_EULA':</span> <span class="pre">'Y',</span> <span class="pre">'USER':</span> <span class="pre">'runner',</span> <span class="pre">'PSModulePath':</span> <span class="pre">'/root/.local/share/powershell/Modules:/usr/local/share/powershell/Modules:/opt/microsoft/powershell/7/Modules:/usr/share/az_15.6.1',</span> <span class="pre">'GITHUB_ACTION_PATH':</span> <span class="pre">'/home/runner/work/_actions/i2mint/epythet/master/actions/publish-github-pages',</span> <span class="pre">'GITHUB_SERVER_URL':</span> <span class="pre">'https://github.com',</span> <span class="pre">'PIPX_HOME':</span> <span class="pre">'/opt/pipx',</span> <span class="pre">'GECKOWEBDRIVER':</span> <span class="pre">'/usr/local/share/gecko_driver',</span> <span class="pre">'CHROMEWEBDRIVER':</span> <span class="pre">'/usr/local/share/chromedriver-linux64',</span> <span class="pre">'SHLVL':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_SDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'VCPKG_INSTALLATION_ROOT':</span> <span class="pre">'/usr/local/share/vcpkg',</span> <span class="pre">'GITHUB_ACTOR_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_ORCHESTRATION_ID':</span> <span class="pre">'d6766fa2-69f0-8973-862e-0753b9256e69.ci.github-pages.__default',</span> <span class="pre">'RUNNER_TOOL_CACHE':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'ImageVersion':</span> <span class="pre">'20261129.15.1',</span> <span class="pre">'Python3_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'DOTNET_NOLOGO':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ARTIFACTS':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_WORKFLOW_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_REF_NAME':</span> <span class="pre">'main',</span> <span class="pre">'GITHUB_JOB':</span> <span class="pre">'github-pages',</span> <span class="pre">'LD_LIBRARY_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib',</span> <span class="pre">'XDG_RUNTIME_DIR':</span> <span class="pre">'/run/user/1001',</span> <span class="pre">'AZURE_EXTENSION_DIR':</span> <span class="pre">'/opt/az/azcliextensions',</span> <span class="pre">'GOROOT_1_26_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.26.11/x64',</span> <span class="pre">'GITHUB_REPOSITORY':</span> <span class="pre">'thorwhalen/keeptabs',</span> <span class="pre">'Python2_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'ANDROID_NDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'CHROME_BIN':</span> <span class="pre">'/usr/bin/google-chrome',</span> <span class="pre">'GITHUB_RETENTION_DAYS':</span> <span class="pre">'90',</span> <span class="pre">'JOURNAL_STREAM':</span> <span class="pre">'10:14070',</span> <span class="pre">'RUNNER_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs',</span> <span class="pre">'GITHUB_ACTION_REPOSITORY':</span> <span class="pre">'',</span> <span class="pre">'HCA_CLOUD_PROVIDER':</span> <span class="pre">'azure',</span> <span class="pre">'PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin:/opt/hostedtoolcache/Python/3.12.16/x64:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin',</span> <span class="pre">'GITHUB_BASE_REF':</span> <span class="pre">'',</span> <span class="pre">'GHCUP_INSTALL_BASE_PREFIX':</span> <span class="pre">'/usr/local',</span> <span class="pre">'CI':</span> <span class="pre">'true',</span> <span class="pre">'SWIFT_PATH':</span> <span class="pre">'/usr/share/swift/usr/bin',</span> <span class="pre">'ImageOS':</span> <span class="pre">'ubuntu26',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'GITHUB_HEAD_REF':</span> <span class="pre">'',</span> <span class="pre">'GITHUB_ACTION_REF':</span> <span class="pre">'',</span> <span class="pre">'ENABLE_RUNNER_TRACING':</span> <span class="pre">'true',</span> <span class="pre">'GITHUB_WORKFLOW':</span> <span class="pre">'Continuous</span> <span class="pre">Integration',</span> <span class="pre">'DEBIAN_FRONTEND':</span> <span class="pre">'noninteractive',</span> <span class="pre">'GITHUB_OUTPUT':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_output_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'AGENT_TOOLSDIRECTORY':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'_':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin/epythet',</span> <span class="pre">'EPYTHET_PROJECT_DIR':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'EPYTHET_OVERRIDES':</span> <span class="pre">'{&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;]}',</span> <span class="pre">'EPYTHET_BUILD_INFO':</span> <span class="pre">'{&quot;schema_version&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;built_at&quot;:</span> <span class="pre">&quot;2026-12-06T01:32:32Z&quot;,</span> <span class="pre">&quot;package&quot;:</span> <span class="pre">{&quot;name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;version&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;display_name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;source&quot;:</span> <span class="pre">&quot;pyproject.toml&quot;},</span> <span class="pre">&quot;git&quot;:</span> <span class="pre">{&quot;available&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;commit&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;short_commit&quot;:</span> <span class="pre">&quot;6cd28fa&quot;,</span> <span class="pre">&quot;branch&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;tags&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;dirty&quot;:</span> <span class="pre">false,</span> <span class="pre">&quot;remote_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;commit_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;ci&quot;:</span> <span class="pre">{&quot;provider&quot;:</span> <span class="pre">&quot;github&quot;,</span> <span class="pre">&quot;repository&quot;:</span> <span class="pre">&quot;thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;sha&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;sha_in_history&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;ref&quot;:</span> <span class="pre">&quot;refs/heads/main&quot;,</span> <span class="pre">&quot;ref_name&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;run_id&quot;:</span> <span class="pre">&quot;47593477704&quot;,</span> <span class="pre">&quot;run_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/actions/runs/47593477704&quot;,</span> <span class="pre">&quot;server_url&quot;:</span> <span class="pre">&quot;https://github.com&quot;},</span> <span class="pre">&quot;tools&quot;:</span> <span class="pre">{&quot;epythet&quot;:</span> <span class="pre">&quot;0.2.26&quot;,</span> <span class="pre">&quot;sphinx&quot;:</span> <span class="pre">&quot;9.1.1&quot;,</span> <span class="pre">&quot;docutils&quot;:</span> <span class="pre">&quot;0.22.4&quot;,</span> <span class="pre">&quot;python&quot;:</span> <span class="pre">&quot;3.12.16&quot;},</span> <span class="pre">&quot;config&quot;:</span> <span class="pre">{&quot;theme&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;html_theme&quot;:</span> <span class="pre">&quot;pydata_sphinx_theme&quot;,</span> <span class="pre">&quot;accent&quot;:</span> <span class="pre">&quot;#665900&quot;,</span> <span class="pre">&quot;mode&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;],</span> <span class="pre">&quot;agent_outputs&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;aggregates&quot;:</span> <span class="pre">[&quot;md&quot;],</span> <span class="pre">&quot;ai_artifacts&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;provenance&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;docs_dir&quot;:</span> <span class="pre">&quot;docsrc&quot;},</span> <span class="pre">&quot;site&quot;:</span> <span class="pre">{&quot;modules_documented&quot;:</span> <span class="pre">null,</span> <span class="pre">&quot;objects_documented&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;pypi&quot;:</span> <span class="pre">{&quot;checked&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;latest&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;relation&quot;:</span> <span class="pre">&quot;same&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;reproduce&quot;:</span> <span class="pre">&quot;git</span> <span class="pre">clone</span> <span class="pre">https://github.com/thorwhalen/keeptabs</span> <span class="pre">&amp;&amp;</span> <span class="pre">cd</span> <span class="pre">keeptabs\\ngit</span> <span class="pre">checkout</span> <span class="pre">6cd28fac0f4f090f1e57830e8db41dc582c93241\\npip</span> <span class="pre">install</span> <span class="pre">\\&quot;epythet==0.2.26\\&quot;\\nepythet</span> <span class="pre">quickstart</span> <span class="pre">.</span> <span class="pre">--ignore</span> <span class="pre">tests/</span> <span class="pre">scrap/</span> <span class="pre">examples/&quot;,</span> <span class="pre">&quot;warnings&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;alignment&quot;:</span> <span class="pre">{&quot;aligned&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;notes&quot;:</span> <span class="pre">[]}}',</span> <span class="pre">'DOCUTILSCONFIG':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs/docsrc/docutils.conf'}),</span> <span class="pre">today=&lt;function</span> <span class="pre">_today&gt;</span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/scholarly.html#fetch_crossref"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.scholarly.fetch_crossref" title="Link to this definition">#</a></dt>
+<dd><p>The newest Crossref works (by creation date) matching the filter <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.scholarly.fetch_europepmc">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.scholarly.</span></span><span class="sig-name descname"><span class="pre">fetch_europepmc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">source,</span> <span class="pre">*,</span> <span class="pre">state,</span> <span class="pre">http_get=&lt;function</span> <span class="pre">http_get&gt;,</span> <span class="pre">env=environ({'SHELL':</span> <span class="pre">'/bin/bash',</span> <span class="pre">'SELENIUM_JAR_PATH':</span> <span class="pre">'/usr/share/java/selenium-server.jar',</span> <span class="pre">'GITHUB_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'JAVA_HOME_11_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-11-jdk-amd64',</span> <span class="pre">'JAVA_HOME_25_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'PROJECT_NAME':</span> <span class="pre">'keeptabs',</span> <span class="pre">'PKG_CONFIG_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig',</span> <span class="pre">'GITHUB_PATH':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/add_path_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_ACTION':</span> <span class="pre">'__i2mint_epythet',</span> <span class="pre">'JAVA_HOME':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'GITHUB_RUN_NUMBER':</span> <span class="pre">'19',</span> <span class="pre">'RUNNER_NAME':</span> <span class="pre">'GitHub</span> <span class="pre">Actions</span> <span class="pre">1000080184',</span> <span class="pre">'GRADLE_HOME':</span> <span class="pre">'/usr/share/gradle-9.9.3',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE':</span> <span class="pre">'/opt/actionarchivecache',</span> <span class="pre">'XDG_CONFIG_HOME':</span> <span class="pre">'/home/runner/.config',</span> <span class="pre">'Python_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'MEMORY_PRESSURE_WRITE':</span> <span class="pre">'c29tZSAyMDAwMDAgMjAwMDAwMAA=',</span> <span class="pre">'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':</span> <span class="pre">'1',</span> <span class="pre">'ANT_HOME':</span> <span class="pre">'/usr/share/ant',</span> <span class="pre">'GITHUB_TRIGGERING_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'pythonLocation':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'GITHUB_REF_TYPE':</span> <span class="pre">'branch',</span> <span class="pre">'HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS':</span> <span class="pre">'3650',</span> <span class="pre">'ACTIONS_RUNNER_RETURN_JOB_RESULT_FOR_HOSTED':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_NDK':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'BOOTSTRAP_HASKELL_NONINTERACTIVE':</span> <span class="pre">'1',</span> <span class="pre">'PWD':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'PIPX_BIN_DIR':</span> <span class="pre">'/opt/pipx_bin',</span> <span class="pre">'LOGNAME':</span> <span class="pre">'runner',</span> <span class="pre">'GITHUB_ARTIFACTS_LIST':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_list_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_REPOSITORY_ID':</span> <span class="pre">'1390462165',</span> <span class="pre">'GITHUB_ACTIONS':</span> <span class="pre">'true',</span> <span class="pre">'USE_BAZEL_FALLBACK_VERSION':</span> <span class="pre">'silent:',</span> <span class="pre">'ANDROID_NDK_LATEST_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/30.0.16248370',</span> <span class="pre">'SYSTEMD_EXEC_PID':</span> <span class="pre">'2155',</span> <span class="pre">'GITHUB_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_WORKFLOW_REF':</span> <span class="pre">'thorwhalen/keeptabs/.github/workflows/ci.yml&#64;refs/heads/main',</span> <span class="pre">'POWERSHELL_DISTRIBUTION_CHANNEL':</span> <span class="pre">'GitHub-Actions-Linux',</span> <span class="pre">'RUNNER_ENVIRONMENT':</span> <span class="pre">'github-hosted',</span> <span class="pre">'DOTNET_MULTILEVEL_LOOKUP':</span> <span class="pre">'0',</span> <span class="pre">'GOROOT_1_27_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.27.4/x64',</span> <span class="pre">'GITHUB_REF':</span> <span class="pre">'refs/heads/main',</span> <span class="pre">'RUNNER_OS':</span> <span class="pre">'Linux',</span> <span class="pre">'GITHUB_REF_PROTECTED':</span> <span class="pre">'false',</span> <span class="pre">'HOME':</span> <span class="pre">'/home/runner',</span> <span class="pre">'GITHUB_API_URL':</span> <span class="pre">'https://api.github.com',</span> <span class="pre">'LANG':</span> <span class="pre">'C.UTF-8',</span> <span class="pre">'GOROOT_1_25_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.25.14/x64',</span> <span class="pre">'RUNNER_TRACKING_ID':</span> <span class="pre">'github_d9a3d7f9-4f72-4213-8e4f-7ae82d2d6375',</span> <span class="pre">'RUNNER_ARCH':</span> <span class="pre">'X64',</span> <span class="pre">'MEMORY_PRESSURE_WATCH':</span> <span class="pre">'/sys/fs/cgroup/system.slice/hosted-compute-agent.service/memory.pressure',</span> <span class="pre">'RUNNER_TEMP':</span> <span class="pre">'/home/runner/work/_temp',</span> <span class="pre">'GITHUB_STATE':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/save_state_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'EDGEWEBDRIVER':</span> <span class="pre">'/usr/local/share/edge_driver',</span> <span class="pre">'JAVA_HOME_21_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-21-jdk-amd64',</span> <span class="pre">'GITHUB_ENV':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_env_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_EVENT_PATH':</span> <span class="pre">'/home/runner/work/_temp/_github_workflow/event.json',</span> <span class="pre">'INVOCATION_ID':</span> <span class="pre">'9cf3591bc98d41b6ae53f9d0dd7a93f0',</span> <span class="pre">'GITHUB_EVENT_NAME':</span> <span class="pre">'push',</span> <span class="pre">'GITHUB_RUN_ID':</span> <span class="pre">'47593477704',</span> <span class="pre">'JAVA_HOME_17_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-17-jdk-amd64',</span> <span class="pre">'ANDROID_NDK_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'GITHUB_STEP_SUMMARY':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/step_summary_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'HOMEBREW_NO_AUTO_UPDATE':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'NVM_DIR':</span> <span class="pre">'/home/runner/.nvm',</span> <span class="pre">'SGX_AESM_ADDR':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_RUN_ATTEMPT':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'GITHUB_GRAPHQL_URL':</span> <span class="pre">'https://api.github.com/graphql',</span> <span class="pre">'ACCEPT_EULA':</span> <span class="pre">'Y',</span> <span class="pre">'USER':</span> <span class="pre">'runner',</span> <span class="pre">'PSModulePath':</span> <span class="pre">'/root/.local/share/powershell/Modules:/usr/local/share/powershell/Modules:/opt/microsoft/powershell/7/Modules:/usr/share/az_15.6.1',</span> <span class="pre">'GITHUB_ACTION_PATH':</span> <span class="pre">'/home/runner/work/_actions/i2mint/epythet/master/actions/publish-github-pages',</span> <span class="pre">'GITHUB_SERVER_URL':</span> <span class="pre">'https://github.com',</span> <span class="pre">'PIPX_HOME':</span> <span class="pre">'/opt/pipx',</span> <span class="pre">'GECKOWEBDRIVER':</span> <span class="pre">'/usr/local/share/gecko_driver',</span> <span class="pre">'CHROMEWEBDRIVER':</span> <span class="pre">'/usr/local/share/chromedriver-linux64',</span> <span class="pre">'SHLVL':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_SDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'VCPKG_INSTALLATION_ROOT':</span> <span class="pre">'/usr/local/share/vcpkg',</span> <span class="pre">'GITHUB_ACTOR_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_ORCHESTRATION_ID':</span> <span class="pre">'d6766fa2-69f0-8973-862e-0753b9256e69.ci.github-pages.__default',</span> <span class="pre">'RUNNER_TOOL_CACHE':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'ImageVersion':</span> <span class="pre">'20261129.15.1',</span> <span class="pre">'Python3_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'DOTNET_NOLOGO':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ARTIFACTS':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_WORKFLOW_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_REF_NAME':</span> <span class="pre">'main',</span> <span class="pre">'GITHUB_JOB':</span> <span class="pre">'github-pages',</span> <span class="pre">'LD_LIBRARY_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib',</span> <span class="pre">'XDG_RUNTIME_DIR':</span> <span class="pre">'/run/user/1001',</span> <span class="pre">'AZURE_EXTENSION_DIR':</span> <span class="pre">'/opt/az/azcliextensions',</span> <span class="pre">'GOROOT_1_26_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.26.11/x64',</span> <span class="pre">'GITHUB_REPOSITORY':</span> <span class="pre">'thorwhalen/keeptabs',</span> <span class="pre">'Python2_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'ANDROID_NDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'CHROME_BIN':</span> <span class="pre">'/usr/bin/google-chrome',</span> <span class="pre">'GITHUB_RETENTION_DAYS':</span> <span class="pre">'90',</span> <span class="pre">'JOURNAL_STREAM':</span> <span class="pre">'10:14070',</span> <span class="pre">'RUNNER_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs',</span> <span class="pre">'GITHUB_ACTION_REPOSITORY':</span> <span class="pre">'',</span> <span class="pre">'HCA_CLOUD_PROVIDER':</span> <span class="pre">'azure',</span> <span class="pre">'PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin:/opt/hostedtoolcache/Python/3.12.16/x64:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin',</span> <span class="pre">'GITHUB_BASE_REF':</span> <span class="pre">'',</span> <span class="pre">'GHCUP_INSTALL_BASE_PREFIX':</span> <span class="pre">'/usr/local',</span> <span class="pre">'CI':</span> <span class="pre">'true',</span> <span class="pre">'SWIFT_PATH':</span> <span class="pre">'/usr/share/swift/usr/bin',</span> <span class="pre">'ImageOS':</span> <span class="pre">'ubuntu26',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'GITHUB_HEAD_REF':</span> <span class="pre">'',</span> <span class="pre">'GITHUB_ACTION_REF':</span> <span class="pre">'',</span> <span class="pre">'ENABLE_RUNNER_TRACING':</span> <span class="pre">'true',</span> <span class="pre">'GITHUB_WORKFLOW':</span> <span class="pre">'Continuous</span> <span class="pre">Integration',</span> <span class="pre">'DEBIAN_FRONTEND':</span> <span class="pre">'noninteractive',</span> <span class="pre">'GITHUB_OUTPUT':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_output_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'AGENT_TOOLSDIRECTORY':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'_':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin/epythet',</span> <span class="pre">'EPYTHET_PROJECT_DIR':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'EPYTHET_OVERRIDES':</span> <span class="pre">'{&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;]}',</span> <span class="pre">'EPYTHET_BUILD_INFO':</span> <span class="pre">'{&quot;schema_version&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;built_at&quot;:</span> <span class="pre">&quot;2026-12-06T01:32:32Z&quot;,</span> <span class="pre">&quot;package&quot;:</span> <span class="pre">{&quot;name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;version&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;display_name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;source&quot;:</span> <span class="pre">&quot;pyproject.toml&quot;},</span> <span class="pre">&quot;git&quot;:</span> <span class="pre">{&quot;available&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;commit&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;short_commit&quot;:</span> <span class="pre">&quot;6cd28fa&quot;,</span> <span class="pre">&quot;branch&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;tags&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;dirty&quot;:</span> <span class="pre">false,</span> <span class="pre">&quot;remote_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;commit_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;ci&quot;:</span> <span class="pre">{&quot;provider&quot;:</span> <span class="pre">&quot;github&quot;,</span> <span class="pre">&quot;repository&quot;:</span> <span class="pre">&quot;thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;sha&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;sha_in_history&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;ref&quot;:</span> <span class="pre">&quot;refs/heads/main&quot;,</span> <span class="pre">&quot;ref_name&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;run_id&quot;:</span> <span class="pre">&quot;47593477704&quot;,</span> <span class="pre">&quot;run_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/actions/runs/47593477704&quot;,</span> <span class="pre">&quot;server_url&quot;:</span> <span class="pre">&quot;https://github.com&quot;},</span> <span class="pre">&quot;tools&quot;:</span> <span class="pre">{&quot;epythet&quot;:</span> <span class="pre">&quot;0.2.26&quot;,</span> <span class="pre">&quot;sphinx&quot;:</span> <span class="pre">&quot;9.1.1&quot;,</span> <span class="pre">&quot;docutils&quot;:</span> <span class="pre">&quot;0.22.4&quot;,</span> <span class="pre">&quot;python&quot;:</span> <span class="pre">&quot;3.12.16&quot;},</span> <span class="pre">&quot;config&quot;:</span> <span class="pre">{&quot;theme&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;html_theme&quot;:</span> <span class="pre">&quot;pydata_sphinx_theme&quot;,</span> <span class="pre">&quot;accent&quot;:</span> <span class="pre">&quot;#665900&quot;,</span> <span class="pre">&quot;mode&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;],</span> <span class="pre">&quot;agent_outputs&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;aggregates&quot;:</span> <span class="pre">[&quot;md&quot;],</span> <span class="pre">&quot;ai_artifacts&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;provenance&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;docs_dir&quot;:</span> <span class="pre">&quot;docsrc&quot;},</span> <span class="pre">&quot;site&quot;:</span> <span class="pre">{&quot;modules_documented&quot;:</span> <span class="pre">null,</span> <span class="pre">&quot;objects_documented&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;pypi&quot;:</span> <span class="pre">{&quot;checked&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;latest&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;relation&quot;:</span> <span class="pre">&quot;same&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;reproduce&quot;:</span> <span class="pre">&quot;git</span> <span class="pre">clone</span> <span class="pre">https://github.com/thorwhalen/keeptabs</span> <span class="pre">&amp;&amp;</span> <span class="pre">cd</span> <span class="pre">keeptabs\\ngit</span> <span class="pre">checkout</span> <span class="pre">6cd28fac0f4f090f1e57830e8db41dc582c93241\\npip</span> <span class="pre">install</span> <span class="pre">\\&quot;epythet==0.2.26\\&quot;\\nepythet</span> <span class="pre">quickstart</span> <span class="pre">.</span> <span class="pre">--ignore</span> <span class="pre">tests/</span> <span class="pre">scrap/</span> <span class="pre">examples/&quot;,</span> <span class="pre">&quot;warnings&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;alignment&quot;:</span> <span class="pre">{&quot;aligned&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;notes&quot;:</span> <span class="pre">[]}}',</span> <span class="pre">'DOCUTILSCONFIG':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs/docsrc/docutils.conf'}),</span> <span class="pre">today=&lt;function</span> <span class="pre">_today&gt;</span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/scholarly.html#fetch_europepmc"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.scholarly.fetch_europepmc" title="Link to this definition">#</a></dt>
+<dd><p>The newest Europe PMC records (by first index date) matching <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.scholarly.fetch_openalex">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.scholarly.</span></span><span class="sig-name descname"><span class="pre">fetch_openalex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">source,</span> <span class="pre">*,</span> <span class="pre">state,</span> <span class="pre">http_get=&lt;function</span> <span class="pre">http_get&gt;,</span> <span class="pre">env=environ({'SHELL':</span> <span class="pre">'/bin/bash',</span> <span class="pre">'SELENIUM_JAR_PATH':</span> <span class="pre">'/usr/share/java/selenium-server.jar',</span> <span class="pre">'GITHUB_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'JAVA_HOME_11_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-11-jdk-amd64',</span> <span class="pre">'JAVA_HOME_25_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'PROJECT_NAME':</span> <span class="pre">'keeptabs',</span> <span class="pre">'PKG_CONFIG_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig',</span> <span class="pre">'GITHUB_PATH':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/add_path_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_ACTION':</span> <span class="pre">'__i2mint_epythet',</span> <span class="pre">'JAVA_HOME':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'GITHUB_RUN_NUMBER':</span> <span class="pre">'19',</span> <span class="pre">'RUNNER_NAME':</span> <span class="pre">'GitHub</span> <span class="pre">Actions</span> <span class="pre">1000080184',</span> <span class="pre">'GRADLE_HOME':</span> <span class="pre">'/usr/share/gradle-9.9.3',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE':</span> <span class="pre">'/opt/actionarchivecache',</span> <span class="pre">'XDG_CONFIG_HOME':</span> <span class="pre">'/home/runner/.config',</span> <span class="pre">'Python_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'MEMORY_PRESSURE_WRITE':</span> <span class="pre">'c29tZSAyMDAwMDAgMjAwMDAwMAA=',</span> <span class="pre">'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':</span> <span class="pre">'1',</span> <span class="pre">'ANT_HOME':</span> <span class="pre">'/usr/share/ant',</span> <span class="pre">'GITHUB_TRIGGERING_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'pythonLocation':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'GITHUB_REF_TYPE':</span> <span class="pre">'branch',</span> <span class="pre">'HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS':</span> <span class="pre">'3650',</span> <span class="pre">'ACTIONS_RUNNER_RETURN_JOB_RESULT_FOR_HOSTED':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_NDK':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'BOOTSTRAP_HASKELL_NONINTERACTIVE':</span> <span class="pre">'1',</span> <span class="pre">'PWD':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'PIPX_BIN_DIR':</span> <span class="pre">'/opt/pipx_bin',</span> <span class="pre">'LOGNAME':</span> <span class="pre">'runner',</span> <span class="pre">'GITHUB_ARTIFACTS_LIST':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_list_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_REPOSITORY_ID':</span> <span class="pre">'1390462165',</span> <span class="pre">'GITHUB_ACTIONS':</span> <span class="pre">'true',</span> <span class="pre">'USE_BAZEL_FALLBACK_VERSION':</span> <span class="pre">'silent:',</span> <span class="pre">'ANDROID_NDK_LATEST_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/30.0.16248370',</span> <span class="pre">'SYSTEMD_EXEC_PID':</span> <span class="pre">'2155',</span> <span class="pre">'GITHUB_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_WORKFLOW_REF':</span> <span class="pre">'thorwhalen/keeptabs/.github/workflows/ci.yml&#64;refs/heads/main',</span> <span class="pre">'POWERSHELL_DISTRIBUTION_CHANNEL':</span> <span class="pre">'GitHub-Actions-Linux',</span> <span class="pre">'RUNNER_ENVIRONMENT':</span> <span class="pre">'github-hosted',</span> <span class="pre">'DOTNET_MULTILEVEL_LOOKUP':</span> <span class="pre">'0',</span> <span class="pre">'GOROOT_1_27_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.27.4/x64',</span> <span class="pre">'GITHUB_REF':</span> <span class="pre">'refs/heads/main',</span> <span class="pre">'RUNNER_OS':</span> <span class="pre">'Linux',</span> <span class="pre">'GITHUB_REF_PROTECTED':</span> <span class="pre">'false',</span> <span class="pre">'HOME':</span> <span class="pre">'/home/runner',</span> <span class="pre">'GITHUB_API_URL':</span> <span class="pre">'https://api.github.com',</span> <span class="pre">'LANG':</span> <span class="pre">'C.UTF-8',</span> <span class="pre">'GOROOT_1_25_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.25.14/x64',</span> <span class="pre">'RUNNER_TRACKING_ID':</span> <span class="pre">'github_d9a3d7f9-4f72-4213-8e4f-7ae82d2d6375',</span> <span class="pre">'RUNNER_ARCH':</span> <span class="pre">'X64',</span> <span class="pre">'MEMORY_PRESSURE_WATCH':</span> <span class="pre">'/sys/fs/cgroup/system.slice/hosted-compute-agent.service/memory.pressure',</span> <span class="pre">'RUNNER_TEMP':</span> <span class="pre">'/home/runner/work/_temp',</span> <span class="pre">'GITHUB_STATE':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/save_state_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'EDGEWEBDRIVER':</span> <span class="pre">'/usr/local/share/edge_driver',</span> <span class="pre">'JAVA_HOME_21_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-21-jdk-amd64',</span> <span class="pre">'GITHUB_ENV':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_env_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_EVENT_PATH':</span> <span class="pre">'/home/runner/work/_temp/_github_workflow/event.json',</span> <span class="pre">'INVOCATION_ID':</span> <span class="pre">'9cf3591bc98d41b6ae53f9d0dd7a93f0',</span> <span class="pre">'GITHUB_EVENT_NAME':</span> <span class="pre">'push',</span> <span class="pre">'GITHUB_RUN_ID':</span> <span class="pre">'47593477704',</span> <span class="pre">'JAVA_HOME_17_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-17-jdk-amd64',</span> <span class="pre">'ANDROID_NDK_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'GITHUB_STEP_SUMMARY':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/step_summary_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'HOMEBREW_NO_AUTO_UPDATE':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'NVM_DIR':</span> <span class="pre">'/home/runner/.nvm',</span> <span class="pre">'SGX_AESM_ADDR':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_RUN_ATTEMPT':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'GITHUB_GRAPHQL_URL':</span> <span class="pre">'https://api.github.com/graphql',</span> <span class="pre">'ACCEPT_EULA':</span> <span class="pre">'Y',</span> <span class="pre">'USER':</span> <span class="pre">'runner',</span> <span class="pre">'PSModulePath':</span> <span class="pre">'/root/.local/share/powershell/Modules:/usr/local/share/powershell/Modules:/opt/microsoft/powershell/7/Modules:/usr/share/az_15.6.1',</span> <span class="pre">'GITHUB_ACTION_PATH':</span> <span class="pre">'/home/runner/work/_actions/i2mint/epythet/master/actions/publish-github-pages',</span> <span class="pre">'GITHUB_SERVER_URL':</span> <span class="pre">'https://github.com',</span> <span class="pre">'PIPX_HOME':</span> <span class="pre">'/opt/pipx',</span> <span class="pre">'GECKOWEBDRIVER':</span> <span class="pre">'/usr/local/share/gecko_driver',</span> <span class="pre">'CHROMEWEBDRIVER':</span> <span class="pre">'/usr/local/share/chromedriver-linux64',</span> <span class="pre">'SHLVL':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_SDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'VCPKG_INSTALLATION_ROOT':</span> <span class="pre">'/usr/local/share/vcpkg',</span> <span class="pre">'GITHUB_ACTOR_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_ORCHESTRATION_ID':</span> <span class="pre">'d6766fa2-69f0-8973-862e-0753b9256e69.ci.github-pages.__default',</span> <span class="pre">'RUNNER_TOOL_CACHE':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'ImageVersion':</span> <span class="pre">'20261129.15.1',</span> <span class="pre">'Python3_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'DOTNET_NOLOGO':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ARTIFACTS':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_WORKFLOW_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_REF_NAME':</span> <span class="pre">'main',</span> <span class="pre">'GITHUB_JOB':</span> <span class="pre">'github-pages',</span> <span class="pre">'LD_LIBRARY_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib',</span> <span class="pre">'XDG_RUNTIME_DIR':</span> <span class="pre">'/run/user/1001',</span> <span class="pre">'AZURE_EXTENSION_DIR':</span> <span class="pre">'/opt/az/azcliextensions',</span> <span class="pre">'GOROOT_1_26_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.26.11/x64',</span> <span class="pre">'GITHUB_REPOSITORY':</span> <span class="pre">'thorwhalen/keeptabs',</span> <span class="pre">'Python2_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'ANDROID_NDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'CHROME_BIN':</span> <span class="pre">'/usr/bin/google-chrome',</span> <span class="pre">'GITHUB_RETENTION_DAYS':</span> <span class="pre">'90',</span> <span class="pre">'JOURNAL_STREAM':</span> <span class="pre">'10:14070',</span> <span class="pre">'RUNNER_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs',</span> <span class="pre">'GITHUB_ACTION_REPOSITORY':</span> <span class="pre">'',</span> <span class="pre">'HCA_CLOUD_PROVIDER':</span> <span class="pre">'azure',</span> <span class="pre">'PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin:/opt/hostedtoolcache/Python/3.12.16/x64:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin',</span> <span class="pre">'GITHUB_BASE_REF':</span> <span class="pre">'',</span> <span class="pre">'GHCUP_INSTALL_BASE_PREFIX':</span> <span class="pre">'/usr/local',</span> <span class="pre">'CI':</span> <span class="pre">'true',</span> <span class="pre">'SWIFT_PATH':</span> <span class="pre">'/usr/share/swift/usr/bin',</span> <span class="pre">'ImageOS':</span> <span class="pre">'ubuntu26',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'GITHUB_HEAD_REF':</span> <span class="pre">'',</span> <span class="pre">'GITHUB_ACTION_REF':</span> <span class="pre">'',</span> <span class="pre">'ENABLE_RUNNER_TRACING':</span> <span class="pre">'true',</span> <span class="pre">'GITHUB_WORKFLOW':</span> <span class="pre">'Continuous</span> <span class="pre">Integration',</span> <span class="pre">'DEBIAN_FRONTEND':</span> <span class="pre">'noninteractive',</span> <span class="pre">'GITHUB_OUTPUT':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_output_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'AGENT_TOOLSDIRECTORY':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'_':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin/epythet',</span> <span class="pre">'EPYTHET_PROJECT_DIR':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'EPYTHET_OVERRIDES':</span> <span class="pre">'{&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;]}',</span> <span class="pre">'EPYTHET_BUILD_INFO':</span> <span class="pre">'{&quot;schema_version&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;built_at&quot;:</span> <span class="pre">&quot;2026-12-06T01:32:32Z&quot;,</span> <span class="pre">&quot;package&quot;:</span> <span class="pre">{&quot;name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;version&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;display_name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;source&quot;:</span> <span class="pre">&quot;pyproject.toml&quot;},</span> <span class="pre">&quot;git&quot;:</span> <span class="pre">{&quot;available&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;commit&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;short_commit&quot;:</span> <span class="pre">&quot;6cd28fa&quot;,</span> <span class="pre">&quot;branch&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;tags&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;dirty&quot;:</span> <span class="pre">false,</span> <span class="pre">&quot;remote_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;commit_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;ci&quot;:</span> <span class="pre">{&quot;provider&quot;:</span> <span class="pre">&quot;github&quot;,</span> <span class="pre">&quot;repository&quot;:</span> <span class="pre">&quot;thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;sha&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;sha_in_history&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;ref&quot;:</span> <span class="pre">&quot;refs/heads/main&quot;,</span> <span class="pre">&quot;ref_name&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;run_id&quot;:</span> <span class="pre">&quot;47593477704&quot;,</span> <span class="pre">&quot;run_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/actions/runs/47593477704&quot;,</span> <span class="pre">&quot;server_url&quot;:</span> <span class="pre">&quot;https://github.com&quot;},</span> <span class="pre">&quot;tools&quot;:</span> <span class="pre">{&quot;epythet&quot;:</span> <span class="pre">&quot;0.2.26&quot;,</span> <span class="pre">&quot;sphinx&quot;:</span> <span class="pre">&quot;9.1.1&quot;,</span> <span class="pre">&quot;docutils&quot;:</span> <span class="pre">&quot;0.22.4&quot;,</span> <span class="pre">&quot;python&quot;:</span> <span class="pre">&quot;3.12.16&quot;},</span> <span class="pre">&quot;config&quot;:</span> <span class="pre">{&quot;theme&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;html_theme&quot;:</span> <span class="pre">&quot;pydata_sphinx_theme&quot;,</span> <span class="pre">&quot;accent&quot;:</span> <span class="pre">&quot;#665900&quot;,</span> <span class="pre">&quot;mode&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;],</span> <span class="pre">&quot;agent_outputs&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;aggregates&quot;:</span> <span class="pre">[&quot;md&quot;],</span> <span class="pre">&quot;ai_artifacts&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;provenance&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;docs_dir&quot;:</span> <span class="pre">&quot;docsrc&quot;},</span> <span class="pre">&quot;site&quot;:</span> <span class="pre">{&quot;modules_documented&quot;:</span> <span class="pre">null,</span> <span class="pre">&quot;objects_documented&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;pypi&quot;:</span> <span class="pre">{&quot;checked&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;latest&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;relation&quot;:</span> <span class="pre">&quot;same&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;reproduce&quot;:</span> <span class="pre">&quot;git</span> <span class="pre">clone</span> <span class="pre">https://github.com/thorwhalen/keeptabs</span> <span class="pre">&amp;&amp;</span> <span class="pre">cd</span> <span class="pre">keeptabs\\ngit</span> <span class="pre">checkout</span> <span class="pre">6cd28fac0f4f090f1e57830e8db41dc582c93241\\npip</span> <span class="pre">install</span> <span class="pre">\\&quot;epythet==0.2.26\\&quot;\\nepythet</span> <span class="pre">quickstart</span> <span class="pre">.</span> <span class="pre">--ignore</span> <span class="pre">tests/</span> <span class="pre">scrap/</span> <span class="pre">examples/&quot;,</span> <span class="pre">&quot;warnings&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;alignment&quot;:</span> <span class="pre">{&quot;aligned&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;notes&quot;:</span> <span class="pre">[]}}',</span> <span class="pre">'DOCUTILSCONFIG':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs/docsrc/docutils.conf'}),</span> <span class="pre">today=&lt;function</span> <span class="pre">_today&gt;</span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/scholarly.html#fetch_openalex"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.scholarly.fetch_openalex" title="Link to this definition">#</a></dt>
+<dd><p>The newest OpenAlex works matching the filter <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.scholarly.fetch_pubmed">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.scholarly.</span></span><span class="sig-name descname"><span class="pre">fetch_pubmed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">source,</span> <span class="pre">*,</span> <span class="pre">state,</span> <span class="pre">http_get=&lt;function</span> <span class="pre">http_get&gt;,</span> <span class="pre">env=environ({'SHELL':</span> <span class="pre">'/bin/bash',</span> <span class="pre">'SELENIUM_JAR_PATH':</span> <span class="pre">'/usr/share/java/selenium-server.jar',</span> <span class="pre">'GITHUB_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'JAVA_HOME_11_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-11-jdk-amd64',</span> <span class="pre">'JAVA_HOME_25_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'PROJECT_NAME':</span> <span class="pre">'keeptabs',</span> <span class="pre">'PKG_CONFIG_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig',</span> <span class="pre">'GITHUB_PATH':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/add_path_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_ACTION':</span> <span class="pre">'__i2mint_epythet',</span> <span class="pre">'JAVA_HOME':</span> <span class="pre">'/usr/lib/jvm/temurin-25-jdk-amd64',</span> <span class="pre">'GITHUB_RUN_NUMBER':</span> <span class="pre">'19',</span> <span class="pre">'RUNNER_NAME':</span> <span class="pre">'GitHub</span> <span class="pre">Actions</span> <span class="pre">1000080184',</span> <span class="pre">'GRADLE_HOME':</span> <span class="pre">'/usr/share/gradle-9.9.3',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_RUNNER_ACTION_ARCHIVE_CACHE':</span> <span class="pre">'/opt/actionarchivecache',</span> <span class="pre">'XDG_CONFIG_HOME':</span> <span class="pre">'/home/runner/.config',</span> <span class="pre">'Python_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'MEMORY_PRESSURE_WRITE':</span> <span class="pre">'c29tZSAyMDAwMDAgMjAwMDAwMAA=',</span> <span class="pre">'DOTNET_SKIP_FIRST_TIME_EXPERIENCE':</span> <span class="pre">'1',</span> <span class="pre">'ANT_HOME':</span> <span class="pre">'/usr/share/ant',</span> <span class="pre">'GITHUB_TRIGGERING_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'pythonLocation':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'GITHUB_REF_TYPE':</span> <span class="pre">'branch',</span> <span class="pre">'HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS':</span> <span class="pre">'3650',</span> <span class="pre">'ACTIONS_RUNNER_RETURN_JOB_RESULT_FOR_HOSTED':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_NDK':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'BOOTSTRAP_HASKELL_NONINTERACTIVE':</span> <span class="pre">'1',</span> <span class="pre">'PWD':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'PIPX_BIN_DIR':</span> <span class="pre">'/opt/pipx_bin',</span> <span class="pre">'LOGNAME':</span> <span class="pre">'runner',</span> <span class="pre">'GITHUB_ARTIFACTS_LIST':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_list_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_REPOSITORY_ID':</span> <span class="pre">'1390462165',</span> <span class="pre">'GITHUB_ACTIONS':</span> <span class="pre">'true',</span> <span class="pre">'USE_BAZEL_FALLBACK_VERSION':</span> <span class="pre">'silent:',</span> <span class="pre">'ANDROID_NDK_LATEST_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/30.0.16248370',</span> <span class="pre">'SYSTEMD_EXEC_PID':</span> <span class="pre">'2155',</span> <span class="pre">'GITHUB_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_WORKFLOW_REF':</span> <span class="pre">'thorwhalen/keeptabs/.github/workflows/ci.yml&#64;refs/heads/main',</span> <span class="pre">'POWERSHELL_DISTRIBUTION_CHANNEL':</span> <span class="pre">'GitHub-Actions-Linux',</span> <span class="pre">'RUNNER_ENVIRONMENT':</span> <span class="pre">'github-hosted',</span> <span class="pre">'DOTNET_MULTILEVEL_LOOKUP':</span> <span class="pre">'0',</span> <span class="pre">'GOROOT_1_27_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.27.4/x64',</span> <span class="pre">'GITHUB_REF':</span> <span class="pre">'refs/heads/main',</span> <span class="pre">'RUNNER_OS':</span> <span class="pre">'Linux',</span> <span class="pre">'GITHUB_REF_PROTECTED':</span> <span class="pre">'false',</span> <span class="pre">'HOME':</span> <span class="pre">'/home/runner',</span> <span class="pre">'GITHUB_API_URL':</span> <span class="pre">'https://api.github.com',</span> <span class="pre">'LANG':</span> <span class="pre">'C.UTF-8',</span> <span class="pre">'GOROOT_1_25_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.25.14/x64',</span> <span class="pre">'RUNNER_TRACKING_ID':</span> <span class="pre">'github_d9a3d7f9-4f72-4213-8e4f-7ae82d2d6375',</span> <span class="pre">'RUNNER_ARCH':</span> <span class="pre">'X64',</span> <span class="pre">'MEMORY_PRESSURE_WATCH':</span> <span class="pre">'/sys/fs/cgroup/system.slice/hosted-compute-agent.service/memory.pressure',</span> <span class="pre">'RUNNER_TEMP':</span> <span class="pre">'/home/runner/work/_temp',</span> <span class="pre">'GITHUB_STATE':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/save_state_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'EDGEWEBDRIVER':</span> <span class="pre">'/usr/local/share/edge_driver',</span> <span class="pre">'JAVA_HOME_21_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-21-jdk-amd64',</span> <span class="pre">'GITHUB_ENV':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_env_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_EVENT_PATH':</span> <span class="pre">'/home/runner/work/_temp/_github_workflow/event.json',</span> <span class="pre">'INVOCATION_ID':</span> <span class="pre">'9cf3591bc98d41b6ae53f9d0dd7a93f0',</span> <span class="pre">'GITHUB_EVENT_NAME':</span> <span class="pre">'push',</span> <span class="pre">'GITHUB_RUN_ID':</span> <span class="pre">'47593477704',</span> <span class="pre">'JAVA_HOME_17_X64':</span> <span class="pre">'/usr/lib/jvm/temurin-17-jdk-amd64',</span> <span class="pre">'ANDROID_NDK_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'GITHUB_STEP_SUMMARY':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/step_summary_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'HOMEBREW_NO_AUTO_UPDATE':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ACTOR':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'NVM_DIR':</span> <span class="pre">'/home/runner/.nvm',</span> <span class="pre">'SGX_AESM_ADDR':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_RUN_ATTEMPT':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_HOME':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'GITHUB_GRAPHQL_URL':</span> <span class="pre">'https://api.github.com/graphql',</span> <span class="pre">'ACCEPT_EULA':</span> <span class="pre">'Y',</span> <span class="pre">'USER':</span> <span class="pre">'runner',</span> <span class="pre">'PSModulePath':</span> <span class="pre">'/root/.local/share/powershell/Modules:/usr/local/share/powershell/Modules:/opt/microsoft/powershell/7/Modules:/usr/share/az_15.6.1',</span> <span class="pre">'GITHUB_ACTION_PATH':</span> <span class="pre">'/home/runner/work/_actions/i2mint/epythet/master/actions/publish-github-pages',</span> <span class="pre">'GITHUB_SERVER_URL':</span> <span class="pre">'https://github.com',</span> <span class="pre">'PIPX_HOME':</span> <span class="pre">'/opt/pipx',</span> <span class="pre">'GECKOWEBDRIVER':</span> <span class="pre">'/usr/local/share/gecko_driver',</span> <span class="pre">'CHROMEWEBDRIVER':</span> <span class="pre">'/usr/local/share/chromedriver-linux64',</span> <span class="pre">'SHLVL':</span> <span class="pre">'1',</span> <span class="pre">'ANDROID_SDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk',</span> <span class="pre">'VCPKG_INSTALLATION_ROOT':</span> <span class="pre">'/usr/local/share/vcpkg',</span> <span class="pre">'GITHUB_ACTOR_ID':</span> <span class="pre">'1906276',</span> <span class="pre">'ACTIONS_ORCHESTRATION_ID':</span> <span class="pre">'d6766fa2-69f0-8973-862e-0753b9256e69.ci.github-pages.__default',</span> <span class="pre">'RUNNER_TOOL_CACHE':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'ImageVersion':</span> <span class="pre">'20261129.15.1',</span> <span class="pre">'Python3_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'DOTNET_NOLOGO':</span> <span class="pre">'1',</span> <span class="pre">'GITHUB_ARTIFACTS':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/artifacts_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'GITHUB_WORKFLOW_SHA':</span> <span class="pre">'6cd28fac0f4f090f1e57830e8db41dc582c93241',</span> <span class="pre">'GITHUB_REF_NAME':</span> <span class="pre">'main',</span> <span class="pre">'GITHUB_JOB':</span> <span class="pre">'github-pages',</span> <span class="pre">'LD_LIBRARY_PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/lib',</span> <span class="pre">'XDG_RUNTIME_DIR':</span> <span class="pre">'/run/user/1001',</span> <span class="pre">'AZURE_EXTENSION_DIR':</span> <span class="pre">'/opt/az/azcliextensions',</span> <span class="pre">'GOROOT_1_26_X64':</span> <span class="pre">'/opt/hostedtoolcache/go/1.26.11/x64',</span> <span class="pre">'GITHUB_REPOSITORY':</span> <span class="pre">'thorwhalen/keeptabs',</span> <span class="pre">'Python2_ROOT_DIR':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64',</span> <span class="pre">'ANDROID_NDK_ROOT':</span> <span class="pre">'/usr/local/lib/android/sdk/ndk/27.3.13750724',</span> <span class="pre">'CHROME_BIN':</span> <span class="pre">'/usr/bin/google-chrome',</span> <span class="pre">'GITHUB_RETENTION_DAYS':</span> <span class="pre">'90',</span> <span class="pre">'JOURNAL_STREAM':</span> <span class="pre">'10:14070',</span> <span class="pre">'RUNNER_WORKSPACE':</span> <span class="pre">'/home/runner/work/keeptabs',</span> <span class="pre">'GITHUB_ACTION_REPOSITORY':</span> <span class="pre">'',</span> <span class="pre">'HCA_CLOUD_PROVIDER':</span> <span class="pre">'azure',</span> <span class="pre">'PATH':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin:/opt/hostedtoolcache/Python/3.12.16/x64:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin',</span> <span class="pre">'GITHUB_BASE_REF':</span> <span class="pre">'',</span> <span class="pre">'GHCUP_INSTALL_BASE_PREFIX':</span> <span class="pre">'/usr/local',</span> <span class="pre">'CI':</span> <span class="pre">'true',</span> <span class="pre">'SWIFT_PATH':</span> <span class="pre">'/usr/share/swift/usr/bin',</span> <span class="pre">'ImageOS':</span> <span class="pre">'ubuntu26',</span> <span class="pre">'GITHUB_REPOSITORY_OWNER':</span> <span class="pre">'thorwhalen',</span> <span class="pre">'GITHUB_HEAD_REF':</span> <span class="pre">'',</span> <span class="pre">'GITHUB_ACTION_REF':</span> <span class="pre">'',</span> <span class="pre">'ENABLE_RUNNER_TRACING':</span> <span class="pre">'true',</span> <span class="pre">'GITHUB_WORKFLOW':</span> <span class="pre">'Continuous</span> <span class="pre">Integration',</span> <span class="pre">'DEBIAN_FRONTEND':</span> <span class="pre">'noninteractive',</span> <span class="pre">'GITHUB_OUTPUT':</span> <span class="pre">'/home/runner/work/_temp/_runner_file_commands/set_output_e4f0a250-c3be-4ebd-ade9-0bd3989883b7',</span> <span class="pre">'AGENT_TOOLSDIRECTORY':</span> <span class="pre">'/opt/hostedtoolcache',</span> <span class="pre">'_':</span> <span class="pre">'/opt/hostedtoolcache/Python/3.12.16/x64/bin/epythet',</span> <span class="pre">'EPYTHET_PROJECT_DIR':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs',</span> <span class="pre">'EPYTHET_OVERRIDES':</span> <span class="pre">'{&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;]}',</span> <span class="pre">'EPYTHET_BUILD_INFO':</span> <span class="pre">'{&quot;schema_version&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;built_at&quot;:</span> <span class="pre">&quot;2026-12-06T01:32:32Z&quot;,</span> <span class="pre">&quot;package&quot;:</span> <span class="pre">{&quot;name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;version&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;display_name&quot;:</span> <span class="pre">&quot;keeptabs&quot;,</span> <span class="pre">&quot;source&quot;:</span> <span class="pre">&quot;pyproject.toml&quot;},</span> <span class="pre">&quot;git&quot;:</span> <span class="pre">{&quot;available&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;commit&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;short_commit&quot;:</span> <span class="pre">&quot;6cd28fa&quot;,</span> <span class="pre">&quot;branch&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;tags&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;dirty&quot;:</span> <span class="pre">false,</span> <span class="pre">&quot;remote_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;commit_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/commit/6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;ci&quot;:</span> <span class="pre">{&quot;provider&quot;:</span> <span class="pre">&quot;github&quot;,</span> <span class="pre">&quot;repository&quot;:</span> <span class="pre">&quot;thorwhalen/keeptabs&quot;,</span> <span class="pre">&quot;sha&quot;:</span> <span class="pre">&quot;6cd28fac0f4f090f1e57830e8db41dc582c93241&quot;,</span> <span class="pre">&quot;sha_in_history&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;ref&quot;:</span> <span class="pre">&quot;refs/heads/main&quot;,</span> <span class="pre">&quot;ref_name&quot;:</span> <span class="pre">&quot;main&quot;,</span> <span class="pre">&quot;run_id&quot;:</span> <span class="pre">&quot;47593477704&quot;,</span> <span class="pre">&quot;run_url&quot;:</span> <span class="pre">&quot;https://github.com/thorwhalen/keeptabs/actions/runs/47593477704&quot;,</span> <span class="pre">&quot;server_url&quot;:</span> <span class="pre">&quot;https://github.com&quot;},</span> <span class="pre">&quot;tools&quot;:</span> <span class="pre">{&quot;epythet&quot;:</span> <span class="pre">&quot;0.2.26&quot;,</span> <span class="pre">&quot;sphinx&quot;:</span> <span class="pre">&quot;9.1.1&quot;,</span> <span class="pre">&quot;docutils&quot;:</span> <span class="pre">&quot;0.22.4&quot;,</span> <span class="pre">&quot;python&quot;:</span> <span class="pre">&quot;3.12.16&quot;},</span> <span class="pre">&quot;config&quot;:</span> <span class="pre">{&quot;theme&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;html_theme&quot;:</span> <span class="pre">&quot;pydata_sphinx_theme&quot;,</span> <span class="pre">&quot;accent&quot;:</span> <span class="pre">&quot;#665900&quot;,</span> <span class="pre">&quot;mode&quot;:</span> <span class="pre">&quot;auto&quot;,</span> <span class="pre">&quot;api_generator&quot;:</span> <span class="pre">&quot;autosummary&quot;,</span> <span class="pre">&quot;ignore&quot;:</span> <span class="pre">[&quot;tests/&quot;,</span> <span class="pre">&quot;scrap/&quot;,</span> <span class="pre">&quot;examples/&quot;],</span> <span class="pre">&quot;agent_outputs&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;aggregates&quot;:</span> <span class="pre">[&quot;md&quot;],</span> <span class="pre">&quot;ai_artifacts&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;provenance&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;docs_dir&quot;:</span> <span class="pre">&quot;docsrc&quot;},</span> <span class="pre">&quot;site&quot;:</span> <span class="pre">{&quot;modules_documented&quot;:</span> <span class="pre">null,</span> <span class="pre">&quot;objects_documented&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;pypi&quot;:</span> <span class="pre">{&quot;checked&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;latest&quot;:</span> <span class="pre">&quot;0.0.3&quot;,</span> <span class="pre">&quot;relation&quot;:</span> <span class="pre">&quot;same&quot;,</span> <span class="pre">&quot;error&quot;:</span> <span class="pre">null},</span> <span class="pre">&quot;reproduce&quot;:</span> <span class="pre">&quot;git</span> <span class="pre">clone</span> <span class="pre">https://github.com/thorwhalen/keeptabs</span> <span class="pre">&amp;&amp;</span> <span class="pre">cd</span> <span class="pre">keeptabs\\ngit</span> <span class="pre">checkout</span> <span class="pre">6cd28fac0f4f090f1e57830e8db41dc582c93241\\npip</span> <span class="pre">install</span> <span class="pre">\\&quot;epythet==0.2.26\\&quot;\\nepythet</span> <span class="pre">quickstart</span> <span class="pre">.</span> <span class="pre">--ignore</span> <span class="pre">tests/</span> <span class="pre">scrap/</span> <span class="pre">examples/&quot;,</span> <span class="pre">&quot;warnings&quot;:</span> <span class="pre">[],</span> <span class="pre">&quot;alignment&quot;:</span> <span class="pre">{&quot;aligned&quot;:</span> <span class="pre">true,</span> <span class="pre">&quot;notes&quot;:</span> <span class="pre">[]}}',</span> <span class="pre">'DOCUTILSCONFIG':</span> <span class="pre">'/home/runner/work/keeptabs/keeptabs/docsrc/docutils.conf'}),</span> <span class="pre">today=&lt;function</span> <span class="pre">_today&gt;</span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/scholarly.html#fetch_pubmed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.scholarly.fetch_pubmed" title="Link to this definition">#</a></dt>
+<dd><p>Records newly entered into PubMed that match the query <code class="docutils literal notranslate"><span class="pre">source['target']</span></code>.</p>
+<p>Two E-utilities calls: <code class="docutils literal notranslate"><span class="pre">esearch</span></code> for the PMIDs (by entry date), then
+<code class="docutils literal notranslate"><span class="pre">esummary</span></code> for their records. The summary carries no abstract. Combine MeSH
+terms with free text in the query: newly added records often lack their MeSH terms.</p>
+</dd></dl>
+
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="keeptabs.matching.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">keeptabs.matching</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="keeptabs.spec.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">keeptabs.spec</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.scholarly.fetch_crossref"><code class="docutils literal notranslate"><span class="pre">fetch_crossref()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.scholarly.fetch_europepmc"><code class="docutils literal notranslate"><span class="pre">fetch_europepmc()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.scholarly.fetch_openalex"><code class="docutils literal notranslate"><span class="pre">fetch_openalex()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.scholarly.fetch_pubmed"><code class="docutils literal notranslate"><span class="pre">fetch_pubmed()</span></code></a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  <div class="tocsection sourcelink">
+    <a href="../_sources/_autosummary/keeptabs.scholarly.rst.txt">
+      <i class="fa-solid fa-file-lines"></i> Show Source
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

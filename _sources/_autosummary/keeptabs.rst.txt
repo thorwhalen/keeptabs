@@ -46,6 +46,7 @@
    engine
    fetchers
    matching
+   scholarly
    spec
    stores
    util

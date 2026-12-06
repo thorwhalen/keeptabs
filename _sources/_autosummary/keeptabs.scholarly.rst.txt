@@ -1,0 +1,15 @@
+keeptabs.scholarly
+==================
+
+.. automodule:: keeptabs.scholarly
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      fetch_crossref
+      fetch_europepmc
+      fetch_openalex
+      fetch_pubmed
+   

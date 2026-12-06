@@ -11,6 +11,7 @@
 - [keeptabs.engine](keeptabs.engine.html.md): The scheduled run: work out what is due, acquire it, match it, store it.
 - [keeptabs.fetchers](keeptabs.fetchers.html.md): Acquiring raw items from each kind of source.
 - [keeptabs.matching](keeptabs.matching.html.md): Deciding whether an item belongs to a watch, and to which part of it.
+- [keeptabs.scholarly](keeptabs.scholarly.html.md): Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.
 - [keeptabs.spec](keeptabs.spec.html.md): The watch specification: what one tracked area is, and how it is watched.
 - [keeptabs.stores](keeptabs.stores.html.md): Where specs and acquired data live, behind &#96;MutableMapping&#96; interfaces.
 - [keeptabs.util](keeptabs.util.html.md): Small pure helpers: app directories, durations, timestamps, URL canonicalisation.
