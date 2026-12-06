@@ -48,15 +48,28 @@ class Response:
 
 
 def http_get(
-    url: str, *, etag=None, last_modified=None, timeout=HTTP_TIMEOUT_SECONDS
+    url: str,
+    *,
+    etag=None,
+    last_modified=None,
+    timeout=HTTP_TIMEOUT_SECONDS,
+    headers=None,
+    data=None,
 ) -> Response:
-    """GET a URL politely: identified, and conditional when validators are known."""
-    headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    """GET a URL politely: identified, and conditional when validators are known.
+
+    ``headers`` adds or replaces request headers (an ``Authorization`` for a service
+    that needs credentials); ``data`` (bytes) makes the request a POST with that body,
+    for the token call of an OAuth service. A fetcher passes either one **only when it
+    needs it**, so an ``http_get`` that predates them keeps working for every other kind.
+    """
+    sent = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     if etag:
-        headers["If-None-Match"] = etag
+        sent["If-None-Match"] = etag
     if last_modified:
-        headers["If-Modified-Since"] = last_modified
-    request = urllib.request.Request(url, headers=headers)
+        sent["If-Modified-Since"] = last_modified
+    sent.update(headers or {})
+    request = urllib.request.Request(url, data=data, headers=sent)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as reply:
             return Response(

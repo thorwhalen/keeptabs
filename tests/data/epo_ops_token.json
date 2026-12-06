@@ -1,0 +1,7 @@
+{
+  "access_token": "TEST-TOKEN-NOT-REAL",
+  "token_type": "BearerToken",
+  "expires_in": "1199",
+  "scope": "",
+  "status": "approved"
+}

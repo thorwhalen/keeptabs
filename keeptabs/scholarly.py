@@ -1,4 +1,4 @@
-"""Scholarly sources: OpenAlex, Crossref, PubMed and Europe PMC.
+"""Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.
 
 Each fetcher follows the fetcher contract of :mod:`keeptabs.fetchers`
 (``fetch(source, *, state, http_get) -> (items, state)``) and keeps one date in its
@@ -12,15 +12,19 @@ Targets, by kind:
 - ``openalex``: an OpenAlex ``filter`` string, e.g. ``primary_topic.id:T11309``;
 - ``crossref``: a Crossref ``filter`` string, e.g. ``container-title:Computer Music Journal``;
 - ``pubmed``: a PubMed query, e.g. ``"music therapy"[Title/Abstract]``;
-- ``europepmc``: a Europe PMC query, e.g. ``"music therapy" AND OPEN_ACCESS:y``.
+- ``europepmc``: a Europe PMC query, e.g. ``"music therapy" AND OPEN_ACCESS:y``;
+- ``epo_ops``: an EPO Open Patent Services CQL query, e.g. ``ta=(music and synthesis)``.
 
 Keys and contact addresses come from the environment (``env=``), never from a spec,
 and every one is optional: ``OPENALEX_API_KEY`` and ``OPENALEX_MAILTO`` (a larger
 daily budget), ``CROSSREF_MAILTO`` (Crossref's polite pool), ``NCBI_API_KEY``
-(10 requests per second instead of 3). The services' replies are other people's
+(10 requests per second instead of 3). ``epo_ops`` is the exception: it needs
+``EPO_OPS_KEY`` and ``EPO_OPS_SECRET`` (registration at developers.epo.org), sent
+only to the token endpoint, and a fetch without them says so. The services' replies are other people's
 text: it is stripped of markup here and escaped again where it is rendered.
 """
 
+import base64
 import json
 import os
 from datetime import date, datetime, timedelta, timezone
@@ -34,6 +38,9 @@ OPENALEX_API = "https://api.openalex.org/works"
 CROSSREF_API = "https://api.crossref.org/works"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 EUROPEPMC_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+EPO_OPS_TOKEN_API = "https://ops.epo.org/3.2/auth/accesstoken"
+EPO_OPS_SEARCH_API = "https://ops.epo.org/3.2/rest-services/published-data/search/biblio"
+ESPACENET_URL = "https://worldwide.espacenet.com/publicationDetails/biblio"
 PUBMED_URL = "https://pubmed.ncbi.nlm.nih.gov"
 DOI_URL = "https://doi.org"
 OVERLAP_DAYS = 1
@@ -46,6 +53,7 @@ OPENALEX_MAX_PER_PAGE = 200
 CROSSREF_MAX_ROWS = 1000
 EUROPEPMC_MAX_PAGE = 1000
 PUBMED_MAX_RETMAX = 200
+EPO_OPS_MAX_RANGE = 100  # documents one biblio search request may return
 
 
 def _today() -> date:
@@ -77,10 +85,11 @@ def _next_state(state, today) -> dict:
     return {**state, "since": today.isoformat()}
 
 
-def _json(url, http_get):
-    """The JSON reply to a GET. A non-200 status is an error that names the host, never
-    the URL (it can carry a key); ``Retry-After`` is passed on."""
-    reply = http_get(url)
+def _json(url, http_get, **request):
+    """The JSON reply to a GET (``request``: extra ``http_get`` arguments, passed only
+    when given). A non-200 status is an error that names the host, never the URL (it
+    can carry a key); ``Retry-After`` is passed on."""
+    reply = http_get(url, **request)
     if reply.status != 200:
         retry = (reply.headers or {}).get("retry-after")
         host = urlparse(url).netloc
@@ -354,9 +363,124 @@ def fetch_europepmc(source, *, state, http_get=_http_get, env=os.environ, today=
     return items[:limit], _next_state(state, today)
 
 
+def _aslist(value):
+    """OPS's JSON turns a one-element collection into the element itself."""
+    return value if isinstance(value, list) else [] if value is None else [value]
+
+
+def _ops_token(http_get, env) -> str:
+    """An OPS access token (OAuth client credentials), from ``EPO_OPS_KEY`` and
+    ``EPO_OPS_SECRET``. Neither appears in an error message."""
+    key, secret = env.get("EPO_OPS_KEY"), env.get("EPO_OPS_SECRET")
+    if not (key and secret):
+        raise RuntimeError(
+            "epo_ops needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment "
+            "(register an application at developers.epo.org)"
+        )
+    basic = base64.b64encode(f"{key}:{secret}".encode()).decode()
+    reply = http_get(
+        EPO_OPS_TOKEN_API,
+        headers={
+            "Authorization": f"Basic {basic}",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        data=b"grant_type=client_credentials",
+    )
+    if reply.status != 200:
+        raise RuntimeError(
+            f"{urlparse(EPO_OPS_TOKEN_API).netloc} answered HTTP {reply.status} to "
+            "the token request: check EPO_OPS_KEY and EPO_OPS_SECRET"
+        )
+    token = json.loads(reply.body).get("access_token")
+    if not token:
+        raise RuntimeError("the EPO OPS token reply holds no access_token")
+    return token
+
+
+def _ops_text(node) -> str:
+    """The ``$`` text of an OPS JSON node (or the first of several)."""
+    node = _aslist(node)[0] if node else None
+    return (node or {}).get("$", "") if isinstance(node, dict) else ""
+
+
+def _ops_date(compact) -> str | None:
+    """``20261203`` as ``2026-12-03``."""
+    if compact and len(compact) == 8 and compact.isdigit():
+        return f"{compact[:4]}-{compact[4:6]}-{compact[6:]}"
+    return None
+
+
+def _ops_item(doc) -> dict | None:
+    biblio = doc.get("bibliographic-data") or {}
+    number = f"{doc.get('@country', '')}{doc.get('@doc-number', '')}{doc.get('@kind', '')}"
+    if not doc.get("@doc-number"):
+        return None
+    ids = _aslist((biblio.get("publication-reference") or {}).get("document-id"))
+    docdb = next((i for i in ids if i.get("@document-id-type") == "docdb"), {})
+    titles = _aslist(biblio.get("invention-title"))
+    title = next((t for t in titles if t.get("@lang") == "en"), titles[0] if titles else {})
+    applicants = [
+        _ops_text((a.get("applicant-name") or {}).get("name"))
+        for a in _aslist(((biblio.get("parties") or {}).get("applicants") or {}).get("applicant"))
+        if a.get("@data-format") == "epodoc" or "@data-format" not in a
+    ]
+    abstracts = _aslist(doc.get("abstract"))
+    abstract = next((a for a in abstracts if a.get("@lang") == "en"), abstracts[0] if abstracts else {})
+    return {
+        "url": f"{ESPACENET_URL}?"
+        + urlencode({"CC": doc.get("@country"), "NR": doc["@doc-number"] + doc.get("@kind", ""), "KC": doc.get("@kind")}),
+        "title": strip_html(title.get("$", "")) or number,
+        "summary": strip_html(" ".join(_ops_text(p) for p in _aslist(abstract.get("p"))))[:SUMMARY_CHARS],
+        "published": _ops_date(_ops_text(docdb.get("date"))),
+        "author": ", ".join(a for a in applicants if a) or None,
+        "guid": f"ops:{number}",
+        "extra": {"family_id": doc.get("@family-id")},
+    }
+
+
+def fetch_epo_ops(source, *, state, http_get=_http_get, env=os.environ, today=_today):
+    """Newly published patent documents matching the CQL query ``source['target']``
+    (EPO Open Patent Services), by publication date.
+
+    One token call (OAuth client credentials), then ``published-data/search/biblio``
+    pages of up to :data:`EPO_OPS_MAX_RANGE` documents. The query is combined with
+    ``pd>=`` the day before the last fetch. Quotas are the account's: a throttled
+    answer is an error that names the host.
+    """
+    today = today()
+    since = _since(state, today)
+    query = _target(source)
+    if since:
+        query = f"({query}) and pd>={since.replace('-', '')}"
+    limit = _limit(source, since)
+    auth = {"Authorization": f"Bearer {_ops_token(http_get, env)}", "Accept": "application/json"}
+    items, start = [], 1
+    while len(items) < limit:
+        end = start + min(limit - len(items), EPO_OPS_MAX_RANGE) - 1
+        reply = _json(
+            f"{EPO_OPS_SEARCH_API}?{urlencode({'q': query, 'Range': f'{start}-{end}'})}",
+            http_get,
+            headers=auth,
+        )
+        search = (reply.get("ops:world-patent-data") or {}).get("ops:biblio-search") or {}
+        total = int(search.get("@total-result-count") or 0)
+        docs = _aslist(((search.get("ops:search-result") or {}).get("exchange-documents")))
+        batch = [
+            item
+            for d in docs
+            if (item := _ops_item(d.get("exchange-document") or {}))
+        ]
+        items.extend(batch)
+        start = end + 1
+        if not docs or start > total:
+            break
+    return items[:limit], _next_state(state, today)
+
+
 SCHOLARLY_FETCHERS = {
     "openalex": fetch_openalex,
     "crossref": fetch_crossref,
     "pubmed": fetch_pubmed,
     "europepmc": fetch_europepmc,
+    "epo_ops": fetch_epo_ops,
 }
