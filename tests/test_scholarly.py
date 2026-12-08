@@ -450,3 +450,45 @@ def test_http_get_adds_headers_and_posts_a_body_and_keeps_credentials_off_redire
     assert request.unredirected_hdrs["Authorization"] == "Bearer t"
     fetchers.http_get("https://example.org/x")
     assert seen["request"].get_method() == "GET"
+
+
+def test_pubmed_pages_past_200_ids_and_summarises_in_batches():
+    ids = [str(n) for n in range(1, 451)]
+
+    def web(url, **kw):
+        web.urls.append(url)
+        q = _query(url)
+        if "esearch.fcgi" in url:
+            start, size = int(q["retstart"]), int(q["retmax"])
+            page = {"esearchresult": {"count": "450", "idlist": ids[start : start + size]}}
+            return Response(200, json.dumps(page).encode())
+        result = {i: {"title": f"t{i}", "articleids": []} for i in q["id"].split(",")}
+        return Response(200, json.dumps({"result": result}).encode())
+
+    web.urls = []
+    items, state = fetch_pubmed(_source("pubmed", "x"), state={"since": "2026-12-01"}, http_get=web, env={}, today=lambda: TODAY)
+    assert len(items) == 450  # every new record, not the first 200
+    summaries = [u for u in web.urls if "esummary" in u]
+    assert len(summaries) == 3 and all(len(_query(u)["id"].split(",")) <= 200 for u in summaries)
+
+
+def test_pubmed_says_when_it_cannot_parse_the_query():
+    web = lambda url, **kw: Response(200, b'{"esearchresult": {"ERROR": "Invalid query"}}')  # noqa: E731
+    with pytest.raises(RuntimeError, match="could not run the query"):
+        fetch_pubmed(_source("pubmed", "x"), state={}, http_get=web, env={}, today=lambda: TODAY)
+
+
+def test_pubmed_quiet_day_with_an_unknown_term_is_not_an_error():
+    reply = {"count": "0", "idlist": [], "errorlist": {"phrasesnotfound": ["musictherapyy"], "fieldsnotfound": []}}
+    web = lambda url, **kw: Response(200, json.dumps({"esearchresult": reply}).encode())  # noqa: E731
+    items, _ = fetch_pubmed(_source("pubmed", "x"), state={"since": "2026-12-01"}, http_get=web, env={}, today=lambda: TODAY)
+    assert items == []  # a partly matching query reports unknown terms too
+
+
+def test_the_same_doi_from_openalex_and_crossref_has_one_url():
+    doi = "10.1175/1520-0485(2003)033<0170:AMSOIT>2.0.CO;2"
+    alex = {"results": [{"id": "https://openalex.org/W1", "doi": f"https://doi.org/{doi.lower()}", "display_name": "T"}], "meta": {"next_cursor": None}}
+    cross = {"message": {"items": [{"DOI": doi, "URL": f"http://dx.doi.org/{doi}", "title": ["T"]}]}}
+    a, _ = fetch_openalex(_source("openalex", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(alex).encode()), env={}, today=lambda: TODAY)
+    c, _ = fetch_crossref(_source("crossref", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(cross).encode()), env={}, today=lambda: TODAY)
+    assert a[0]["url"] == c[0]["url"]

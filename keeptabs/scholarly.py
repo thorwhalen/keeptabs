@@ -29,7 +29,7 @@ import json
 import os
 import urllib.error
 from datetime import date, datetime, timedelta, timezone
-from urllib.parse import quote, urlencode, urlparse
+from urllib.parse import quote, unquote, urlencode, urlparse
 
 from keeptabs.fetchers import Response
 from keeptabs.fetchers import http_get as _http_get
@@ -132,8 +132,37 @@ def _json(url, http_get, **request):
     return json.loads(reply.body)
 
 
+_DOI_PREFIXES = (
+    "https://doi.org/",
+    "http://doi.org/",
+    "https://dx.doi.org/",
+    "http://dx.doi.org/",
+    "doi:",
+)
+
+
 def _doi_url(doi) -> str | None:
-    return f"{DOI_URL}/{quote(doi.lower(), safe='/()')}" if doi else None
+    """One URL per DOI, however a service spells it (bare, ``doi:``, a doi.org URL,
+    percent-encoded or not), so the same work from two sources has one key.
+
+    >>> _doi_url("https://doi.org/10.1175/1520-0485(2003)033%3C0170:AMSOIT%3E2.0.CO;2") == _doi_url(
+    ...     "10.1175/1520-0485(2003)033<0170:amsoit>2.0.co;2")
+    True
+    >>> _doi_url("10.1234/50%25off")  # a literal % stays one
+    'https://doi.org/10.1234/50%2525off'
+    """
+    if not doi:
+        return None
+    bare = doi.strip()
+    for prefix in _DOI_PREFIXES:
+        if bare.lower().startswith(prefix):
+            bare = bare[len(prefix) :]
+            if prefix.startswith(
+                "http"
+            ):  # a URL may be percent-encoded; a bare DOI is literal
+                bare = unquote(bare)
+            break
+    return f"{DOI_URL}/{quote(bare.lower(), safe='/()')}"
 
 
 def _join_filters(*parts) -> str:
@@ -186,7 +215,7 @@ def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_
             )
             items.append(
                 {
-                    "url": work.get("doi") or work.get("id"),
+                    "url": _doi_url(work.get("doi")) or work.get("id"),
                     "title": strip_html(work.get("display_name") or ""),
                     "summary": strip_html(
                         _abstract_from_inverted_index(
@@ -278,6 +307,14 @@ def _pubmed_date(value) -> str | None:
         return None
 
 
+def _raise_for_pubmed_errors(found) -> None:
+    """esearch answers 200 even when it cannot parse the query: its ``ERROR`` is raised.
+    An unknown term (``errorlist``/``warninglist``) is not: a valid query reports one
+    too, and a watched term may simply have no record yet."""
+    if found.get("ERROR"):
+        raise RuntimeError(f"PubMed could not run the query: {found['ERROR']}")
+
+
 def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_today):
     """Records newly entered into PubMed that match the query ``source['target']``.
 
@@ -291,28 +328,50 @@ def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_to
     if since:
         term = f'({term}) AND ("{since.replace("-", "/")}"[edat] : "3000"[edat])'
     key = {"api_key": env["NCBI_API_KEY"]} if env.get("NCBI_API_KEY") else {}
-    search = _json(
-        f"{EUTILS}/esearch.fcgi?"
-        + urlencode(
-            {
-                "db": "pubmed",
-                "term": term,
-                "retmax": min(_limit(source, since), PUBMED_MAX_RETMAX),
-                "retmode": "json",
-                "sort": "pub_date",
-                **key,
-            }
-        ),
-        http_get,
-    )
-    ids = (search.get("esearchresult") or {}).get("idlist") or []
+    limit = _limit(source, since)
+    ids = []
+    while len(ids) < limit:  # esearch returns at most PUBMED_MAX_RETMAX ids a page
+        asked = min(limit - len(ids), PUBMED_MAX_RETMAX)
+        found = (
+            _json(
+                f"{EUTILS}/esearch.fcgi?"
+                + urlencode(
+                    {
+                        "db": "pubmed",
+                        "term": term,
+                        "retstart": len(ids),
+                        "retmax": asked,
+                        "retmode": "json",
+                        "sort": "pub_date",
+                        **key,
+                    }
+                ),
+                http_get,
+            ).get("esearchresult")
+            or {}
+        )
+        _raise_for_pubmed_errors(found)
+        page = found.get("idlist") or []
+        ids += page
+        count = found.get("count")
+        if len(page) < asked or (count is not None and len(ids) >= int(count)):
+            break  # the last page
     if not ids:
         return [], _next_state(state, today)
-    summary = _json(
-        f"{EUTILS}/esummary.fcgi?"
-        + urlencode({"db": "pubmed", "id": ",".join(ids), "retmode": "json", **key}),
-        http_get,
-    ).get("result", {})
+    summary = {}
+    for start in range(
+        0, len(ids), PUBMED_MAX_RETMAX
+    ):  # a long id list would overflow the URL
+        batch = ids[start : start + PUBMED_MAX_RETMAX]
+        summary.update(
+            _json(
+                f"{EUTILS}/esummary.fcgi?"
+                + urlencode(
+                    {"db": "pubmed", "id": ",".join(batch), "retmode": "json", **key}
+                ),
+                http_get,
+            ).get("result", {})
+        )
     items = []
     for pmid in ids:
         record = summary.get(pmid)
