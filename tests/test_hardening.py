@@ -283,3 +283,19 @@ def test_adding_an_entity_again_keeps_what_was_known(rootdir):
     tools.add_entity("w", "Sprout", kind="model", url="https://example.org/sprout", aliases="Sprout LM", rootdir=rootdir)
     entity = tools.add_entity("w", "Sprout", aliases="sprout-lm", rootdir=rootdir)["entity"]
     assert entity["aliases"] == ["Sprout LM", "sprout-lm"] and entity["kind"] == "model" and entity["url"]
+
+
+def test_slack_goes_through_notices(monkeypatch):
+    from functools import partial
+
+    from notices.channels.recording import RecordingChannel
+
+    from keeptabs.digest import _send_to_slack
+
+    monkeypatch.setenv("KEEPTABS_SLACK_WEBHOOK_URL", "https://hooks.slack.com/services/T/B/x")
+    channel = RecordingChannel("keeptabs")
+    sender = partial(_send_to_slack, make_channel=lambda name, **_: channel)
+    [result] = deliver("&lt;!channel&gt; &amp; &#64;all", ["slack:"], title="News", dry_run=False, senders={"slack": sender})
+    assert result["ok"]
+    [notice] = [entry["notice"] for entry in channel.outbox]
+    assert notice.title == "News" and notice.description == "<!channel> & @​all"
