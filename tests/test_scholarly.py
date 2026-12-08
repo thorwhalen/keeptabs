@@ -472,11 +472,17 @@ def test_pubmed_pages_past_200_ids_and_summarises_in_batches():
     assert len(summaries) == 3 and all(len(_query(u)["id"].split(",")) <= 200 for u in summaries)
 
 
-@pytest.mark.parametrize("reply", [{"ERROR": "Invalid query"}, {"count": "0", "idlist": [], "errorlist": {"phrasesnotfound": ["musictherapyy"]}}])
-def test_pubmed_says_when_it_cannot_run_the_query(reply):
-    web = lambda url, **kw: Response(200, json.dumps({"esearchresult": reply}).encode())  # noqa: E731
+def test_pubmed_says_when_it_cannot_parse_the_query():
+    web = lambda url, **kw: Response(200, b'{"esearchresult": {"ERROR": "Invalid query"}}')  # noqa: E731
     with pytest.raises(RuntimeError, match="could not run the query"):
         fetch_pubmed(_source("pubmed", "x"), state={}, http_get=web, env={}, today=lambda: TODAY)
+
+
+def test_pubmed_quiet_day_with_an_unknown_term_is_not_an_error():
+    reply = {"count": "0", "idlist": [], "errorlist": {"phrasesnotfound": ["musictherapyy"], "fieldsnotfound": []}}
+    web = lambda url, **kw: Response(200, json.dumps({"esearchresult": reply}).encode())  # noqa: E731
+    items, _ = fetch_pubmed(_source("pubmed", "x"), state={"since": "2026-12-01"}, http_get=web, env={}, today=lambda: TODAY)
+    assert items == []  # a partly matching query reports unknown terms too
 
 
 def test_the_same_doi_from_openalex_and_crossref_has_one_url():

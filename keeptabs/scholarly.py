@@ -145,16 +145,22 @@ def _doi_url(doi) -> str | None:
     """One URL per DOI, however a service spells it (bare, ``doi:``, a doi.org URL,
     percent-encoded or not), so the same work from two sources has one key.
 
-    >>> _doi_url("https://doi.org/10.1175/1520-0485(2003)033<0170:AMSOIT>2.0.CO;2") == _doi_url(
-    ...     "10.1175/1520-0485(2003)033%3C0170%3Aamsoit%3E2.0.co%3B2")
+    >>> _doi_url("https://doi.org/10.1175/1520-0485(2003)033%3C0170:AMSOIT%3E2.0.CO;2") == _doi_url(
+    ...     "10.1175/1520-0485(2003)033<0170:amsoit>2.0.co;2")
     True
+    >>> _doi_url("10.1234/50%25off")  # a literal % stays one
+    'https://doi.org/10.1234/50%2525off'
     """
     if not doi:
         return None
-    bare = unquote(doi.strip())
+    bare = doi.strip()
     for prefix in _DOI_PREFIXES:
         if bare.lower().startswith(prefix):
             bare = bare[len(prefix) :]
+            if prefix.startswith(
+                "http"
+            ):  # a URL may be percent-encoded; a bare DOI is literal
+                bare = unquote(bare)
             break
     return f"{DOI_URL}/{quote(bare.lower(), safe='/()')}"
 
@@ -302,14 +308,11 @@ def _pubmed_date(value) -> str | None:
 
 
 def _raise_for_pubmed_errors(found) -> None:
-    """esearch answers 200 even when it cannot run the query: a syntax ``ERROR``, or
-    nothing found because a term or field is unknown (a typo would otherwise return
-    nothing, every day, silently)."""
-    unknown = {k: v for k, v in (found.get("errorlist") or {}).items() if v}
-    if found.get("ERROR") or (unknown and not int(found.get("count") or 0)):
-        raise RuntimeError(
-            f"PubMed could not run the query: {found.get('ERROR') or unknown}"
-        )
+    """esearch answers 200 even when it cannot parse the query: its ``ERROR`` is raised.
+    An unknown term (``errorlist``/``warninglist``) is not: a valid query reports one
+    too, and a watched term may simply have no record yet."""
+    if found.get("ERROR"):
+        raise RuntimeError(f"PubMed could not run the query: {found['ERROR']}")
 
 
 def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_today):
@@ -350,7 +353,8 @@ def fetch_pubmed(source, *, state, http_get=_http_get, env=os.environ, today=_to
         _raise_for_pubmed_errors(found)
         page = found.get("idlist") or []
         ids += page
-        if len(page) < asked or len(ids) >= int(found.get("count") or 0):
+        count = found.get("count")
+        if len(page) < asked or (count is not None and len(ids) >= int(count)):
             break  # the last page
     if not ids:
         return [], _next_state(state, today)
