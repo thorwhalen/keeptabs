@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
+    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.5" />
+  <meta name="docsearch:version" content="0.0.6" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -743,7 +743,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span><span class="p">,</span> <span class="n">timezone</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span><span class="p">,</span> <span class="n">urlencode</span><span class="p">,</span> <span class="n">urlparse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span><span class="p">,</span> <span class="n">unquote</span><span class="p">,</span> <span class="n">urlencode</span><span class="p">,</span> <span class="n">urlparse</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.fetchers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Response</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.fetchers</span><span class="w"> </span><span class="kn">import</span> <span class="n">http_get</span> <span class="k">as</span> <span class="n">_http_get</span>
@@ -846,8 +846,37 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">reply</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
 
 
+<span class="n">_DOI_PREFIXES</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"https://doi.org/"</span><span class="p">,</span>
+    <span class="s2">"http://doi.org/"</span><span class="p">,</span>
+    <span class="s2">"https://dx.doi.org/"</span><span class="p">,</span>
+    <span class="s2">"http://dx.doi.org/"</span><span class="p">,</span>
+    <span class="s2">"doi:"</span><span class="p">,</span>
+<span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_doi_url</span><span class="p">(</span><span class="n">doi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">DOI_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">quote</span><span class="p">(</span><span class="n">doi</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">'/()'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">doi</span> <span class="k">else</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""One URL per DOI, however a service spells it (bare, ``doi:``, a doi.org URL,</span>
+<span class="sd">    percent-encoded or not), so the same work from two sources has one key.</span>
+
+<span class="sd">    &gt;&gt;&gt; _doi_url("https://doi.org/10.1175/1520-0485(2003)033%3C0170:AMSOIT%3E2.0.CO;2") == _doi_url(</span>
+<span class="sd">    ...     "10.1175/1520-0485(2003)033&lt;0170:amsoit&gt;2.0.co;2")</span>
+<span class="sd">    True</span>
+<span class="sd">    &gt;&gt;&gt; _doi_url("10.1234/50%25off")  # a literal % stays one</span>
+<span class="sd">    'https://doi.org/10.1234/50%2525off'</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">doi</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">bare</span> <span class="o">=</span> <span class="n">doi</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="n">_DOI_PREFIXES</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">bare</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">prefix</span><span class="p">):</span>
+            <span class="n">bare</span> <span class="o">=</span> <span class="n">bare</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span> <span class="p">:]</span>
+            <span class="k">if</span> <span class="n">prefix</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span>
+                <span class="s2">"http"</span>
+            <span class="p">):</span>  <span class="c1"># a URL may be percent-encoded; a bare DOI is literal</span>
+                <span class="n">bare</span> <span class="o">=</span> <span class="n">unquote</span><span class="p">(</span><span class="n">bare</span><span class="p">)</span>
+            <span class="k">break</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">DOI_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">quote</span><span class="p">(</span><span class="n">bare</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">'/()'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_join_filters</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -902,7 +931,7 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
             <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">"url"</span><span class="p">:</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
+                    <span class="s2">"url"</span><span class="p">:</span> <span class="n">_doi_url</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">))</span> <span class="ow">or</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
                     <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
                     <span class="s2">"summary"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span>
                         <span class="n">_abstract_from_inverted_index</span><span class="p">(</span>
@@ -998,6 +1027,14 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="kc">None</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_raise_for_pubmed_errors</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""esearch answers 200 even when it cannot parse the query: its ``ERROR`` is raised.</span>
+<span class="sd">    An unknown term (``errorlist``/``warninglist``) is not: a valid query reports one</span>
+<span class="sd">    too, and a watched term may simply have no record yet."""</span>
+    <span class="k">if</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ERROR"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PubMed could not run the query: </span><span class="si">{</span><span class="n">found</span><span class="p">[</span><span class="s1">'ERROR'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="fetch_pubmed">
 <a class="viewcode-back" href="../../_autosummary/keeptabs.scholarly.html#keeptabs.scholarly.fetch_pubmed">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch_pubmed</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">_http_get</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="n">_today</span><span class="p">):</span>
@@ -1013,28 +1050,50 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">since</span><span class="p">:</span>
         <span class="n">term</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'(</span><span class="si">{</span><span class="n">term</span><span class="si">}</span><span class="s1">) AND ("</span><span class="si">{</span><span class="n">since</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/"</span><span class="p">)</span><span class="si">}</span><span class="s1">"[edat] : "3000"[edat])'</span>
     <span class="n">key</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"api_key"</span><span class="p">:</span> <span class="n">env</span><span class="p">[</span><span class="s2">"NCBI_API_KEY"</span><span class="p">]}</span> <span class="k">if</span> <span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"NCBI_API_KEY"</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
-    <span class="n">search</span> <span class="o">=</span> <span class="n">_json</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EUTILS</span><span class="si">}</span><span class="s2">/esearch.fcgi?"</span>
-        <span class="o">+</span> <span class="n">urlencode</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="s2">"db"</span><span class="p">:</span> <span class="s2">"pubmed"</span><span class="p">,</span>
-                <span class="s2">"term"</span><span class="p">:</span> <span class="n">term</span><span class="p">,</span>
-                <span class="s2">"retmax"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">_limit</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">since</span><span class="p">),</span> <span class="n">PUBMED_MAX_RETMAX</span><span class="p">),</span>
-                <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
-                <span class="s2">"sort"</span><span class="p">:</span> <span class="s2">"pub_date"</span><span class="p">,</span>
-                <span class="o">**</span><span class="n">key</span><span class="p">,</span>
-            <span class="p">}</span>
-        <span class="p">),</span>
-        <span class="n">http_get</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ids</span> <span class="o">=</span> <span class="p">(</span><span class="n">search</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"esearchresult"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"idlist"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="n">_limit</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">since</span><span class="p">)</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">limit</span><span class="p">:</span>  <span class="c1"># esearch returns at most PUBMED_MAX_RETMAX ids a page</span>
+        <span class="n">asked</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">limit</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="n">PUBMED_MAX_RETMAX</span><span class="p">)</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">_json</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EUTILS</span><span class="si">}</span><span class="s2">/esearch.fcgi?"</span>
+                <span class="o">+</span> <span class="n">urlencode</span><span class="p">(</span>
+                    <span class="p">{</span>
+                        <span class="s2">"db"</span><span class="p">:</span> <span class="s2">"pubmed"</span><span class="p">,</span>
+                        <span class="s2">"term"</span><span class="p">:</span> <span class="n">term</span><span class="p">,</span>
+                        <span class="s2">"retstart"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span>
+                        <span class="s2">"retmax"</span><span class="p">:</span> <span class="n">asked</span><span class="p">,</span>
+                        <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span>
+                        <span class="s2">"sort"</span><span class="p">:</span> <span class="s2">"pub_date"</span><span class="p">,</span>
+                        <span class="o">**</span><span class="n">key</span><span class="p">,</span>
+                    <span class="p">}</span>
+                <span class="p">),</span>
+                <span class="n">http_get</span><span class="p">,</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"esearchresult"</span><span class="p">)</span>
+            <span class="ow">or</span> <span class="p">{}</span>
+        <span class="p">)</span>
+        <span class="n">_raise_for_pubmed_errors</span><span class="p">(</span><span class="n">found</span><span class="p">)</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"idlist"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="n">ids</span> <span class="o">+=</span> <span class="n">page</span>
+        <span class="n">count</span> <span class="o">=</span> <span class="n">found</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"count"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">page</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">asked</span> <span class="ow">or</span> <span class="p">(</span><span class="n">count</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="nb">int</span><span class="p">(</span><span class="n">count</span><span class="p">)):</span>
+            <span class="k">break</span>  <span class="c1"># the last page</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">ids</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[],</span> <span class="n">_next_state</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span>
-    <span class="n">summary</span> <span class="o">=</span> <span class="n">_json</span><span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EUTILS</span><span class="si">}</span><span class="s2">/esummary.fcgi?"</span>
-        <span class="o">+</span> <span class="n">urlencode</span><span class="p">({</span><span class="s2">"db"</span><span class="p">:</span> <span class="s2">"pubmed"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span> <span class="o">**</span><span class="n">key</span><span class="p">}),</span>
-        <span class="n">http_get</span><span class="p">,</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"result"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span>
+        <span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="n">PUBMED_MAX_RETMAX</span>
+    <span class="p">):</span>  <span class="c1"># a long id list would overflow the URL</span>
+        <span class="n">batch</span> <span class="o">=</span> <span class="n">ids</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">PUBMED_MAX_RETMAX</span><span class="p">]</span>
+        <span class="n">summary</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+            <span class="n">_json</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EUTILS</span><span class="si">}</span><span class="s2">/esummary.fcgi?"</span>
+                <span class="o">+</span> <span class="n">urlencode</span><span class="p">(</span>
+                    <span class="p">{</span><span class="s2">"db"</span><span class="p">:</span> <span class="s2">"pubmed"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="s2">","</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">batch</span><span class="p">),</span> <span class="s2">"retmode"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">,</span> <span class="o">**</span><span class="n">key</span><span class="p">}</span>
+                <span class="p">),</span>
+                <span class="n">http_get</span><span class="p">,</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"result"</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="p">)</span>
     <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">pmid</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">:</span>
         <span class="n">record</span> <span class="o">=</span> <span class="n">summary</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">pmid</span><span class="p">)</span>

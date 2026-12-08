@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T10:48:55Z",
+  "built_at": "2026-12-08T17:18:39Z",
   "package": {
     "name": "keeptabs",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "display_name": "keeptabs",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e1ecbd42241b6ed7ddf6634746f49e1de11fe638",
-    "short_commit": "e1ecbd4",
+    "commit": "82d7e6d7699a118a15abe805b1a8b76b4541d516",
+    "short_commit": "82d7e6d",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/keeptabs",
-    "commit_url": "https://github.com/thorwhalen/keeptabs/commit/e1ecbd42241b6ed7ddf6634746f49e1de11fe638",
+    "commit_url": "https://github.com/thorwhalen/keeptabs/commit/82d7e6d7699a118a15abe805b1a8b76b4541d516",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/keeptabs",
-    "sha": "e1ecbd42241b6ed7ddf6634746f49e1de11fe638",
+    "sha": "82d7e6d7699a118a15abe805b1a8b76b4541d516",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48043290354",
-    "run_url": "https://github.com/thorwhalen/keeptabs/actions/runs/48043290354",
+    "run_id": "48116373931",
+    "run_url": "https://github.com/thorwhalen/keeptabs/actions/runs/48116373931",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.6",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/keeptabs && cd keeptabs\ngit checkout e1ecbd42241b6ed7ddf6634746f49e1de11fe638\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/keeptabs && cd keeptabs\ngit checkout 82d7e6d7699a118a15abe805b1a8b76b4541d516\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install keeptabs` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
