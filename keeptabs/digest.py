@@ -8,10 +8,8 @@ every link from a stored item's URL and escapes titles and summaries, so fetched
 text cannot add a link, a tag or a mention of its own.
 """
 
-import json
 import os
 import re
-import urllib.request
 from datetime import timedelta
 
 from keeptabs.util import isoformat, parse_duration, timestamp_key, to_datetime, utcnow
@@ -30,7 +28,11 @@ _URL_UNSAFE = str.maketrans(
 # As entities, these render as themselves and start nothing: no tag, no mention
 # of a person or a team, no reference to an issue.
 _ENTITIES = {"&": "&amp;", "<": "&lt;", ">": "&gt;", "@": "&#64;", "#": "&#35;"}
-_BARE_AMPERSAND = re.compile(r"&(?!(?:amp|lt|gt|#64|#35);)")
+_ENTITY = re.compile("|".join(_ENTITIES.values()))
+_FOR_SLACK = {
+    entity: char + ("\u200b" if char in "@#" else "")
+    for char, entity in _ENTITIES.items()
+}
 
 
 def escape_text(text: str) -> str:
@@ -201,8 +203,19 @@ def _send_with_correspond(ref, text, *, title, dry_run):
     return correspond_tools.send(ref, text, title=title, dry_run=dry_run)
 
 
-def _send_to_slack(ref, text, *, title, dry_run):
-    """Post to a Slack incoming webhook, whose URL is read from the environment.
+def _for_slack(text):
+    """Digest text with its entities read back, for a channel that does its own escaping.
+
+    A zero-width space follows ``@`` and ``#`` so that fetched text still mentions nobody.
+
+    >>> _for_slack("a &lt;b&gt; &amp;amp; &#64;x") == "a <b> &amp; @\\u200bx"
+    True
+    """
+    return _ENTITY.sub(lambda match: _FOR_SLACK[match[0]], text)
+
+
+def _send_to_slack(ref, text, *, title, dry_run, make_channel=None):
+    """Post to a Slack incoming webhook (``notices``), whose URL is read from the environment.
 
     ``slack:`` reads ``KEEPTABS_SLACK_WEBHOOK_URL``; ``slack:team`` reads
     ``KEEPTABS_SLACK_WEBHOOK_URL_TEAM``. No other variable can be named, and the
@@ -225,19 +238,18 @@ def _send_to_slack(ref, text, *, title, dry_run):
         )
     if dry_run:
         return {"ok": True, "dry_run": True, "ref": ref, "chars": len(text)}
-    # no mention, no markup: item text is escaped already, this covers the rest
-    safe = _BARE_AMPERSAND.sub("&amp;", text).replace("<", "&lt;").replace(">", "&gt;")
-    payload = json.dumps({"text": f"*{title}*\n{safe}"}).encode()
-    request = urllib.request.Request(
-        url, data=payload, headers={"Content-Type": "application/json"}
-    )
+    from notices import Notice
+
+    if make_channel is None:
+        from notices.channels.slack_webhook import SlackWebhookChannel as make_channel
+    notice = Notice(f"keeptabs:{ref}", title=title, description=_for_slack(text))
     try:
-        with urllib.request.urlopen(request, timeout=30) as reply:
-            return {"ok": reply.status == 200, "ref": ref}
+        make_channel("keeptabs", url=url).send(notice)
     except Exception as error:
         raise RuntimeError(
             f"Slack refused the message ({type(error).__name__})."
         ) from None
+    return {"ok": True, "ref": ref}
 
 
 DEFAULT_SENDERS = {

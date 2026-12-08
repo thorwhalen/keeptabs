@@ -21,7 +21,7 @@ A watch's first digest comes one full period after its first tick. A period with
 
 ## Delivery
 
-A channel is a reference such as `email:someone@example.org`. `deliver` looks up the sender by the part before the colon. Email, GitHub, ntfy and Telegram go through `correspond`, so they pass its `before_send` check. Slack posts to an incoming webhook whose URL is read from `KEEPTABS_SLACK_WEBHOOK_URL` (or that name plus a suffix), never from a variable the spec names freely; replace it with `correspond` when its Slack channel exists (correspond issue 3).
+A channel is a reference such as `email:someone@example.org`. `deliver` looks up the sender by the part before the colon. Email, GitHub, ntfy and Telegram go through `correspond`, so they pass its `before_send` check. Slack posts through the `notices` webhook channel to an incoming webhook whose URL is read from `KEEPTABS_SLACK_WEBHOOK_URL` (or that name plus a suffix), never from a variable the spec names freely.
 
 `deliver` is a dry run unless `dry_run=False`. The scheduled digest sends only when the spec has `digest.auto_send: true`.
 
