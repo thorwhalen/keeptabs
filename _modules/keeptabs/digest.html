@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=933dc1fd" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.4" />
+  <meta name="docsearch:version" content="0.0.5" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -722,10 +722,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">text cannot add a link, a tag or a mention of its own.</span>
 <span class="sd">"""</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">timedelta</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">isoformat</span><span class="p">,</span> <span class="n">parse_duration</span><span class="p">,</span> <span class="n">timestamp_key</span><span class="p">,</span> <span class="n">to_datetime</span><span class="p">,</span> <span class="n">utcnow</span>
@@ -744,7 +742,11 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># As entities, these render as themselves and start nothing: no tag, no mention</span>
 <span class="c1"># of a person or a team, no reference to an issue.</span>
 <span class="n">_ENTITIES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"&amp;"</span><span class="p">:</span> <span class="s2">"&amp;amp;"</span><span class="p">,</span> <span class="s2">"&lt;"</span><span class="p">:</span> <span class="s2">"&amp;lt;"</span><span class="p">,</span> <span class="s2">"&gt;"</span><span class="p">:</span> <span class="s2">"&amp;gt;"</span><span class="p">,</span> <span class="s2">"@"</span><span class="p">:</span> <span class="s2">"&amp;#64;"</span><span class="p">,</span> <span class="s2">"#"</span><span class="p">:</span> <span class="s2">"&amp;#35;"</span><span class="p">}</span>
-<span class="n">_BARE_AMPERSAND</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&amp;(?!(?:amp|lt|gt|#64|#35);)"</span><span class="p">)</span>
+<span class="n">_ENTITY</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_ENTITIES</span><span class="o">.</span><span class="n">values</span><span class="p">()))</span>
+<span class="n">_FOR_SLACK</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">entity</span><span class="p">:</span> <span class="n">char</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"</span><span class="se">\u200b</span><span class="s2">"</span> <span class="k">if</span> <span class="n">char</span> <span class="ow">in</span> <span class="s2">"@#"</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">char</span><span class="p">,</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">_ENTITIES</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+<span class="p">}</span>
 
 
 <div class="viewcode-block" id="escape_text">
@@ -924,8 +926,19 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">correspond_tools</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span><span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_send_to_slack</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Post to a Slack incoming webhook, whose URL is read from the environment.</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_for_slack</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Digest text with its entities read back, for a channel that does its own escaping.</span>
+
+<span class="sd">    A zero-width space follows ``@`` and ``#`` so that fetched text still mentions nobody.</span>
+
+<span class="sd">    &gt;&gt;&gt; _for_slack("a &amp;lt;b&amp;gt; &amp;amp;amp; &amp;#64;x") == "a &lt;b&gt; &amp;amp; @\\u200bx"</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_ENTITY</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="k">lambda</span> <span class="n">match</span><span class="p">:</span> <span class="n">_FOR_SLACK</span><span class="p">[</span><span class="n">match</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="n">text</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_send_to_slack</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">,</span> <span class="n">make_channel</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Post to a Slack incoming webhook (``notices``), whose URL is read from the environment.</span>
 
 <span class="sd">    ``slack:`` reads ``KEEPTABS_SLACK_WEBHOOK_URL``; ``slack:team`` reads</span>
 <span class="sd">    ``KEEPTABS_SLACK_WEBHOOK_URL_TEAM``. No other variable can be named, and the</span>
@@ -948,19 +961,18 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
     <span class="k">if</span> <span class="n">dry_run</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"dry_run"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"ref"</span><span class="p">:</span> <span class="n">ref</span><span class="p">,</span> <span class="s2">"chars"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)}</span>
-    <span class="c1"># no mention, no markup: item text is escaped already, this covers the rest</span>
-    <span class="n">safe</span> <span class="o">=</span> <span class="n">_BARE_AMPERSAND</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"&amp;amp;"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&lt;"</span><span class="p">,</span> <span class="s2">"&amp;lt;"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"&gt;"</span><span class="p">,</span> <span class="s2">"&amp;gt;"</span><span class="p">)</span>
-    <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"*</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">*</span><span class="se">\n</span><span class="si">{</span><span class="n">safe</span><span class="si">}</span><span class="s2">"</span><span class="p">})</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span>
-    <span class="n">request</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">Request</span><span class="p">(</span>
-        <span class="n">url</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">payload</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"Content-Type"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">}</span>
-    <span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">notices</span><span class="w"> </span><span class="kn">import</span> <span class="n">Notice</span>
+
+    <span class="k">if</span> <span class="n">make_channel</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">notices.channels.slack_webhook</span><span class="w"> </span><span class="kn">import</span> <span class="n">SlackWebhookChannel</span> <span class="k">as</span> <span class="n">make_channel</span>
+    <span class="n">notice</span> <span class="o">=</span> <span class="n">Notice</span><span class="p">(</span><span class="sa">f</span><span class="s2">"keeptabs:</span><span class="si">{</span><span class="n">ref</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="n">_for_slack</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span> <span class="k">as</span> <span class="n">reply</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="mi">200</span><span class="p">,</span> <span class="s2">"ref"</span><span class="p">:</span> <span class="n">ref</span><span class="p">}</span>
+        <span class="n">make_channel</span><span class="p">(</span><span class="s2">"keeptabs"</span><span class="p">,</span> <span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">notice</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"Slack refused the message (</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">)."</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"ref"</span><span class="p">:</span> <span class="n">ref</span><span class="p">}</span>
 
 
 <span class="n">DEFAULT_SENDERS</span> <span class="o">=</span> <span class="p">{</span>
@@ -1141,8 +1153,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1154,7 +1166,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

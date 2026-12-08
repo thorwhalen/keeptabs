@@ -5,17 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-06 07:13 UTC** from commit <a href="https://github.com/thorwhalen/keeptabs/commit/1f59317f0a82292781ae1f128a510ee4af56ab8c"><code>1f59317</code></a> on branch <code>main</code>, for **keeptabs 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 10:48 UTC** from commit <a href="https://github.com/thorwhalen/keeptabs/commit/e1ecbd42241b6ed7ddf6634746f49e1de11fe638"><code>e1ecbd4</code></a> on branch <code>main</code>, for **keeptabs 0.0.5** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install keeptabs` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/keeptabs/commit/1f59317f0a82292781ae1f128a510ee4af56ab8c"><code>1f59317f0a82292781ae1f128a510ee4af56ab8c</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/keeptabs/commit/e1ecbd42241b6ed7ddf6634746f49e1de11fe638"><code>e1ecbd42241b6ed7ddf6634746f49e1de11fe638</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/keeptabs</code> |
-| Run | <a href="https://github.com/thorwhalen/keeptabs/actions/runs/47621684975">47621684975</a> |
+| Run | <a href="https://github.com/thorwhalen/keeptabs/actions/runs/48043290354">48043290354</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>1f59317f0a82292781ae1f128a510ee4af56ab8c</code> (in the history of the built commit) |
+| Event commit | <code>e1ecbd42241b6ed7ddf6634746f49e1de11fe638</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/keeptabs/0.0.4/">0.0.4</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/keeptabs/0.0.6/">0.0.6</a>, newer than the documented version (0.0.5).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/keeptabs && cd keeptabs
-git checkout 1f59317f0a82292781ae1f128a510ee4af56ab8c
+git checkout e1ecbd42241b6ed7ddf6634746f49e1de11fe638
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

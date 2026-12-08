@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=933dc1fd" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.4" />
+  <meta name="docsearch:version" content="0.0.5" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -755,7 +755,9 @@ window.runMermaid = runMermaid;</script>
 <span class="n">EUTILS</span> <span class="o">=</span> <span class="s2">"https://eutils.ncbi.nlm.nih.gov/entrez/eutils"</span>
 <span class="n">EUROPEPMC_API</span> <span class="o">=</span> <span class="s2">"https://www.ebi.ac.uk/europepmc/webservices/rest/search"</span>
 <span class="n">EPO_OPS_TOKEN_API</span> <span class="o">=</span> <span class="s2">"https://ops.epo.org/3.2/auth/accesstoken"</span>
-<span class="n">EPO_OPS_SEARCH_API</span> <span class="o">=</span> <span class="s2">"https://ops.epo.org/3.2/rest-services/published-data/search/biblio"</span>
+<span class="n">EPO_OPS_SEARCH_API</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"https://ops.epo.org/3.2/rest-services/published-data/search/biblio"</span>
+<span class="p">)</span>
 <span class="n">ESPACENET_URL</span> <span class="o">=</span> <span class="s2">"https://worldwide.espacenet.com/patent/search"</span>
 <span class="n">PUBMED_URL</span> <span class="o">=</span> <span class="s2">"https://pubmed.ncbi.nlm.nih.gov"</span>
 <span class="n">DOI_URL</span> <span class="o">=</span> <span class="s2">"https://doi.org"</span>
@@ -771,7 +773,9 @@ window.runMermaid = runMermaid;</script>
 <span class="n">PUBMED_MAX_RETMAX</span> <span class="o">=</span> <span class="mi">200</span>
 <span class="n">EPO_OPS_MAX_RANGE</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># documents one biblio search request may return</span>
 <span class="n">EPO_OPS_MAX_POSITION</span> <span class="o">=</span> <span class="mi">2000</span>  <span class="c1"># OPS returns nothing past this result position</span>
-<span class="n">EPO_OPS_FIRST_LOOKBACK_DAYS</span> <span class="o">=</span> <span class="mi">30</span>  <span class="c1"># OPS cannot sort: the first fetch asks for this window</span>
+<span class="n">EPO_OPS_FIRST_LOOKBACK_DAYS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="mi">30</span>  <span class="c1"># OPS cannot sort: the first fetch asks for this window</span>
+<span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_today</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">date</span><span class="p">:</span>
@@ -1169,7 +1173,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ops_applicants</span><span class="p">(</span><span class="n">biblio</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Applicant names, in the ``epodoc`` form (``original`` repeats them)."""</span>
-    <span class="n">applicants</span> <span class="o">=</span> <span class="p">((</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parties"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicants"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicant"</span><span class="p">)</span>
+    <span class="n">applicants</span> <span class="o">=</span> <span class="p">((</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parties"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicants"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+        <span class="s2">"applicant"</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="p">[</span>
         <span class="n">_ops_text</span><span class="p">((</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"applicant-name"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">))</span>
         <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">applicants</span><span class="p">)</span>
@@ -1188,10 +1194,11 @@ window.runMermaid = runMermaid;</script>
     <span class="n">abstract</span> <span class="o">=</span> <span class="n">_ops_pick</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"abstract"</span><span class="p">))</span>
     <span class="k">return</span> <span class="p">{</span>
         <span class="s2">"url"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">ESPACENET_URL</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">({</span><span class="s1">'q'</span><span class="p">:</span><span class="w"> </span><span class="sa">f</span><span class="s1">'pn=</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s1">'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">_ops_pick</span><span class="p">(</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"invention-title"</span><span class="p">))</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span> <span class="ow">or</span> <span class="n">number</span><span class="p">,</span>
-        <span class="s2">"summary"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_ops_text</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">abstract</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p"</span><span class="p">))))[</span>
-            <span class="p">:</span><span class="n">SUMMARY_CHARS</span>
-        <span class="p">],</span>
+        <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">_ops_pick</span><span class="p">(</span><span class="n">biblio</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"invention-title"</span><span class="p">))</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"$"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
+        <span class="ow">or</span> <span class="n">number</span><span class="p">,</span>
+        <span class="s2">"summary"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span>
+            <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_ops_text</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">_aslist</span><span class="p">(</span><span class="n">abstract</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"p"</span><span class="p">)))</span>
+        <span class="p">)[:</span><span class="n">SUMMARY_CHARS</span><span class="p">],</span>
         <span class="s2">"published"</span><span class="p">:</span> <span class="n">_ops_date</span><span class="p">(</span><span class="n">_ops_text</span><span class="p">(</span><span class="n">docdb</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date"</span><span class="p">))),</span>
         <span class="s2">"author"</span><span class="p">:</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">a</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">_ops_applicants</span><span class="p">(</span><span class="n">biblio</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"guid"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"ops:</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
@@ -1213,9 +1220,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    names the host and OPS's reason.</span>
 <span class="sd">    """</span>
     <span class="n">today</span> <span class="o">=</span> <span class="n">today</span><span class="p">()</span>
-    <span class="n">since</span> <span class="o">=</span> <span class="n">_since</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
-        <span class="n">today</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">EPO_OPS_FIRST_LOOKBACK_DAYS</span><span class="p">)</span>
-    <span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+    <span class="n">since</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">_since</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="p">(</span><span class="n">today</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">EPO_OPS_FIRST_LOOKBACK_DAYS</span><span class="p">))</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+    <span class="p">)</span>
     <span class="n">query</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">_target</span><span class="p">(</span><span class="n">source</span><span class="p">)</span><span class="si">}</span><span class="s2">) and pd&gt;=</span><span class="si">{</span><span class="n">since</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'-'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
     <span class="n">limit</span> <span class="o">=</span> <span class="n">_limit</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">since</span><span class="p">)</span>
     <span class="n">auth</span> <span class="o">=</span> <span class="p">{</span>
@@ -1224,8 +1232,12 @@ window.runMermaid = runMermaid;</script>
     <span class="p">}</span>
     <span class="n">items</span><span class="p">,</span> <span class="n">start</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">1</span>
     <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">limit</span> <span class="ow">and</span> <span class="n">start</span> <span class="o">&lt;=</span> <span class="n">EPO_OPS_MAX_POSITION</span><span class="p">:</span>
-        <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">limit</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">),</span> <span class="n">EPO_OPS_MAX_RANGE</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">EPO_OPS_MAX_POSITION</span><span class="p">)</span>
-        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EPO_OPS_SEARCH_API</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">({</span><span class="s1">'q'</span><span class="p">:</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="s1">'Range'</span><span class="p">:</span><span class="w"> </span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s1">'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+            <span class="n">start</span> <span class="o">+</span> <span class="nb">min</span><span class="p">(</span><span class="n">limit</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">),</span> <span class="n">EPO_OPS_MAX_RANGE</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">EPO_OPS_MAX_POSITION</span>
+        <span class="p">)</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">EPO_OPS_SEARCH_API</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">({</span><span class="s1">'q'</span><span class="p">:</span><span class="w"> </span><span class="n">query</span><span class="p">,</span><span class="w"> </span><span class="s1">'Range'</span><span class="p">:</span><span class="w"> </span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s1">'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
         <span class="n">reply</span> <span class="o">=</span> <span class="n">_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">http_get</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">auth</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="mi">404</span><span class="p">:</span>  <span class="c1"># OPS answers "no hit" as not found</span>
             <span class="k">break</span>
@@ -1234,7 +1246,9 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"ops:biblio-search"</span>
         <span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="n">total</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">search</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"@total-result-count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
-        <span class="n">docs</span> <span class="o">=</span> <span class="n">_aslist</span><span class="p">((</span><span class="n">search</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ops:search-result"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exchange-documents"</span><span class="p">))</span>
+        <span class="n">docs</span> <span class="o">=</span> <span class="n">_aslist</span><span class="p">(</span>
+            <span class="p">(</span><span class="n">search</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ops:search-result"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exchange-documents"</span><span class="p">)</span>
+        <span class="p">)</span>
         <span class="n">items</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
             <span class="n">item</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">docs</span> <span class="k">if</span> <span class="p">(</span><span class="n">item</span> <span class="o">:=</span> <span class="n">_ops_item</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exchange-document"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}))</span>
         <span class="p">)</span>
@@ -1281,8 +1295,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1294,7 +1308,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>
