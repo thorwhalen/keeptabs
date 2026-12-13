@@ -1,0 +1,21 @@
+keeptabs.patents
+================
+
+.. automodule:: keeptabs.patents
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      EVENT_IDENTITY
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      event_key
+      family
+      legal_status
+      parse_number
+   

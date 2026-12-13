@@ -8,6 +8,7 @@ keeptabs.fetchers
 
    .. autosummary::
    
+      check_reply
       extract_links
       fetch_arxiv
       fetch_email
@@ -16,6 +17,7 @@ keeptabs.fetchers
       fetch_hackernews
       fetch_news_search
       http_get
+      http_reply
       strip_html
    
    .. rubric:: Classes

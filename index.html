@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -456,6 +456,15 @@ keeptabs<span class="w"> </span>due<span class="w">          </span><span class=
 </div>
 <p>Add <code class="docutils literal notranslate"><span class="pre">--json</span></code> to any command for the full result.</p>
 </section>
+<section id="looking-up-a-patent-by-number">
+<h2>Looking up a patent by number<a class="headerlink" href="#looking-up-a-patent-by-number" title="Link to this heading">#</a></h2>
+<p>A watch follows what is newly published; <code class="docutils literal notranslate"><span class="pre">patent-status</span></code> answers what happened to a patent you already know: its INPADOC family and the legal events the offices reported (grant, lapse, fees, opposition), from EPO Open Patent Services, one call per number. It needs the same <code class="docutils literal notranslate"><span class="pre">EPO_OPS_KEY</span></code> and <code class="docutils literal notranslate"><span class="pre">EPO_OPS_SECRET</span></code> as the <code class="docutils literal notranslate"><span class="pre">epo_ops</span></code> source.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>keeptabs<span class="w"> </span>patent-status<span class="w"> </span>EP1000000B1<span class="w">            </span><span class="c1"># legal events, oldest first</span>
+keeptabs<span class="w"> </span>patent-status<span class="w"> </span>EP1000000<span class="w"> </span>US9741327<span class="w"> </span>--family-only
+</pre></div>
+</div>
+<p>In Python, <code class="docutils literal notranslate"><span class="pre">keeptabs.patents.legal_status(number)</span></code> and <code class="docutils literal notranslate"><span class="pre">keeptabs.patents.family(number)</span></code> return plain dicts; both take <code class="docutils literal notranslate"><span class="pre">http_get=</span></code> and <code class="docutils literal notranslate"><span class="pre">env=</span></code> like the fetchers. The events are the offices’ own reports: they do not say by themselves where a patent is in force, and some (US maintenance fees) are often missing. Each event carries the reporting <code class="docutils literal notranslate"><span class="pre">office</span></code>, the <code class="docutils literal notranslate"><span class="pre">state</span></code> it concerns and its <code class="docutils literal notranslate"><span class="pre">effective</span></code> date when the office gives them; that field mapping follows the INPADOC field list and has not yet been checked against a recorded OPS reply. Numbers are sent as written: a form OPS writes differently (a US pre-grant publication’s year, an old two-digit WO year) may be reported as unknown, or come back with <code class="docutils literal notranslate"><span class="pre">matched:</span> <span class="pre">false</span></code> when the family is found but no member carries that number and kind.</p>
+</section>
 <section id="scheduling">
 <h2>Scheduling<a class="headerlink" href="#scheduling" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>keeptabs<span class="w"> </span>schedule<span class="w">                 </span><span class="c1"># a launchd entry on macOS, a cron line elsewhere</span>
@@ -571,7 +580,7 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-08 17:18 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/82d7e6d7699a118a15abe805b1a8b76b4541d516">82d7e6d</a> (main) · keeptabs 0.0.6 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-13 22:23 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/1e852d616de6fe75afccdea6263be40bdfe8dfc3">1e852d6</a> (main) · keeptabs 0.0.7 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -614,6 +623,7 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">How it works</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-watch">Building a watch</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#asking">Asking</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#looking-up-a-patent-by-number">Looking up a patent by number</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scheduling">Scheduling</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#digests">Digests</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#agent-skills">Agent skills</a></li>

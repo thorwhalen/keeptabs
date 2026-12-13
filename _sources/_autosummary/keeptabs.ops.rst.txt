@@ -1,0 +1,17 @@
+keeptabs.ops
+============
+
+.. automodule:: keeptabs.ops
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      aslist
+      ops_date
+      ops_json
+      ops_pick
+      ops_text
+      ops_token
+   

@@ -14,29 +14,30 @@ knows nothing about the command line, MCP or HTTP; a wrapper references
 
 ### Functions
 
-| [`add_action`](#keeptabs.tools.add_action)(watch_id, action, \*[, why, ...])      | Record something only the human can do (subscribe to a newsletter, provide a key).                                         |
-|----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| [`add_entity`](#keeptabs.tools.add_entity)(watch_id, name, \*[, kind, url, ...])  | Track a named thing (a model, library, company, lab, person, dataset) in a watch.                                          |
-| [`add_keywords`](#keeptabs.tools.add_keywords)(watch_id, keywords, \*[, ...])       | Add comma-separated keywords to a watch, or to one of its subtopics (created if missing).                                  |
-| [`add_source`](#keeptabs.tools.add_source)(watch_id, kind, target, \*[, ...])     | Add a source to a watch, or replace the one with the same id.                                                              |
-| [`components`](#keeptabs.tools.components)([rootdir])                             | What every tool runs with: the stores, the matcher, the summarizer, the senders.                                           |
-| [`digest`](#keeptabs.tools.digest)(watch_id, \*[, since, send, ...])          | Write a digest now and deliver it to the watch's channels.                                                                 |
-| [`due`](#keeptabs.tools.due)(\*[, rootdir])                                | What the next tick would fetch, and when each other source is next due.                                                    |
-| [`edit_watch`](#keeptabs.tools.edit_watch)(watch_id, patch, \*[, rootdir])        | Change top-level fields of a watch.                                                                                        |
-| [`entities`](#keeptabs.tools.entities)(watch_id, \*[, rootdir])                 | The tracked things of a watch, with how often and when each was last seen.                                                 |
-| [`examples`](#keeptabs.tools.examples)()                                        | The example watch specifications shipped with the package.                                                                 |
-| [`init_watch`](#keeptabs.tools.init_watch)(title, \*[, intent, example, ...])     | Create a watch from a vague idea (`title` and `intent`), from a shipped `example`, or from a YAML or JSON `spec_file`.     |
-| [`items`](#keeptabs.tools.items)(watch_id, \*[, query, subtopic, ...])       | Search the stored items of a watch: words in the title or summary, a subtopic, an entity, a source, a time.                |
-| [`pending`](#keeptabs.tools.pending)(\*[, rootdir])                            | Everything that waits on the human, across all watches.                                                                    |
-| [`remove_source`](#keeptabs.tools.remove_source)(watch_id, source_id, \*[, rootdir]) | Remove a source from a watch.                                                                                              |
-| [`resolve_action`](#keeptabs.tools.resolve_action)(watch_id, action_id, \*[, ...])    | Mark a human action as done (or dropped), which unblocks the sources that waited on it.                                    |
-| [`schedule`](#keeptabs.tools.schedule)(\*[, kind, every_minutes])               | The scheduler entry that runs `keeptabs tick` regularly: a launchd property list (macOS), a cron line, or a systemd timer. |
-| [`tick`](#keeptabs.tools.tick)(\*[, watch, force, rootdir])                 | Run everything that is due: fetch, match, store, and write the digests that are due.                                       |
-| [`watch`](#keeptabs.tools.watch)(watch_id, \*[, rootdir])                    | Show one watch specification in full.                                                                                      |
-| [`watches`](#keeptabs.tools.watches)(\*[, rootdir])                            | List the watches: id, title, number of sources, and how many human actions are open.                                       |
-| [`whats_new`](#keeptabs.tools.whats_new)(watch_id, \*[, since, max_items, ...])  | What a watch acquired since `since` (a time, or a duration ago such as 3d; default: since the last digest).                |
+| [`add_action`](#keeptabs.tools.add_action)(watch_id, action, \*[, why, ...])      | Record something only the human can do (subscribe to a newsletter, provide a key).                                                                                                                          |
+|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`add_entity`](#keeptabs.tools.add_entity)(watch_id, name, \*[, kind, url, ...])  | Track a named thing (a model, library, company, lab, person, dataset) in a watch.                                                                                                                           |
+| [`add_keywords`](#keeptabs.tools.add_keywords)(watch_id, keywords, \*[, ...])       | Add comma-separated keywords to a watch, or to one of its subtopics (created if missing).                                                                                                                   |
+| [`add_source`](#keeptabs.tools.add_source)(watch_id, kind, target, \*[, ...])     | Add a source to a watch, or replace the one with the same id.                                                                                                                                               |
+| [`components`](#keeptabs.tools.components)([rootdir])                             | What every tool runs with: the stores, the matcher, the summarizer, the senders.                                                                                                                            |
+| [`digest`](#keeptabs.tools.digest)(watch_id, \*[, since, send, ...])          | Write a digest now and deliver it to the watch's channels.                                                                                                                                                  |
+| [`due`](#keeptabs.tools.due)(\*[, rootdir])                                | What the next tick would fetch, and when each other source is next due.                                                                                                                                     |
+| [`edit_watch`](#keeptabs.tools.edit_watch)(watch_id, patch, \*[, rootdir])        | Change top-level fields of a watch.                                                                                                                                                                         |
+| [`entities`](#keeptabs.tools.entities)(watch_id, \*[, rootdir])                 | The tracked things of a watch, with how often and when each was last seen.                                                                                                                                  |
+| [`examples`](#keeptabs.tools.examples)()                                        | The example watch specifications shipped with the package.                                                                                                                                                  |
+| [`init_watch`](#keeptabs.tools.init_watch)(title, \*[, intent, example, ...])     | Create a watch from a vague idea (`title` and `intent`), from a shipped `example`, or from a YAML or JSON `spec_file`.                                                                                      |
+| [`items`](#keeptabs.tools.items)(watch_id, \*[, query, subtopic, ...])       | Search the stored items of a watch: words in the title or summary, a subtopic, an entity, a source, a time.                                                                                                 |
+| [`patent_status`](#keeptabs.tools.patent_status)(numbers, \*[, family_only])         | The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2` (separate arguments, or one comma-separated string). |
+| [`pending`](#keeptabs.tools.pending)(\*[, rootdir])                            | Everything that waits on the human, across all watches.                                                                                                                                                     |
+| [`remove_source`](#keeptabs.tools.remove_source)(watch_id, source_id, \*[, rootdir]) | Remove a source from a watch.                                                                                                                                                                               |
+| [`resolve_action`](#keeptabs.tools.resolve_action)(watch_id, action_id, \*[, ...])    | Mark a human action as done (or dropped), which unblocks the sources that waited on it.                                                                                                                     |
+| [`schedule`](#keeptabs.tools.schedule)(\*[, kind, every_minutes])               | The scheduler entry that runs `keeptabs tick` regularly: a launchd property list (macOS), a cron line, or a systemd timer.                                                                                  |
+| [`tick`](#keeptabs.tools.tick)(\*[, watch, force, rootdir])                 | Run everything that is due: fetch, match, store, and write the digests that are due.                                                                                                                        |
+| [`watch`](#keeptabs.tools.watch)(watch_id, \*[, rootdir])                    | Show one watch specification in full.                                                                                                                                                                       |
+| [`watches`](#keeptabs.tools.watches)(\*[, rootdir])                            | List the watches: id, title, number of sources, and how many human actions are open.                                                                                                                        |
+| [`whats_new`](#keeptabs.tools.whats_new)(watch_id, \*[, since, max_items, ...])  | What a watch acquired since `since` (a time, or a duration ago such as 3d; default: since the last digest).                                                                                                 |
 
-### keeptabs.tools.TOOLS *= [<function examples>, <function watches>, <function watch>, <function init_watch>, <function edit_watch>, <function add_source>, <function remove_source>, <function add_keywords>, <function add_entity>, <function add_action>, <function resolve_action>, <function pending>, <function due>, <function tick>, <function whats_new>, <function items>, <function entities>, <function digest>, <function schedule>]*
+### keeptabs.tools.TOOLS *= [<function examples>, <function watches>, <function watch>, <function init_watch>, <function edit_watch>, <function add_source>, <function remove_source>, <function add_keywords>, <function add_entity>, <function add_action>, <function resolve_action>, <function pending>, <function due>, <function tick>, <function whats_new>, <function items>, <function entities>, <function digest>, <function schedule>, <function patent_status>]*
 
 The single list every surface is built from.
 
@@ -123,6 +124,13 @@ Create a watch from a vague idea (`title` and `intent`), from a shipped `example
 ### keeptabs.tools.items(watch_id, , query=None, subtopic=None, entity=None, source=None, since=None, limit=20, rootdir=None)
 
 Search the stored items of a watch: words in the title or summary, a subtopic, an entity, a source, a time. Newest first.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### keeptabs.tools.patent_status(numbers, , family_only=False)
+
+The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2` (separate arguments, or one comma-separated string). Exit status 1 means at least one number failed; its line says why. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

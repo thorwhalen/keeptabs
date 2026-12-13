@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -721,6 +721,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -1350,6 +1352,82 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_event_line</span><span class="p">(</span><span class="n">event</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="n">where</span> <span class="o">=</span> <span class="n">event</span><span class="p">[</span><span class="s2">"office"</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"/</span><span class="si">{</span><span class="n">event</span><span class="p">[</span><span class="s1">'state'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="s2">"state"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">effective</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">" (effective </span><span class="si">{</span><span class="n">event</span><span class="p">[</span><span class="s1">'effective'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span> <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="s2">"effective"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">effective</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" [</span><span class="si">{</span><span class="n">event</span><span class="p">[</span><span class="s1">'detail'</span><span class="p">]</span><span class="si">}</span><span class="s2">]"</span> <span class="k">if</span> <span class="n">event</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"detail"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="s2">"  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+        <span class="p">(</span>
+            <span class="n">event</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="ow">or</span> <span class="s2">"????-??-??"</span><span class="p">,</span>
+            <span class="n">where</span><span class="p">,</span>
+            <span class="n">event</span><span class="p">[</span><span class="s2">"influence"</span><span class="p">]</span> <span class="ow">or</span> <span class="s2">" "</span><span class="p">,</span>
+            <span class="n">event</span><span class="p">[</span><span class="s2">"code"</span><span class="p">],</span>
+            <span class="n">event</span><span class="p">[</span><span class="s2">"description"</span><span class="p">]</span> <span class="o">+</span> <span class="n">effective</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+
+
+<div class="viewcode-block" id="patent_status">
+<a class="viewcode-back" href="../../_autosummary/keeptabs.tools.html#keeptabs.tools.patent_status">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">patent_status</span><span class="p">(</span><span class="n">numbers</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">family_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2` (separate arguments, or one comma-separated string). Exit status 1 means at least one number failed; its line says why. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetchers</span><span class="p">,</span> <span class="n">patents</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.ops</span><span class="w"> </span><span class="kn">import</span> <span class="n">ops_token</span>
+
+    <span class="n">http_get</span> <span class="o">=</span> <span class="n">fetchers</span><span class="o">.</span><span class="n">http_get</span>  <span class="c1"># looked up now, so a caller can replace it</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">numbers</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">numbers</span> <span class="o">=</span> <span class="p">[</span><span class="n">numbers</span><span class="p">]</span>
+    <span class="n">wanted</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">n</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">numbers</span> <span class="ow">or</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[,;]+"</span><span class="p">,</span> <span class="n">part</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">wanted</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Give at least one publication number, such as EP3155608."</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">wanted</span><span class="p">:</span>  <span class="c1"># every number readable before any call is made</span>
+        <span class="n">patents</span><span class="o">.</span><span class="n">parse_number</span><span class="p">(</span><span class="n">number</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">token</span> <span class="o">=</span> <span class="n">ops_token</span><span class="p">(</span><span class="n">http_get</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># no credentials, or OPS refused them: one line</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"RuntimeError"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"keeptabs: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+    <span class="n">results</span><span class="p">,</span> <span class="n">lines</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">wanted</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">family_only</span><span class="p">:</span>
+                <span class="n">members</span> <span class="o">=</span> <span class="n">patents</span><span class="o">.</span><span class="n">family</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">http_get</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">status</span> <span class="o">=</span> <span class="n">patents</span><span class="o">.</span><span class="n">legal_status</span><span class="p">(</span><span class="n">number</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">http_get</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="n">token</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># this number only: say so, go on</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="n">error</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">error</span><span class="o">.</span><span class="n">args</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"number"</span><span class="p">:</span> <span class="n">number</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">:</span> <span class="n">message</span><span class="p">})</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">message</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">family_only</span><span class="p">:</span>
+            <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"number"</span><span class="p">:</span> <span class="n">number</span><span class="p">,</span> <span class="s2">"family"</span><span class="p">:</span> <span class="n">members</span><span class="p">})</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span><span class="si">}</span><span class="s2"> family members"</span><span class="p">)</span>
+            <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span>
+                <span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'published'</span><span class="p">]</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'????-??-??'</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}{</span><span class="n">m</span><span class="p">[</span><span class="s1">'kind'</span><span class="p">]</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">members</span>
+            <span class="p">]</span>
+            <span class="k">continue</span>
+        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">status</span><span class="p">)</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">status</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}</span><span class="s2">: family </span><span class="si">{</span><span class="n">status</span><span class="p">[</span><span class="s1">'family_id'</span><span class="p">]</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">status</span><span class="p">[</span><span class="s1">'family'</span><span class="p">])</span><span class="si">}</span><span class="s2"> members, </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">status</span><span class="p">[</span><span class="s1">'events'</span><span class="p">])</span><span class="si">}</span><span class="s2"> legal events"</span>
+            <span class="o">+</span> <span class="p">(</span>
+                <span class="s2">""</span>
+                <span class="k">if</span> <span class="n">status</span><span class="p">[</span><span class="s2">"matched"</span><span class="p">]</span>
+                <span class="k">else</span> <span class="s2">" (no family member has this number and kind; see --json for the family's events)"</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"  "</span> <span class="o">+</span> <span class="n">_event_line</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">status</span><span class="p">[</span><span class="s2">"events"</span><span class="p">]]</span>
+    <span class="n">failed</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="s2">"error"</span> <span class="ow">in</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="ow">not</span> <span class="n">failed</span><span class="p">,</span> <span class="s2">"results"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)}</span></div>
+
+
+
 <span class="c1">#: The single list every surface is built from.</span>
 <span class="n">TOOLS</span> <span class="o">=</span> <span class="p">[</span>
     <span class="n">examples</span><span class="p">,</span>
@@ -1371,6 +1449,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">entities</span><span class="p">,</span>
     <span class="n">digest</span><span class="p">,</span>
     <span class="n">schedule</span><span class="p">,</span>
+    <span class="n">patent_status</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

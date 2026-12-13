@@ -13,12 +13,14 @@
 - [keeptabs.engine](_autosummary/keeptabs.engine.html.md): The scheduled run: work out what is due, acquire it, match it, store it.
 - [keeptabs.fetchers](_autosummary/keeptabs.fetchers.html.md): Acquiring raw items from each kind of source.
 - [keeptabs.matching](_autosummary/keeptabs.matching.html.md): Deciding whether an item belongs to a watch, and to which part of it.
+- [keeptabs.ops](_autosummary/keeptabs.ops.html.md): The EPO Open Patent Services (OPS 3.2) client that keeptabs’ patent parts share.
+- [keeptabs.patents](_autosummary/keeptabs.patents.html.md): A patent’s family and legal events, by publication number (EPO OPS, INPADOC).
 - [keeptabs.scholarly](_autosummary/keeptabs.scholarly.html.md): Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.
 - [keeptabs.spec](_autosummary/keeptabs.spec.html.md): The watch specification: what one tracked area is, and how it is watched.
 - [keeptabs.stores](_autosummary/keeptabs.stores.html.md): Where specs and acquired data live, behind &#96;MutableMapping&#96; interfaces.
 - [keeptabs.util](_autosummary/keeptabs.util.html.md): Small pure helpers: app directories, durations, timestamps, URL canonicalisation.
 - [For AI agents](ai-agents.html.md): &#96;keeptabs&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-08 17:18 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-13 22:23 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

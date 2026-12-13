@@ -26,6 +26,7 @@ keeptabs.tools
       examples
       init_watch
       items
+      patent_status
       pending
       remove_source
       resolve_action

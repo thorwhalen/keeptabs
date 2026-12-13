@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -325,6 +325,8 @@
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.engine.html">keeptabs.engine</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.fetchers.html">keeptabs.fetchers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.matching.html">keeptabs.matching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.ops.html">keeptabs.ops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.patents.html">keeptabs.patents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.scholarly.html">keeptabs.scholarly</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.spec.html">keeptabs.spec</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.stores.html">keeptabs.stores</a></li>
@@ -449,28 +451,31 @@ knows nothing about the command line, MCP or HTTP; a wrapper references
 <tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.items" title="keeptabs.tools.items"><code class="xref py py-obj docutils literal notranslate"><span class="pre">items</span></code></a>(watch_id, *[, query, subtopic, ...])</p></td>
 <td><p>Search the stored items of a watch: words in the title or summary, a subtopic, an entity, a source, a time.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.pending" title="keeptabs.tools.pending"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pending</span></code></a>(*[, rootdir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.patent_status" title="keeptabs.tools.patent_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">patent_status</span></code></a>(numbers, *[, family_only])</p></td>
+<td><p>The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: <code class="code docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">patent-status</span> <span class="pre">EP3155608</span> <span class="pre">US9741327B2</span></code> (separate arguments, or one comma-separated string).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.pending" title="keeptabs.tools.pending"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pending</span></code></a>(*[, rootdir])</p></td>
 <td><p>Everything that waits on the human, across all watches.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.remove_source" title="keeptabs.tools.remove_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_source</span></code></a>(watch_id, source_id, *[, rootdir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.remove_source" title="keeptabs.tools.remove_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remove_source</span></code></a>(watch_id, source_id, *[, rootdir])</p></td>
 <td><p>Remove a source from a watch.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.resolve_action" title="keeptabs.tools.resolve_action"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_action</span></code></a>(watch_id, action_id, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.resolve_action" title="keeptabs.tools.resolve_action"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_action</span></code></a>(watch_id, action_id, *[, ...])</p></td>
 <td><p>Mark a human action as done (or dropped), which unblocks the sources that waited on it.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.schedule" title="keeptabs.tools.schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schedule</span></code></a>(*[, kind, every_minutes])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.schedule" title="keeptabs.tools.schedule"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schedule</span></code></a>(*[, kind, every_minutes])</p></td>
 <td><p>The scheduler entry that runs <code class="code docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">tick</span></code> regularly: a launchd property list (macOS), a cron line, or a systemd timer.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.tick" title="keeptabs.tools.tick"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tick</span></code></a>(*[, watch, force, rootdir])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.tick" title="keeptabs.tools.tick"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tick</span></code></a>(*[, watch, force, rootdir])</p></td>
 <td><p>Run everything that is due: fetch, match, store, and write the digests that are due.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.watch" title="keeptabs.tools.watch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">watch</span></code></a>(watch_id, *[, rootdir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.watch" title="keeptabs.tools.watch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">watch</span></code></a>(watch_id, *[, rootdir])</p></td>
 <td><p>Show one watch specification in full.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.watches" title="keeptabs.tools.watches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">watches</span></code></a>(*[, rootdir])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.watches" title="keeptabs.tools.watches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">watches</span></code></a>(*[, rootdir])</p></td>
 <td><p>List the watches: id, title, number of sources, and how many human actions are open.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.tools.whats_new" title="keeptabs.tools.whats_new"><code class="xref py py-obj docutils literal notranslate"><span class="pre">whats_new</span></code></a>(watch_id, *[, since, max_items, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.tools.whats_new" title="keeptabs.tools.whats_new"><code class="xref py py-obj docutils literal notranslate"><span class="pre">whats_new</span></code></a>(watch_id, *[, since, max_items, ...])</p></td>
 <td><p>What a watch acquired since <code class="code docutils literal notranslate"><span class="pre">since</span></code> (a time, or a duration ago such as 3d; default: since the last digest).</p></td>
 </tr>
 </tbody>
@@ -478,7 +483,7 @@ knows nothing about the command line, MCP or HTTP; a wrapper references
 </div>
 <dl class="py data">
 <dt class="sig sig-object py" id="keeptabs.tools.TOOLS">
-<span class="sig-prename descclassname"><span class="pre">keeptabs.tools.</span></span><span class="sig-name descname"><span class="pre">TOOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[&lt;function</span> <span class="pre">examples&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">watches&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">watch&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">init_watch&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">edit_watch&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_source&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">remove_source&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_keywords&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_entity&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_action&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">resolve_action&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">pending&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">due&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">tick&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">whats_new&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">items&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">entities&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">digest&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">schedule&gt;]</span></span><a class="headerlink" href="#keeptabs.tools.TOOLS" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">keeptabs.tools.</span></span><span class="sig-name descname"><span class="pre">TOOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[&lt;function</span> <span class="pre">examples&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">watches&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">watch&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">init_watch&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">edit_watch&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_source&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">remove_source&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_keywords&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_entity&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_action&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">resolve_action&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">pending&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">due&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">tick&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">whats_new&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">items&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">entities&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">digest&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">schedule&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">patent_status&gt;]</span></span><a class="headerlink" href="#keeptabs.tools.TOOLS" title="Link to this definition">#</a></dt>
 <dd><p>The single list every surface is built from.</p>
 </dd></dl>
 
@@ -609,6 +614,17 @@ with a model-based matcher or summarizer: every tool below reads it.</p>
 <dt class="sig sig-object py" id="keeptabs.tools.items">
 <span class="sig-prename descclassname"><span class="pre">keeptabs.tools.</span></span><span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">watch_id</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">query</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subtopic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">since</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rootdir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/tools.html#items"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.tools.items" title="Link to this definition">#</a></dt>
 <dd><p>Search the stored items of a watch: words in the title or summary, a subtopic, an entity, a source, a time. Newest first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.tools.patent_status">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.tools.</span></span><span class="sig-name descname"><span class="pre">patent_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numbers</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">family_only</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/tools.html#patent_status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.tools.patent_status" title="Link to this definition">#</a></dt>
+<dd><p>The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: <code class="code docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">patent-status</span> <span class="pre">EP3155608</span> <span class="pre">US9741327B2</span></code> (separate arguments, or one comma-separated string). Exit status 1 means at least one number failed; its line says why. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). <code class="code docutils literal notranslate"><span class="pre">family_only</span></code> skips the legal events.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -766,6 +782,7 @@ with a model-based matcher or summarizer: every tool below reads it.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.examples"><code class="docutils literal notranslate"><span class="pre">examples()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.init_watch"><code class="docutils literal notranslate"><span class="pre">init_watch()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.items"><code class="docutils literal notranslate"><span class="pre">items()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.patent_status"><code class="docutils literal notranslate"><span class="pre">patent_status()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.pending"><code class="docutils literal notranslate"><span class="pre">pending()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.remove_source"><code class="docutils literal notranslate"><span class="pre">remove_source()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.tools.resolve_action"><code class="docutils literal notranslate"><span class="pre">resolve_action()</span></code></a></li>

@@ -46,6 +46,8 @@
    engine
    fetchers
    matching
+   ops
+   patents
    scholarly
    spec
    stores

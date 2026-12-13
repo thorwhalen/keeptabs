@@ -261,6 +261,8 @@ digest already reported is not reported again.
 | [`engine`](keeptabs.engine.html.md#module-keeptabs.engine)       | The scheduled run: work out what is due, acquire it, match it, store it.                         |
 | [`fetchers`](keeptabs.fetchers.html.md#module-keeptabs.fetchers)   | Acquiring raw items from each kind of source.                                                    |
 | [`matching`](keeptabs.matching.html.md#module-keeptabs.matching)   | Deciding whether an item belongs to a watch, and to which part of it.                            |
+| [`ops`](keeptabs.ops.html.md#module-keeptabs.ops)             | The EPO Open Patent Services (OPS 3.2) client that keeptabs' patent parts share.                 |
+| [`patents`](keeptabs.patents.html.md#module-keeptabs.patents)     | A patent's family and legal events, by publication number (EPO OPS, INPADOC).                    |
 | [`scholarly`](keeptabs.scholarly.html.md#module-keeptabs.scholarly) | Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.                |
 | [`spec`](keeptabs.spec.html.md#module-keeptabs.spec)           | The watch specification: what one tracked area is, and how it is watched.                        |
 | [`stores`](keeptabs.stores.html.md#module-keeptabs.stores)       | Where specs and acquired data live, behind `MutableMapping` interfaces.                          |

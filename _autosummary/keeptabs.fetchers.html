@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -325,6 +325,8 @@
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.engine.html">keeptabs.engine</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">keeptabs.fetchers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.matching.html">keeptabs.matching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.ops.html">keeptabs.ops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.patents.html">keeptabs.patents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.scholarly.html">keeptabs.scholarly</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.spec.html">keeptabs.spec</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.stores.html">keeptabs.stores</a></li>
@@ -417,29 +419,35 @@ escaped again where it is rendered (<a class="reference internal" href="keeptabs
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.extract_links" title="keeptabs.fetchers.extract_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_links</span></code></a>(text)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.check_reply" title="keeptabs.fetchers.check_reply"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_reply</span></code></a>(reply, url, *[, hint])</p></td>
+<td><p>Raise for a status other than 200: the error names the host, never the URL (it can carry a key); <code class="docutils literal notranslate"><span class="pre">Retry-After</span></code> and a service's rejection reason are passed on.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.extract_links" title="keeptabs.fetchers.extract_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_links</span></code></a>(text)</p></td>
 <td><p>The distinct http(s) links in a text, in order of appearance.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_arxiv" title="keeptabs.fetchers.fetch_arxiv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_arxiv</span></code></a>(source, *, state[, http_get])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_arxiv" title="keeptabs.fetchers.fetch_arxiv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_arxiv</span></code></a>(source, *, state[, http_get])</p></td>
 <td><p>The newest arXiv papers matching <code class="docutils literal notranslate"><span class="pre">source['query']</span></code> (arXiv query syntax).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_email" title="keeptabs.fetchers.fetch_email"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_email</span></code></a>(source, *, state[, http_get, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_email" title="keeptabs.fetchers.fetch_email"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_email</span></code></a>(source, *, state[, http_get, ...])</p></td>
 <td><p>Newsletter issues in the inbox, from <code class="docutils literal notranslate"><span class="pre">source['sender']</span></code> (all mail if empty).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_feed" title="keeptabs.fetchers.fetch_feed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_feed</span></code></a>(source, *, state[, http_get])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_feed" title="keeptabs.fetchers.fetch_feed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_feed</span></code></a>(source, *, state[, http_get])</p></td>
 <td><p>An RSS, Atom or JSON feed at <code class="docutils literal notranslate"><span class="pre">source['url']</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_github_releases" title="keeptabs.fetchers.fetch_github_releases"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_github_releases</span></code></a>(source, *, state[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_github_releases" title="keeptabs.fetchers.fetch_github_releases"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_github_releases</span></code></a>(source, *, state[, ...])</p></td>
 <td><p>The releases of the repository <code class="docutils literal notranslate"><span class="pre">source['repo']</span></code> (<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_hackernews" title="keeptabs.fetchers.fetch_hackernews"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_hackernews</span></code></a>(source, *, state[, http_get])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_hackernews" title="keeptabs.fetchers.fetch_hackernews"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_hackernews</span></code></a>(source, *, state[, http_get])</p></td>
 <td><p>The newest Hacker News stories matching <code class="docutils literal notranslate"><span class="pre">source['query']</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_news_search" title="keeptabs.fetchers.fetch_news_search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_news_search</span></code></a>(source, *, state[, http_get])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_news_search" title="keeptabs.fetchers.fetch_news_search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_news_search</span></code></a>(source, *, state[, http_get])</p></td>
 <td><p>News articles matching <code class="docutils literal notranslate"><span class="pre">source['query']</span></code>, through Google News RSS.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.http_get" title="keeptabs.fetchers.http_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_get</span></code></a>(url, *[, etag, last_modified, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.http_get" title="keeptabs.fetchers.http_get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_get</span></code></a>(url, *[, etag, last_modified, ...])</p></td>
 <td><p>GET a URL politely: identified, and conditional when validators are known.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.http_reply" title="keeptabs.fetchers.http_reply"><code class="xref py py-obj docutils literal notranslate"><span class="pre">http_reply</span></code></a>(url, http_get, **request)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">**request)</span></code> (<code class="docutils literal notranslate"><span class="pre">request</span></code>: extra arguments, passed only when given), with an HTTP error status returned as a reply instead of raised: the stock <code class="docutils literal notranslate"><span class="pre">http_get</span></code> raises on every status but 304, which would hide the headers a service explains itself with (<code class="docutils literal notranslate"><span class="pre">Retry-After</span></code>, a rejection reason).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.strip_html" title="keeptabs.fetchers.strip_html"><code class="xref py py-obj docutils literal notranslate"><span class="pre">strip_html</span></code></a>(text)</p></td>
 <td><p>Readable text from an HTML fragment, with no tag left in it.</p></td>
@@ -463,6 +471,13 @@ escaped again where it is rendered (<a class="reference internal" href="keeptabs
 <p>What a fetcher needs from an HTTP exchange.</p>
 <dl class="field-list simple">
 </dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.fetchers.check_reply">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">check_reply</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reply</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">hint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#check_reply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.check_reply" title="Link to this definition">#</a></dt>
+<dd><p>Raise for a status other than 200: the error names the host, never the URL (it
+can carry a key); <code class="docutils literal notranslate"><span class="pre">Retry-After</span></code> and a service’s rejection reason are passed on.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -534,6 +549,15 @@ needs it**, so an <code class="docutils literal notranslate"><span class="pre">h
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="keeptabs.fetchers.http_reply">
+<span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">http_reply</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">http_get</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#http_reply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.http_reply" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">**request)</span></code> (<code class="docutils literal notranslate"><span class="pre">request</span></code>: extra arguments, passed only when
+given), with an HTTP error status returned as a reply instead of raised: the stock
+<code class="docutils literal notranslate"><span class="pre">http_get</span></code> raises on every status but 304, which would hide the headers a service
+explains itself with (<code class="docutils literal notranslate"><span class="pre">Retry-After</span></code>, a rejection reason).</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="keeptabs.fetchers.strip_html">
 <span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">strip_html</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#strip_html"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.strip_html" title="Link to this definition">#</a></dt>
 <dd><p>Readable text from an HTML fragment, with no tag left in it.</p>
@@ -602,6 +626,7 @@ come back to life.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.Response"><code class="docutils literal notranslate"><span class="pre">Response</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.check_reply"><code class="docutils literal notranslate"><span class="pre">check_reply()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.extract_links"><code class="docutils literal notranslate"><span class="pre">extract_links()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.fetch_arxiv"><code class="docutils literal notranslate"><span class="pre">fetch_arxiv()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.fetch_email"><code class="docutils literal notranslate"><span class="pre">fetch_email()</span></code></a></li>
@@ -610,6 +635,7 @@ come back to life.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.fetch_hackernews"><code class="docutils literal notranslate"><span class="pre">fetch_hackernews()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.fetch_news_search"><code class="docutils literal notranslate"><span class="pre">fetch_news_search()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.http_get"><code class="docutils literal notranslate"><span class="pre">http_get()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.http_reply"><code class="docutils literal notranslate"><span class="pre">http_reply()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keeptabs.fetchers.strip_html"><code class="docutils literal notranslate"><span class="pre">strip_html()</span></code></a></li>
 </ul>
   </nav></div>

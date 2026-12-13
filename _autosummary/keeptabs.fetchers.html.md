@@ -23,16 +23,18 @@ escaped again where it is rendered ([`keeptabs.digest`](keeptabs.digest.html.md#
 
 ### Functions
 
-| [`extract_links`](#keeptabs.fetchers.extract_links)(text)                              | The distinct http(s) links in a text, in order of appearance.                |
-|---------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| [`fetch_arxiv`](#keeptabs.fetchers.fetch_arxiv)(source, \*, state[, http_get])       | The newest arXiv papers matching `source['query']` (arXiv query syntax).     |
-| [`fetch_email`](#keeptabs.fetchers.fetch_email)(source, \*, state[, http_get, ...])  | Newsletter issues in the inbox, from `source['sender']` (all mail if empty). |
-| [`fetch_feed`](#keeptabs.fetchers.fetch_feed)(source, \*, state[, http_get])        | An RSS, Atom or JSON feed at `source['url']`.                                |
-| [`fetch_github_releases`](#keeptabs.fetchers.fetch_github_releases)(source, \*, state[, ...])  | The releases of the repository `source['repo']` (`owner/name`).              |
-| [`fetch_hackernews`](#keeptabs.fetchers.fetch_hackernews)(source, \*, state[, http_get])  | The newest Hacker News stories matching `source['query']`.                   |
-| [`fetch_news_search`](#keeptabs.fetchers.fetch_news_search)(source, \*, state[, http_get]) | News articles matching `source['query']`, through Google News RSS.           |
-| [`http_get`](#keeptabs.fetchers.http_get)(url, \*[, etag, last_modified, ...])    | GET a URL politely: identified, and conditional when validators are known.   |
-| [`strip_html`](#keeptabs.fetchers.strip_html)(text)                                 | Readable text from an HTML fragment, with no tag left in it.                 |
+| [`check_reply`](#keeptabs.fetchers.check_reply)(reply, url, \*[, hint])              | Raise for a status other than 200: the error names the host, never the URL (it can carry a key); `Retry-After` and a service's rejection reason are passed on.                                                                                                                                          |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`extract_links`](#keeptabs.fetchers.extract_links)(text)                              | The distinct http(s) links in a text, in order of appearance.                                                                                                                                                                                                                                           |
+| [`fetch_arxiv`](#keeptabs.fetchers.fetch_arxiv)(source, \*, state[, http_get])       | The newest arXiv papers matching `source['query']` (arXiv query syntax).                                                                                                                                                                                                                                |
+| [`fetch_email`](#keeptabs.fetchers.fetch_email)(source, \*, state[, http_get, ...])  | Newsletter issues in the inbox, from `source['sender']` (all mail if empty).                                                                                                                                                                                                                            |
+| [`fetch_feed`](#keeptabs.fetchers.fetch_feed)(source, \*, state[, http_get])        | An RSS, Atom or JSON feed at `source['url']`.                                                                                                                                                                                                                                                           |
+| [`fetch_github_releases`](#keeptabs.fetchers.fetch_github_releases)(source, \*, state[, ...])  | The releases of the repository `source['repo']` (`owner/name`).                                                                                                                                                                                                                                         |
+| [`fetch_hackernews`](#keeptabs.fetchers.fetch_hackernews)(source, \*, state[, http_get])  | The newest Hacker News stories matching `source['query']`.                                                                                                                                                                                                                                              |
+| [`fetch_news_search`](#keeptabs.fetchers.fetch_news_search)(source, \*, state[, http_get]) | News articles matching `source['query']`, through Google News RSS.                                                                                                                                                                                                                                      |
+| [`http_get`](#keeptabs.fetchers.http_get)(url, \*[, etag, last_modified, ...])    | GET a URL politely: identified, and conditional when validators are known.                                                                                                                                                                                                                              |
+| [`http_reply`](#keeptabs.fetchers.http_reply)(url, http_get, \*\*request)           | `http_get(url, **request)` (`request`: extra arguments, passed only when given), with an HTTP error status returned as a reply instead of raised: the stock `http_get` raises on every status but 304, which would hide the headers a service explains itself with (`Retry-After`, a rejection reason). |
+| [`strip_html`](#keeptabs.fetchers.strip_html)(text)                                 | Readable text from an HTML fragment, with no tag left in it.                                                                                                                                                                                                                                            |
 
 ### Classes
 
@@ -44,6 +46,11 @@ escaped again where it is rendered ([`keeptabs.digest`](keeptabs.digest.html.md#
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What a fetcher needs from an HTTP exchange.
+
+### keeptabs.fetchers.check_reply(reply, url, , hint='')
+
+Raise for a status other than 200: the error names the host, never the URL (it
+can carry a key); `Retry-After` and a service’s rejection reason are passed on.
 
 ### keeptabs.fetchers.extract_links(text)
 
@@ -95,6 +102,13 @@ needs it\*\*, so an `http_get` that predates them keeps working for every other 
 
 * **Return type:**
   [`Response`](#keeptabs.fetchers.Response)
+
+### keeptabs.fetchers.http_reply(url, http_get, \*\*request)
+
+`http_get(url, **request)` (`request`: extra arguments, passed only when
+given), with an HTTP error status returned as a reply instead of raised: the stock
+`http_get` raises on every status but 304, which would hide the headers a service
+explains itself with (`Retry-After`, a rejection reason).
 
 ### keeptabs.fetchers.strip_html(text)
 
