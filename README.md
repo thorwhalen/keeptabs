@@ -94,6 +94,17 @@ keeptabs due          # what runs next, what is failing
 
 Add `--json` to any command for the full result.
 
+## Looking up a patent by number
+
+A watch follows what is newly published; `patent-status` answers what happened to a patent you already know: its INPADOC family and the legal events the offices reported (grant, lapse, fees, opposition), from EPO Open Patent Services, one call per number. It needs the same `EPO_OPS_KEY` and `EPO_OPS_SECRET` as the `epo_ops` source.
+
+```bash
+keeptabs patent-status EP1000000B1            # legal events, oldest first
+keeptabs patent-status "EP1000000, US9741327" --family-only
+```
+
+In Python, `keeptabs.patents.legal_status(number)` and `keeptabs.patents.family(number)` return plain dicts; both take `http_get=` and `env=` like the fetchers. The events are the offices' own reports: they do not say by themselves where a patent is in force, and some (US maintenance fees) are often missing.
+
 ## Scheduling
 
 ```bash

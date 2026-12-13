@@ -24,27 +24,31 @@ only to the token endpoint, and a fetch without them says so. The services' repl
 text: it is stripped of markup here and escaped again where it is rendered.
 """
 
-import base64
 import json
 import os
-import urllib.error
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote, unquote, urlencode, urlparse
 
-from keeptabs.fetchers import Response
+from keeptabs.fetchers import check_reply as _check
 from keeptabs.fetchers import http_get as _http_get
+from keeptabs.fetchers import http_reply as _get
 from keeptabs.fetchers import strip_html
+from keeptabs.ops import (
+    ESPACENET_URL,
+    OPS_REST_API,
+    aslist,
+    ops_date,
+    ops_pick,
+    ops_text,
+    ops_token,
+)
 from keeptabs.spec import target_field
 
 OPENALEX_API = "https://api.openalex.org/works"
 CROSSREF_API = "https://api.crossref.org/works"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 EUROPEPMC_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-EPO_OPS_TOKEN_API = "https://ops.epo.org/3.2/auth/accesstoken"
-EPO_OPS_SEARCH_API = (
-    "https://ops.epo.org/3.2/rest-services/published-data/search/biblio"
-)
-ESPACENET_URL = "https://worldwide.espacenet.com/patent/search"
+EPO_OPS_SEARCH_API = f"{OPS_REST_API}/published-data/search/biblio"
 PUBMED_URL = "https://pubmed.ncbi.nlm.nih.gov"
 DOI_URL = "https://doi.org"
 OVERLAP_DAYS = 1
@@ -91,38 +95,6 @@ def _limit(source, since) -> int:
 
 def _next_state(state, today) -> dict:
     return {**state, "since": today.isoformat()}
-
-
-def _get(url, http_get, **request):
-    """``http_get(url, **request)`` (``request``: extra arguments, passed only when
-    given), with an HTTP error status returned as a reply instead of raised: the stock
-    ``http_get`` raises on every status but 304, which would hide the headers a service
-    explains itself with (``Retry-After``, a rejection reason)."""
-    try:
-        return http_get(url, **request)
-    except urllib.error.HTTPError as error:
-        try:
-            body = error.read()
-        except Exception:  # noqa: BLE001 - the status is what matters
-            body = b""
-        return Response(
-            error.code, body, {k.lower(): v for k, v in (error.headers or {}).items()}
-        )
-
-
-def _check(reply, url, *, hint=""):
-    """Raise for a status other than 200: the error names the host, never the URL (it
-    can carry a key); ``Retry-After`` and a service's rejection reason are passed on."""
-    if reply.status == 200:
-        return
-    headers = reply.headers or {}
-    retry, reason = headers.get("retry-after"), headers.get("x-rejection-reason")
-    raise RuntimeError(
-        f"{urlparse(url).netloc} answered HTTP {reply.status}"
-        + (f" ({reason})" if reason else "")
-        + (f" (retry after {retry}s)" if retry else "")
-        + hint
-    )
 
 
 def _json(url, http_get, **request):
@@ -454,64 +426,14 @@ def fetch_europepmc(source, *, state, http_get=_http_get, env=os.environ, today=
     return items[:limit], _next_state(state, today)
 
 
-def _aslist(value):
-    """OPS's JSON turns a one-element collection into the element itself."""
-    return value if isinstance(value, list) else [] if value is None else [value]
-
-
-def _ops_token(http_get, env) -> str:
-    """An OPS access token (OAuth client credentials), from ``EPO_OPS_KEY`` and
-    ``EPO_OPS_SECRET``. Neither appears in an error message."""
-    key, secret = env.get("EPO_OPS_KEY"), env.get("EPO_OPS_SECRET")
-    if not (key and secret):
-        raise RuntimeError(
-            "epo_ops needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment "
-            "(register an application at developers.epo.org)"
-        )
-    basic = base64.b64encode(f"{key}:{secret}".encode()).decode()
-    reply = _get(
-        EPO_OPS_TOKEN_API,
-        http_get,
-        headers={
-            "Authorization": f"Basic {basic}",
-            "Content-Type": "application/x-www-form-urlencoded",
-        },
-        data=b"grant_type=client_credentials",
-    )
-    _check(reply, EPO_OPS_TOKEN_API, hint=": check EPO_OPS_KEY and EPO_OPS_SECRET")
-    token = json.loads(reply.body).get("access_token")
-    if not token:
-        raise RuntimeError("the EPO OPS token reply holds no access_token")
-    return token
-
-
-def _ops_text(node) -> str:
-    """The ``$`` text of an OPS JSON node (or the first of several)."""
-    node = _aslist(node)[0] if node else None
-    return (node or {}).get("$", "") if isinstance(node, dict) else ""
-
-
-def _ops_date(compact) -> str | None:
-    """``20261203`` as ``2026-12-03``."""
-    if compact and len(compact) == 8 and compact.isdigit():
-        return f"{compact[:4]}-{compact[4:6]}-{compact[6:]}"
-    return None
-
-
-def _ops_pick(nodes, lang="en") -> dict:
-    """The ``lang`` node of an OPS JSON collection, else its first, else ``{}``."""
-    nodes = _aslist(nodes)
-    return next((n for n in nodes if n.get("@lang") == lang), nodes[0] if nodes else {})
-
-
 def _ops_applicants(biblio) -> list:
     """Applicant names, in the ``epodoc`` form (``original`` repeats them)."""
     applicants = ((biblio.get("parties") or {}).get("applicants") or {}).get(
         "applicant"
     )
     return [
-        _ops_text((a.get("applicant-name") or {}).get("name"))
-        for a in _aslist(applicants)
+        ops_text((a.get("applicant-name") or {}).get("name"))
+        for a in aslist(applicants)
         if a.get("@data-format", "epodoc") == "epodoc"
     ]
 
@@ -522,17 +444,17 @@ def _ops_item(doc) -> dict | None:
     biblio = doc.get("bibliographic-data") or {}
     country, kind = doc.get("@country", ""), doc.get("@kind", "")
     number = f"{country}{doc['@doc-number']}{kind}"
-    ids = _aslist((biblio.get("publication-reference") or {}).get("document-id"))
+    ids = aslist((biblio.get("publication-reference") or {}).get("document-id"))
     docdb = next((i for i in ids if i.get("@document-id-type") == "docdb"), {})
-    abstract = _ops_pick(doc.get("abstract"))
+    abstract = ops_pick(doc.get("abstract"))
     return {
         "url": f"{ESPACENET_URL}?{urlencode({'q': f'pn={number}'})}",
-        "title": strip_html(_ops_pick(biblio.get("invention-title")).get("$", ""))
+        "title": strip_html(ops_pick(biblio.get("invention-title")).get("$", ""))
         or number,
-        "summary": strip_html(
-            " ".join(_ops_text(p) for p in _aslist(abstract.get("p")))
-        )[:SUMMARY_CHARS],
-        "published": _ops_date(_ops_text(docdb.get("date"))),
+        "summary": strip_html(" ".join(ops_text(p) for p in aslist(abstract.get("p"))))[
+            :SUMMARY_CHARS
+        ],
+        "published": ops_date(ops_text(docdb.get("date"))),
         "author": ", ".join(a for a in _ops_applicants(biblio) if a) or None,
         "guid": f"ops:{number}",
         "extra": {"family_id": doc.get("@family-id")},
@@ -558,7 +480,7 @@ def fetch_epo_ops(source, *, state, http_get=_http_get, env=os.environ, today=_t
     query = f"({_target(source)}) and pd>={since.replace('-', '')}"
     limit = _limit(source, since)
     auth = {
-        "Authorization": f"Bearer {_ops_token(http_get, env)}",
+        "Authorization": f"Bearer {ops_token(http_get, env)}",
         "Accept": "application/json",
     }
     items, start = [], 1
@@ -577,9 +499,7 @@ def fetch_epo_ops(source, *, state, http_get=_http_get, env=os.environ, today=_t
             "ops:biblio-search"
         ) or {}
         total = int(search.get("@total-result-count") or 0)
-        docs = _aslist(
-            (search.get("ops:search-result") or {}).get("exchange-documents")
-        )
+        docs = aslist((search.get("ops:search-result") or {}).get("exchange-documents"))
         items.extend(
             item for d in docs if (item := _ops_item(d.get("exchange-document") or {}))
         )

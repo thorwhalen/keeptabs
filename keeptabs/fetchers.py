@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from html import unescape
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlparse
 
 from keeptabs.util import item_id, to_datetime
 
@@ -91,6 +91,38 @@ def http_get(
         if error.code == 304:
             return Response(304)
         raise
+
+
+def http_reply(url, http_get, **request):
+    """``http_get(url, **request)`` (``request``: extra arguments, passed only when
+    given), with an HTTP error status returned as a reply instead of raised: the stock
+    ``http_get`` raises on every status but 304, which would hide the headers a service
+    explains itself with (``Retry-After``, a rejection reason)."""
+    try:
+        return http_get(url, **request)
+    except urllib.error.HTTPError as error:
+        try:
+            body = error.read()
+        except Exception:  # noqa: BLE001 - the status is what matters
+            body = b""
+        return Response(
+            error.code, body, {k.lower(): v for k, v in (error.headers or {}).items()}
+        )
+
+
+def check_reply(reply, url, *, hint=""):
+    """Raise for a status other than 200: the error names the host, never the URL (it
+    can carry a key); ``Retry-After`` and a service's rejection reason are passed on."""
+    if reply.status == 200:
+        return
+    headers = reply.headers or {}
+    retry, reason = headers.get("retry-after"), headers.get("x-rejection-reason")
+    raise RuntimeError(
+        f"{urlparse(url).netloc} answered HTTP {reply.status}"
+        + (f" ({reason})" if reason else "")
+        + (f" (retry after {retry}s)" if retry else "")
+        + hint
+    )
 
 
 def strip_html(text: str) -> str:

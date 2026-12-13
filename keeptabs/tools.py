@@ -7,6 +7,8 @@ knows nothing about the command line, MCP or HTTP; a wrapper references
 """
 
 import json
+import os
+import re
 import sys
 from importlib.resources import files
 from pathlib import Path
@@ -576,6 +578,64 @@ def schedule(
     }
 
 
+def _event_line(event) -> str:
+    return "  ".join(
+        part
+        for part in (
+            event["date"] or "????-??-??",
+            event["country"],
+            event["influence"] or " ",
+            event["code"],
+            event["description"],
+        )
+        if part is not None
+    )
+
+
+def patent_status(numbers: str, *, family_only: bool = False) -> dict:
+    """The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services. `numbers` is comma- or space-separated (EP3155608, US9741327B2). Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""
+    from keeptabs import fetchers, patents
+    from keeptabs.ops import ops_token
+
+    http_get = fetchers.http_get  # looked up now, so a caller can replace it
+
+    wanted = [n for n in re.split(r"[,\s]+", numbers or "") if n]
+    if not wanted:
+        raise ValueError("Give at least one publication number, such as EP3155608.")
+    for number in wanted:  # every number readable before any call is made
+        patents.parse_number(number)
+    try:
+        token = ops_token(http_get, os.environ)
+    except RuntimeError as error:  # no credentials, or OPS refused them: one line
+        return {"ok": False, "error": "RuntimeError", "text": f"keeptabs: {error}"}
+    results, lines = [], []
+    for number in wanted:
+        try:
+            if family_only:
+                members = patents.family(number, http_get=http_get, token=token)
+            else:
+                status = patents.legal_status(number, http_get=http_get, token=token)
+        except KeyError as error:  # OPS knows no such publication: say so, go on
+            results.append({"number": number, "error": error.args[0]})
+            lines.append(f"{number}: {error.args[0]}")
+            continue
+        if family_only:
+            results.append({"number": number, "family": members})
+            lines.append(f"{number}: {len(members)} family members")
+            lines += [
+                f"  {m['published'] or '????-??-??'}  {m['number']}{m['kind'] or ''}"
+                for m in members
+            ]
+            continue
+        results.append(status)
+        lines.append(
+            f"{status['number']}: family {status['family_id']}, "
+            f"{len(status['family'])} members, {len(status['events'])} legal events"
+        )
+        lines += ["  " + _event_line(e) for e in status["events"]]
+    return {"ok": True, "results": results, "text": "\n".join(lines)}
+
+
 #: The single list every surface is built from.
 TOOLS = [
     examples,
@@ -597,4 +657,5 @@ TOOLS = [
     entities,
     digest,
     schedule,
+    patent_status,
 ]
