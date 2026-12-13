@@ -42,6 +42,10 @@ def _ops(*, status=200, body="epo_ops_family_legal.json"):
         ("EP 1 000 000.B1", ("EP", "1000000", "B1")),
         ("US RE45123 E", ("US", "RE45123", "E")),
         ("USD123456S", ("US", "D123456", "S")),
+        ("USPP12345P2", ("US", "PP12345", "P2")),
+        ("US2016-0123456-A1", ("US", "20160123456", "A1")),
+        ("EP3155608B1.", ("EP", "3155608", "B1")),
+        ("US9741327B2;", ("US", "9741327", "B2")),
     ],
 )
 def test_numbers_are_read_leniently(text, expected):
@@ -216,3 +220,21 @@ def test_the_command_refuses_a_bad_number_before_any_call(monkeypatch):
     with pytest.raises(ValueError):
         tools.patent_status("EP1000000 nonsense")
     assert web.calls == []
+
+
+def test_an_event_key_ignores_wording_and_new_fields():
+    event = {"date": "2005-01-31", "office": "EP", "state": "FR", "code": "PG25",
+             "effective": "2004-03-12", "description": "LAPSED", "influence": "-"}
+    reworded = {**event, "description": "Lapsed in a contracting state", "fee_year": 5}
+    assert patents.event_key(event) == patents.event_key(reworded)
+    assert patents.event_key(event) == ("2005-01-31", "EP", "FR", "PG25", "2004-03-12")
+
+
+def test_several_states_in_one_event_are_one_event_each_with_its_own_date():
+    legal = {"@code": "PG25", "@desc": "LAPSED:", "@infl": "-",
+             "ops:L007EP": {"$": "20050131"},
+             "ops:L500EP": [{"ops:L501EP": {"$": "DE"}},
+                            {"ops:L501EP": {"$": "FR"}, "ops:L502EP": {"$": "20040101"}}]}
+    events = patents._events(legal, "EP")
+    assert [(e["state"], e["effective"]) for e in events] == [("DE", None), ("FR", "2004-01-01")]
+

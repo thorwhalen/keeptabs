@@ -11,14 +11,16 @@ offices reported for each member (grant, lapse, fee paid, opposition, withdrawal
 One OPS call per number: ``family/publication/epodoc/<number>/legal`` returns both.
 
 Numbers are read leniently (``EP 3 155 608 B1``, ``US9,741,327``, ``ep3155608``)
-and asked for in OPS's ``epodoc`` form, the country code and the digits; a kind
-code given with the number only narrows which family member is "the" document.
+and asked for in OPS's ``epodoc`` form, the country code and the digits as written;
+a kind code given with the number only narrows which family member is "the"
+document.
 
 What this does not do: say where a patent is *in force*. The events are the offices'
 own reports, late and incomplete for some countries (US maintenance fees, for
 one, are not in INPADOC reliably); a reader draws that conclusion, with the events
-in hand. The field mapping of a legal event (``L001EP`` country, ``L007EP`` date)
-follows the OPS documentation; it was written without a live call.
+in hand. The field mapping of a legal event (``L001EP`` office, ``L501EP`` state,
+``L502EP`` effective date, ``L007EP`` publication date) follows the INPADOC field
+list; it was written without a live call.
 """
 
 import os
@@ -42,11 +44,11 @@ def parse_number(number: str) -> dict:
     >>> parse_number('US RE45123 E')
     {'country': 'US', 'number': 'RE45123', 'kind': 'E'}
 
-    The digits are kept as written: a format an office renumbers (a US
-    pre-grant publication's year, a Korean prefix) may then match no family
-    member, which :func:`legal_status` reports as ``matched: False``.
+    The digits are kept as written: a format OPS writes differently (a US
+    pre-grant publication's year, an old two-digit WO year, a Korean prefix) may
+    be reported as unknown, or come back with ``matched: False``.
     """
-    match = _NUMBER_RE.match((number or "").strip().upper())
+    match = _NUMBER_RE.match((number or "").strip().rstrip(".,;").upper())
     if not match:
         raise ValueError(
             f"Not a publication number: {number!r} (expected a country code and "
@@ -63,17 +65,21 @@ def _docdb(reference) -> dict:
     return next((i for i in ids if i.get("@document-id-type") == "docdb"), {})
 
 
-def _legal_field(legal, name) -> str:
-    """The text of an INPADOC field, directly under the event or inside ``L500EP``
-    (the block that holds a national event's state and effective date)."""
-    found = ops_text(legal.get(f"ops:{name}"))
-    for block in aslist(legal.get("ops:L500EP")):
-        found = found or ops_text(block.get(f"ops:{name}"))
-    return found
+def _national_blocks(legal) -> list:
+    """``(state, effective)`` pairs of an event, each read from one block: the
+    event's own fields, else one pair per ``L500EP`` block (one per state)."""
+    own = (ops_text(legal.get("ops:L501EP")), ops_text(legal.get("ops:L502EP")))
+    blocks = [
+        (ops_text(block.get("ops:L501EP")), ops_text(block.get("ops:L502EP")))
+        for block in aslist(legal.get("ops:L500EP"))
+        if isinstance(block, dict)
+    ]
+    return [own] if any(own) else [b for b in blocks if any(b)] or [("", "")]
 
 
-def _event(legal, default_office) -> dict:
-    """One INPADOC legal event, from an ``ops:legal`` node.
+def _events(legal, default_office) -> list:
+    """The INPADOC legal events of one ``ops:legal`` node: one, or one per state
+    when the node reports a national event for several.
 
     ``office``: the office that reported it (``L001EP``); ``state``: the country it
     concerns, for a national event such as a lapse or a fee paid (``L501EP``);
@@ -81,18 +87,20 @@ def _event(legal, default_office) -> dict:
     was published (``L007EP``, else the ``ops:pre`` date). Mapping from the INPADOC
     field list, not yet checked against a recorded OPS reply."""
     pre = legal.get("ops:pre") or {}
-    date = ops_date(_legal_field(legal, "L007EP")) or ops_date(
+    date = ops_date(ops_text(legal.get("ops:L007EP"))) or ops_date(
         pre.get("@date") if isinstance(pre, dict) else None
     )
-    return {
+    common = {
         "date": date,
         "office": ops_text(legal.get("ops:L001EP")) or default_office,
-        "state": _legal_field(legal, "L501EP") or None,
-        "effective": ops_date(_legal_field(legal, "L502EP")),
         "code": legal.get("@code", ""),
         "description": (legal.get("@desc") or "").strip().rstrip(":").strip(),
         "influence": legal.get("@infl") or None,
     }
+    return [
+        {**common, "state": state or None, "effective": ops_date(effective)}
+        for state, effective in _national_blocks(legal)
+    ]
 
 
 def _member(node) -> dict:
@@ -100,7 +108,9 @@ def _member(node) -> dict:
     publication = _docdb(node.get("publication-reference"))
     application = _docdb(node.get("application-reference"))
     country = ops_text(publication.get("country"))
-    events = [_event(legal, country) for legal in aslist(node.get("ops:legal"))]
+    events = [
+        e for legal in aslist(node.get("ops:legal")) for e in _events(legal, country)
+    ]
     return {
         "number": country + ops_text(publication.get("doc-number")),
         "kind": ops_text(publication.get("kind")) or None,
@@ -131,10 +141,16 @@ def _family_reply(number, *, http_get, env, token, legal):
     return parsed, family_id, [_member(n) for n in nodes]
 
 
+#: The fields that identify an event: what makes two reports one event (an A1 and
+#: its B1 can both carry it) and what a watch compares to see a new one. The
+#: description is left out, so a reworded text is not a new event.
+EVENT_IDENTITY = ("date", "office", "state", "code", "effective")
+
+
 def event_key(event) -> tuple:
-    """What makes two reports one event (an A1 and its B1 can both carry it), and
-    what a watch compares to see a new one: every field of the event."""
-    return tuple(event[k] for k in sorted(event))
+    """The identity of a legal event (:data:`EVENT_IDENTITY`), stable across
+    keeptabs versions that add fields to an event."""
+    return tuple(event.get(k) for k in EVENT_IDENTITY)
 
 
 def _strip_events(member) -> dict:

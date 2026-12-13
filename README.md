@@ -103,7 +103,7 @@ keeptabs patent-status EP1000000B1            # legal events, oldest first
 keeptabs patent-status EP1000000 US9741327 --family-only
 ```
 
-In Python, `keeptabs.patents.legal_status(number)` and `keeptabs.patents.family(number)` return plain dicts; both take `http_get=` and `env=` like the fetchers. The events are the offices' own reports: they do not say by themselves where a patent is in force, and some (US maintenance fees) are often missing. Each event carries the reporting `office`, the `state` it concerns and its `effective` date when the office gives them; that field mapping follows the INPADOC field list and has not yet been checked against a recorded OPS reply. A number no family member matches (an office that renumbers, such as US pre-grant publications) comes back with `matched: false` rather than an empty answer.
+In Python, `keeptabs.patents.legal_status(number)` and `keeptabs.patents.family(number)` return plain dicts; both take `http_get=` and `env=` like the fetchers. The events are the offices' own reports: they do not say by themselves where a patent is in force, and some (US maintenance fees) are often missing. Each event carries the reporting `office`, the `state` it concerns and its `effective` date when the office gives them; that field mapping follows the INPADOC field list and has not yet been checked against a recorded OPS reply. Numbers are sent as written: a form OPS writes differently (a US pre-grant publication's year, an old two-digit WO year) may be reported as unknown, or come back with `matched: false` when the family is found but no member carries that number and kind.
 
 ## Scheduling
 

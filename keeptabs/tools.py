@@ -593,7 +593,7 @@ def _event_line(event) -> str:
 
 
 def patent_status(numbers: list[str], *, family_only: bool = False) -> dict:
-    """The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2`. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""
+    """The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2` (separate arguments, or one comma-separated string). Exit status 1 means at least one number failed; its line says why. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""
     from keeptabs import fetchers, patents
     from keeptabs.ops import ops_token
 
