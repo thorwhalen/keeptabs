@@ -25,6 +25,7 @@ list; it was written without a live call.
 
 import os
 import re
+from collections import Counter
 
 from keeptabs.fetchers import http_get as _http_get
 from keeptabs.ops import aslist, ops_date, ops_json, ops_text
@@ -65,16 +66,39 @@ def _docdb(reference) -> dict:
     return next((i for i in ids if i.get("@document-id-type") == "docdb"), {})
 
 
+_NAMED_FIELDS = {"L001EP", "L007EP", "L500EP", "L501EP", "L502EP"}
+
+
+def _detail(node) -> str:
+    """The text of every other ``L...EP`` field of a node (a fee year, a national
+    code, a free text), in field order: what tells apart two events that agree on
+    every field named here."""
+    texts = []
+    for name in sorted(node):
+        field = name.removeprefix("ops:")
+        if re.fullmatch(r"L\d{3}EP", field) and field not in _NAMED_FIELDS:
+            texts += [t for t in (ops_text(v) for v in aslist(node[name])) if t]
+    return " ".join(texts)
+
+
 def _national_blocks(legal) -> list:
-    """``(state, effective)`` pairs of an event, each read from one block: the
-    event's own fields, else one pair per ``L500EP`` block (one per state)."""
-    own = (ops_text(legal.get("ops:L501EP")), ops_text(legal.get("ops:L502EP")))
+    """``(state, effective, detail)`` of an event, each read from one block: the
+    event's own fields, else one triple per ``L500EP`` block (one per state)."""
+
+    def triple(node):
+        return (
+            ops_text(node.get("ops:L501EP")),
+            ops_text(node.get("ops:L502EP")),
+            _detail(node),
+        )
+
+    own = triple(legal)
     blocks = [
-        (ops_text(block.get("ops:L501EP")), ops_text(block.get("ops:L502EP")))
+        triple(block)
         for block in aslist(legal.get("ops:L500EP"))
         if isinstance(block, dict)
     ]
-    return [own] if any(own) else [b for b in blocks if any(b)] or [("", "")]
+    return [own] if any(own[:2]) else [b for b in blocks if any(b)] or [own]
 
 
 def _events(legal, default_office) -> list:
@@ -98,8 +122,13 @@ def _events(legal, default_office) -> list:
         "influence": legal.get("@infl") or None,
     }
     return [
-        {**common, "state": state or None, "effective": ops_date(effective)}
-        for state, effective in _national_blocks(legal)
+        {
+            **common,
+            "state": state or None,
+            "effective": ops_date(effective),
+            "detail": detail or None,
+        }
+        for state, effective, detail in _national_blocks(legal)
     ]
 
 
@@ -144,7 +173,20 @@ def _family_reply(number, *, http_get, env, token, legal):
 #: The fields that identify an event: what makes two reports one event (an A1 and
 #: its B1 can both carry it) and what a watch compares to see a new one. The
 #: description is left out, so a reworded text is not a new event.
-EVENT_IDENTITY = ("date", "office", "state", "code", "effective")
+EVENT_IDENTITY = ("date", "office", "state", "code", "effective", "detail")
+
+
+def _merge_members(event_lists) -> list:
+    """The events of several members as one list: an event two members both report
+    (an A1 and its B1) is kept once, while two alike events of one member (two fee
+    years paid on one day) both stay."""
+    kept = {}
+    for events in event_lists:
+        counts = Counter(event_key(e) for e in events)
+        for key, n in counts.items():
+            have = kept.setdefault(key, [])
+            have += [e for e in events if event_key(e) == key][len(have) : n]
+    return [e for group in kept.values() for e in group]
 
 
 def event_key(event) -> tuple:
@@ -182,7 +224,7 @@ def legal_status(
     'effective', 'code', 'description', 'influence'}`` (``influence`` is INPADOC's
     ``+`` or ``-``, the event's effect on the right); ``family`` lists every member
     with its own ``events``. ``matched`` is ``False`` when no member is the number
-    asked for (a format the office renumbers): ``events`` is then empty, and the
+    asked for and the family is found (a kind no member has): ``events`` is then empty, and the
     family's events are still there.
     """
     parsed, family_id, members = _family_reply(
@@ -200,7 +242,7 @@ def legal_status(
         "family_id": family_id,
         "matched": bool(own),
         "events": sorted(
-            {event_key(e): e for m in own for e in m["events"]}.values(),
+            _merge_members(m["events"] for m in own),
             key=lambda e: (e["date"] or "", e["state"] or "", e["code"]),
         ),
         "family": sorted(members, key=lambda m: m["published"] or ""),

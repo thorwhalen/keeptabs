@@ -227,7 +227,7 @@ def test_an_event_key_ignores_wording_and_new_fields():
              "effective": "2004-03-12", "description": "LAPSED", "influence": "-"}
     reworded = {**event, "description": "Lapsed in a contracting state", "fee_year": 5}
     assert patents.event_key(event) == patents.event_key(reworded)
-    assert patents.event_key(event) == ("2005-01-31", "EP", "FR", "PG25", "2004-03-12")
+    assert patents.event_key(event) == ("2005-01-31", "EP", "FR", "PG25", "2004-03-12", None)
 
 
 def test_several_states_in_one_event_are_one_event_each_with_its_own_date():
@@ -237,4 +237,21 @@ def test_several_states_in_one_event_are_one_event_each_with_its_own_date():
                             {"ops:L501EP": {"$": "FR"}, "ops:L502EP": {"$": "20040101"}}]}
     events = patents._events(legal, "EP")
     assert [(e["state"], e["effective"]) for e in events] == [("DE", None), ("FR", "2004-01-01")]
+
+
+def test_two_fee_years_paid_on_one_day_stay_two_events():
+    def fee(year):
+        return {"@code": "PGFP", "@desc": "ANNUAL FEE PAID TO NATIONAL OFFICE:", "@infl": "+",
+                "ops:L007EP": {"$": "20050131"},
+                "ops:L500EP": {"ops:L501EP": {"$": "DE"}, "ops:L502EP": {"$": "20041130"},
+                               "ops:L503EP": {"$": str(year)}}}
+
+    member = {"publication-reference": {"document-id": {"@document-id-type": "docdb",
+              "country": {"$": "EP"}, "doc-number": {"$": "1000000"}, "kind": {"$": "B1"}}},
+              "ops:legal": [fee(4), fee(5)]}
+    events = patents._member(member)["events"]
+    assert [e["detail"] for e in events] == ["4", "5"]
+    # and two alike events of one member are both kept, while a copy on a second member is not
+    same = [{**events[0], "detail": None}, {**events[0], "detail": None}]
+    assert len(patents._merge_members([same, same[:1]])) == 2
 

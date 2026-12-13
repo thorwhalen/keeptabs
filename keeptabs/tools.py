@@ -581,6 +581,7 @@ def schedule(
 def _event_line(event) -> str:
     where = event["office"] + (f"/{event['state']}" if event["state"] else "")
     effective = f" (effective {event['effective']})" if event["effective"] else ""
+    effective += f" [{event['detail']}]" if event.get("detail") else ""
     return "  ".join(
         (
             event["date"] or "????-??-??",
