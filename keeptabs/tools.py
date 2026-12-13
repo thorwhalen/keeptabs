@@ -579,27 +579,34 @@ def schedule(
 
 
 def _event_line(event) -> str:
+    where = event["office"] + (f"/{event['state']}" if event["state"] else "")
+    effective = f" (effective {event['effective']})" if event["effective"] else ""
     return "  ".join(
-        part
-        for part in (
+        (
             event["date"] or "????-??-??",
-            event["country"],
+            where,
             event["influence"] or " ",
             event["code"],
-            event["description"],
+            event["description"] + effective,
         )
-        if part is not None
     )
 
 
-def patent_status(numbers: str, *, family_only: bool = False) -> dict:
-    """The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services. `numbers` is comma- or space-separated (EP3155608, US9741327B2). Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""
+def patent_status(numbers: list[str], *, family_only: bool = False) -> dict:
+    """The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2`. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""
     from keeptabs import fetchers, patents
     from keeptabs.ops import ops_token
 
     http_get = fetchers.http_get  # looked up now, so a caller can replace it
 
-    wanted = [n for n in re.split(r"[,\s]+", numbers or "") if n]
+    if isinstance(numbers, str):
+        numbers = [numbers]
+    wanted = [
+        n.strip()
+        for part in numbers or []
+        for n in re.split(r"[,;]+", part)
+        if n.strip()
+    ]
     if not wanted:
         raise ValueError("Give at least one publication number, such as EP3155608.")
     for number in wanted:  # every number readable before any call is made
@@ -615,9 +622,10 @@ def patent_status(numbers: str, *, family_only: bool = False) -> dict:
                 members = patents.family(number, http_get=http_get, token=token)
             else:
                 status = patents.legal_status(number, http_get=http_get, token=token)
-        except KeyError as error:  # OPS knows no such publication: say so, go on
-            results.append({"number": number, "error": error.args[0]})
-            lines.append(f"{number}: {error.args[0]}")
+        except (KeyError, RuntimeError) as error:  # this number only: say so, go on
+            message = error.args[0] if error.args else str(error)
+            results.append({"number": number, "error": message})
+            lines.append(f"{number}: {message}")
             continue
         if family_only:
             results.append({"number": number, "family": members})
@@ -631,9 +639,15 @@ def patent_status(numbers: str, *, family_only: bool = False) -> dict:
         lines.append(
             f"{status['number']}: family {status['family_id']}, "
             f"{len(status['family'])} members, {len(status['events'])} legal events"
+            + (
+                ""
+                if status["matched"]
+                else " (no family member has this number and kind; see --json for the family's events)"
+            )
         )
         lines += ["  " + _event_line(e) for e in status["events"]]
-    return {"ok": True, "results": results, "text": "\n".join(lines)}
+    failed = sum("error" in r for r in results)
+    return {"ok": not failed, "results": results, "text": "\n".join(lines)}
 
 
 #: The single list every surface is built from.

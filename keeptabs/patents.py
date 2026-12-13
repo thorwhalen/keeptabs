@@ -27,7 +27,9 @@ import re
 from keeptabs.fetchers import http_get as _http_get
 from keeptabs.ops import aslist, ops_date, ops_json, ops_text
 
-_NUMBER_RE = re.compile(r"^([A-Z]{2})\s*(\d[\d\s,./-]*?)\s*([A-Z]\d?)?$")
+_NUMBER_RE = re.compile(
+    r"^([A-Z]{2})[\s-]*(RE|PP|D|H|T)?[\s-]*(\d[\d\s,./-]*?)[\s.-]*([A-Z]\d?)?$"
+)
 
 
 def parse_number(number: str) -> dict:
@@ -37,6 +39,12 @@ def parse_number(number: str) -> dict:
     {'country': 'EP', 'number': '3155608', 'kind': 'B1'}
     >>> parse_number('us9,741,327')
     {'country': 'US', 'number': '9741327', 'kind': None}
+    >>> parse_number('US RE45123 E')
+    {'country': 'US', 'number': 'RE45123', 'kind': 'E'}
+
+    The digits are kept as written: a format an office renumbers (a US
+    pre-grant publication's year, a Korean prefix) may then match no family
+    member, which :func:`legal_status` reports as ``matched: False``.
     """
     match = _NUMBER_RE.match((number or "").strip().upper())
     if not match:
@@ -44,8 +52,9 @@ def parse_number(number: str) -> dict:
             f"Not a publication number: {number!r} (expected a country code and "
             "digits, such as EP3155608 or US9741327B2)."
         )
-    country, digits, kind = match.groups()
-    return {"country": country, "number": re.sub(r"\D", "", digits), "kind": kind}
+    country, series, digits, kind = match.groups()
+    number = (series or "") + re.sub(r"\D", "", digits)
+    return {"country": country, "number": number, "kind": kind}
 
 
 def _docdb(reference) -> dict:
@@ -54,15 +63,32 @@ def _docdb(reference) -> dict:
     return next((i for i in ids if i.get("@document-id-type") == "docdb"), {})
 
 
-def _event(legal, default_country) -> dict:
-    """One INPADOC legal event, from an ``ops:legal`` node."""
+def _legal_field(legal, name) -> str:
+    """The text of an INPADOC field, directly under the event or inside ``L500EP``
+    (the block that holds a national event's state and effective date)."""
+    found = ops_text(legal.get(f"ops:{name}"))
+    for block in aslist(legal.get("ops:L500EP")):
+        found = found or ops_text(block.get(f"ops:{name}"))
+    return found
+
+
+def _event(legal, default_office) -> dict:
+    """One INPADOC legal event, from an ``ops:legal`` node.
+
+    ``office``: the office that reported it (``L001EP``); ``state``: the country it
+    concerns, for a national event such as a lapse or a fee paid (``L501EP``);
+    ``effective``: the date it took effect there (``L502EP``); ``date``: the date it
+    was published (``L007EP``, else the ``ops:pre`` date). Mapping from the INPADOC
+    field list, not yet checked against a recorded OPS reply."""
     pre = legal.get("ops:pre") or {}
-    date = ops_date(ops_text(legal.get("ops:L007EP"))) or ops_date(
+    date = ops_date(_legal_field(legal, "L007EP")) or ops_date(
         pre.get("@date") if isinstance(pre, dict) else None
     )
     return {
         "date": date,
-        "country": ops_text(legal.get("ops:L001EP")) or default_country,
+        "office": ops_text(legal.get("ops:L001EP")) or default_office,
+        "state": _legal_field(legal, "L501EP") or None,
+        "effective": ops_date(_legal_field(legal, "L502EP")),
         "code": legal.get("@code", ""),
         "description": (legal.get("@desc") or "").strip().rstrip(":").strip(),
         "influence": legal.get("@infl") or None,
@@ -100,21 +126,15 @@ def _family_reply(number, *, http_get, env, token, legal):
     )
     if not family_node:
         raise KeyError(f"EPO OPS knows no publication {epodoc}")
-    members = [_member(m) for m in aslist(family_node.get("ops:family-member"))]
-    family_id = next(
-        (
-            m.get("@family-id")
-            for m in aslist(family_node.get("ops:family-member"))
-            if m.get("@family-id")
-        ),
-        None,
-    )
-    return parsed, family_id, members
+    nodes = aslist(family_node.get("ops:family-member"))
+    family_id = next((n["@family-id"] for n in nodes if n.get("@family-id")), None)
+    return parsed, family_id, [_member(n) for n in nodes]
 
 
-def _event_key(event) -> tuple:
-    """What makes two reports one event (an A1 and its B1 can both carry it)."""
-    return (event["date"], event["country"], event["code"])
+def event_key(event) -> tuple:
+    """What makes two reports one event (an A1 and its B1 can both carry it), and
+    what a watch compares to see a new one: every field of the event."""
+    return tuple(event[k] for k in sorted(event))
 
 
 def _strip_events(member) -> dict:
@@ -140,27 +160,32 @@ def legal_status(
 ) -> dict:
     """The legal events of a publication and of its family, by number.
 
-    Returns ``{'number', 'family_id', 'events', 'family'}``: ``events`` are the
-    document's own (every member with its number when no kind code narrows it,
-    oldest first), each ``{'date', 'country', 'code', 'description', 'influence'}``
-    (``influence`` is INPADOC's ``+`` or ``-``, the event's effect on the right);
-    ``family`` lists every member with its own ``events``.
+    Returns ``{'number', 'family_id', 'matched', 'events', 'family'}``: ``events``
+    are the document's own (every member with its number, or those whose kind code
+    starts with the one given, oldest first), each ``{'date', 'office', 'state',
+    'effective', 'code', 'description', 'influence'}`` (``influence`` is INPADOC's
+    ``+`` or ``-``, the event's effect on the right); ``family`` lists every member
+    with its own ``events``. ``matched`` is ``False`` when no member is the number
+    asked for (a format the office renumbers): ``events`` is then empty, and the
+    family's events are still there.
     """
     parsed, family_id, members = _family_reply(
         number, http_get=http_get, env=env, token=token, legal=True
     )
     epodoc = parsed["country"] + parsed["number"]
+    kind = parsed["kind"] or ""
     own = [
         m
         for m in members
-        if m["number"] == epodoc and (not parsed["kind"] or m["kind"] == parsed["kind"])
+        if m["number"] == epodoc and (m["kind"] or "").startswith(kind)
     ]
     return {
-        "number": epodoc + (parsed["kind"] or ""),
+        "number": epodoc + kind,
         "family_id": family_id,
+        "matched": bool(own),
         "events": sorted(
-            {_event_key(e): e for m in own for e in m["events"]}.values(),
-            key=lambda e: e["date"] or "",
+            {event_key(e): e for m in own for e in m["events"]}.values(),
+            key=lambda e: (e["date"] or "", e["state"] or "", e["code"]),
         ),
         "family": sorted(members, key=lambda m: m["published"] or ""),
     }

@@ -38,6 +38,10 @@ def _ops(*, status=200, body="epo_ops_family_legal.json"):
         ("ep 1 000 000 b1", ("EP", "1000000", "B1")),
         ("US9,741,327B2", ("US", "9741327", "B2")),
         ("WO2019/123456 A1", ("WO", "2019123456", "A1")),
+        ("EP-1000000-B1", ("EP", "1000000", "B1")),
+        ("EP 1 000 000.B1", ("EP", "1000000", "B1")),
+        ("US RE45123 E", ("US", "RE45123", "E")),
+        ("USD123456S", ("US", "D123456", "S")),
     ],
 )
 def test_numbers_are_read_leniently(text, expected):
@@ -58,18 +62,21 @@ def test_legal_status_reads_events_and_family_in_one_call():
         "family/publication/epodoc/EP1000000/legal"
     ]
     assert status["number"] == "EP1000000" and status["family_id"] == "19000001"
-    # the A1 and the B1 both report the designation: one event, oldest first
-    assert [(e["date"], e["code"]) for e in status["events"]] == [
-        ("2000-11-17", "17P"),
-        ("2003-03-12", "AK"),
-        ("2005-01-31", "PG25"),
+    # the A1 and the B1 both report the designation: one event; two lapses on one
+    # day in two states stay two events; oldest first
+    assert [(e["date"], e["code"], e["state"]) for e in status["events"]] == [
+        ("2000-11-17", "17P", None),
+        ("2003-03-12", "AK", None),
+        ("2005-01-31", "PG25", "DE"),
+        ("2005-01-31", "PG25", "FR"),
     ]
     lapse = status["events"][-1]
-    assert lapse["country"] == "FR" and lapse["influence"] == "-"
+    assert (lapse["office"], lapse["effective"], lapse["influence"]) == ("EP", "2004-03-12", "-")
     assert lapse["description"].startswith("LAPSED IN A CONTRACTING STATE")
     assert not lapse["description"].endswith(":")
     exam = status["events"][0]
-    assert exam["country"] == "EP"  # no L001EP: the member's own country
+    assert exam["office"] == "EP"  # no L001EP: the member's own country
+    assert status["matched"]
     assert [m["number"] + m["kind"] for m in status["family"]] == [
         "NL1010536C2",
         "EP1000000A1",
@@ -83,7 +90,16 @@ def test_legal_status_reads_events_and_family_in_one_call():
 def test_a_kind_code_narrows_the_events_to_that_document():
     status = patents.legal_status("EP1000000B1", http_get=_ops(), env=OPS_ENV)
     assert status["number"] == "EP1000000B1"
-    assert [e["code"] for e in status["events"]] == ["AK", "PG25"]
+    assert [e["code"] for e in status["events"]] == ["AK", "PG25", "PG25"]
+    # a kind's letter alone matches its kinds (B: B1, B2...)
+    status = patents.legal_status("EP1000000B", http_get=_ops(), env=OPS_ENV)
+    assert status["matched"] and len(status["events"]) == 3
+
+
+def test_a_number_no_member_has_is_reported_not_silently_empty():
+    status = patents.legal_status("EP1000000C", http_get=_ops(), env=OPS_ENV)
+    assert status["matched"] is False and status["events"] == []
+    assert len(status["family"]) == 3  # the family and its events are still there
 
 
 def test_family_asks_without_legal_events_and_lists_members_oldest_first():
@@ -132,8 +148,42 @@ def test_the_command_prints_one_line_per_event(monkeypatch):
     result = tools.patent_status("EP1000000B1")
     assert result["ok"]
     lines = result["text"].splitlines()
-    assert lines[0] == "EP1000000B1: family 19000001, 3 members, 2 legal events"
-    assert lines[2].startswith("  2005-01-31  FR  -  PG25  LAPSED")
+    assert lines[0] == "EP1000000B1: family 19000001, 3 members, 3 legal events"
+    assert lines[3].startswith("  2005-01-31  EP/FR  -  PG25  LAPSED")
+    assert lines[3].endswith("(effective 2004-03-12)")
+
+
+def test_the_command_line_takes_several_numbers(monkeypatch, capsys):
+    from keeptabs.__main__ import main
+
+    monkeypatch.setattr(fetchers, "http_get", _ops())
+    monkeypatch.setenv("EPO_OPS_KEY", KEY)
+    monkeypatch.setenv("EPO_OPS_SECRET", SECRET)
+    with pytest.raises(SystemExit) as exit_:
+        main(["patent-status", "EP1000000B1", "EP1000000A1", "--family-only"])
+    assert exit_.value.code == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "EP1000000B1: 3 family members"
+    assert "EP1000000A1: 3 family members" in out
+
+
+def test_a_refusal_midway_keeps_what_was_read_and_fails(monkeypatch):
+    calls = []
+
+    def get(url, **kwargs):
+        if "accesstoken" in url:
+            return Response(200, (DATA / "epo_ops_token.json").read_bytes())
+        calls.append(url)
+        if len(calls) > 1:
+            return Response(403, b"", {"x-rejection-reason": "RegisteredQuotaPerWeek"})
+        return Response(200, (DATA / "epo_ops_family_legal.json").read_bytes())
+
+    monkeypatch.setattr(fetchers, "http_get", get)
+    monkeypatch.setenv("EPO_OPS_KEY", KEY)
+    monkeypatch.setenv("EPO_OPS_SECRET", SECRET)
+    result = tools.patent_status(["EP1000000", "EP2000000"])
+    assert result["ok"] is False
+    assert result["results"][0]["matched"] and "RegisteredQuotaPerWeek" in result["results"][1]["error"]
 
 
 def test_the_command_reports_an_unknown_number_and_goes_on(monkeypatch):
@@ -148,7 +198,7 @@ def test_the_command_reports_an_unknown_number_and_goes_on(monkeypatch):
     monkeypatch.setenv("EPO_OPS_KEY", KEY)
     monkeypatch.setenv("EPO_OPS_SECRET", SECRET)
     result = tools.patent_status("EP2000000, EP1000000", family_only=True)
-    assert result["ok"] and "error" in result["results"][0]
+    assert result["ok"] is False and "error" in result["results"][0]
     assert result["text"].splitlines()[1] == "EP1000000: 3 family members"
 
 

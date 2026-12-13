@@ -100,10 +100,10 @@ A watch follows what is newly published; `patent-status` answers what happened t
 
 ```bash
 keeptabs patent-status EP1000000B1            # legal events, oldest first
-keeptabs patent-status "EP1000000, US9741327" --family-only
+keeptabs patent-status EP1000000 US9741327 --family-only
 ```
 
-In Python, `keeptabs.patents.legal_status(number)` and `keeptabs.patents.family(number)` return plain dicts; both take `http_get=` and `env=` like the fetchers. The events are the offices' own reports: they do not say by themselves where a patent is in force, and some (US maintenance fees) are often missing.
+In Python, `keeptabs.patents.legal_status(number)` and `keeptabs.patents.family(number)` return plain dicts; both take `http_get=` and `env=` like the fetchers. The events are the offices' own reports: they do not say by themselves where a patent is in force, and some (US maintenance fees) are often missing. Each event carries the reporting `office`, the `state` it concerns and its `effective` date when the office gives them; that field mapping follows the INPADOC field list and has not yet been checked against a recorded OPS reply. A number no family member matches (an office that renumbers, such as US pre-grant publications) comes back with `matched: false` rather than an empty answer.
 
 ## Scheduling
 
