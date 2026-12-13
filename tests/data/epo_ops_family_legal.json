@@ -1,0 +1,226 @@
+{
+  "ops:world-patent-data": {
+    "@xmlns": {
+      "ops": "http://ops.epo.org",
+      "$": "http://www.epo.org/exchange"
+    },
+    "ops:patent-family": {
+      "@total-result-count": "3",
+      "publication-reference": {
+        "document-id": {
+          "@document-id-type": "epodoc",
+          "doc-number": {
+            "$": "EP1000000"
+          }
+        }
+      },
+      "ops:family-member": [
+        {
+          "@family-id": "19000001",
+          "publication-reference": {
+            "document-id": [
+              {
+                "@document-id-type": "docdb",
+                "country": {
+                  "$": "EP"
+                },
+                "doc-number": {
+                  "$": "1000000"
+                },
+                "kind": {
+                  "$": "B1"
+                },
+                "date": {
+                  "$": "20030312"
+                }
+              },
+              {
+                "@document-id-type": "epodoc",
+                "doc-number": {
+                  "$": "EP1000000"
+                }
+              }
+            ]
+          },
+          "application-reference": {
+            "document-id": {
+              "@document-id-type": "docdb",
+              "country": {
+                "$": "EP"
+              },
+              "doc-number": {
+                "$": "99203729"
+              },
+              "date": {
+                "$": "19991108"
+              }
+            }
+          },
+          "ops:legal": [
+            {
+              "@code": "PG25",
+              "@desc": "LAPSED IN A CONTRACTING STATE [ANNOUNCED VIA POSTGRANT INFORMATION FROM NATIONAL OFFICE TO EPO]:",
+              "@infl": "-",
+              "ops:pre": {
+                "@date": "20050131"
+              },
+              "ops:L001EP": {
+                "$": "EP"
+              },
+              "ops:L007EP": {
+                "$": "20050131"
+              },
+              "ops:L500EP": {
+                "ops:L501EP": {
+                  "$": "FR"
+                },
+                "ops:L502EP": {
+                  "$": "20040312"
+                }
+              }
+            },
+            {
+              "@code": "PG25",
+              "@desc": "LAPSED IN A CONTRACTING STATE [ANNOUNCED VIA POSTGRANT INFORMATION FROM NATIONAL OFFICE TO EPO]:",
+              "@infl": "-",
+              "ops:pre": {
+                "@date": "20050131"
+              },
+              "ops:L001EP": {
+                "$": "EP"
+              },
+              "ops:L007EP": {
+                "$": "20050131"
+              },
+              "ops:L500EP": {
+                "ops:L501EP": {
+                  "$": "DE"
+                },
+                "ops:L502EP": {
+                  "$": "20040312"
+                }
+              }
+            },
+            {
+              "@code": "AK",
+              "@desc": "DESIGNATED CONTRACTING STATES:",
+              "@infl": "+",
+              "ops:pre": {
+                "@date": "20030312"
+              },
+              "ops:L001EP": {
+                "$": "EP"
+              },
+              "ops:L007EP": {
+                "$": "20030312"
+              }
+            }
+          ]
+        },
+        {
+          "@family-id": "19000001",
+          "publication-reference": {
+            "document-id": {
+              "@document-id-type": "docdb",
+              "country": {
+                "$": "EP"
+              },
+              "doc-number": {
+                "$": "1000000"
+              },
+              "kind": {
+                "$": "A1"
+              },
+              "date": {
+                "$": "20000517"
+              }
+            }
+          },
+          "application-reference": {
+            "document-id": {
+              "@document-id-type": "docdb",
+              "country": {
+                "$": "EP"
+              },
+              "doc-number": {
+                "$": "99203729"
+              },
+              "date": {
+                "$": "19991108"
+              }
+            }
+          },
+          "ops:legal": [
+            {
+              "@code": "AK",
+              "@desc": "DESIGNATED CONTRACTING STATES:",
+              "@infl": "+",
+              "ops:pre": {
+                "@date": "20030312"
+              },
+              "ops:L001EP": {
+                "$": "EP"
+              },
+              "ops:L007EP": {
+                "$": "20030312"
+              }
+            },
+            {
+              "@code": "17P",
+              "@desc": "REQUEST FOR EXAMINATION FILED",
+              "@infl": "+",
+              "ops:pre": {
+                "@date": "20001117"
+              }
+            }
+          ]
+        },
+        {
+          "@family-id": "19000001",
+          "publication-reference": {
+            "document-id": {
+              "@document-id-type": "docdb",
+              "country": {
+                "$": "NL"
+              },
+              "doc-number": {
+                "$": "1010536"
+              },
+              "kind": {
+                "$": "C2"
+              },
+              "date": {
+                "$": "19990512"
+              }
+            }
+          },
+          "application-reference": {
+            "document-id": {
+              "@document-id-type": "docdb",
+              "country": {
+                "$": "NL"
+              },
+              "doc-number": {
+                "$": "1010536"
+              },
+              "date": {
+                "$": "19981112"
+              }
+            }
+          },
+          "ops:legal": {
+            "@code": "PD2B",
+            "@desc": "A SEARCH REPORT HAS BEEN DRAWN UP",
+            "@infl": "+",
+            "ops:L001EP": {
+              "$": "NL"
+            },
+            "ops:L007EP": {
+              "$": "19990512"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

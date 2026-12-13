@@ -7,6 +7,8 @@ knows nothing about the command line, MCP or HTTP; a wrapper references
 """
 
 import json
+import os
+import re
 import sys
 from importlib.resources import files
 from pathlib import Path
@@ -576,6 +578,79 @@ def schedule(
     }
 
 
+def _event_line(event) -> str:
+    where = event["office"] + (f"/{event['state']}" if event["state"] else "")
+    effective = f" (effective {event['effective']})" if event["effective"] else ""
+    effective += f" [{event['detail']}]" if event.get("detail") else ""
+    return "  ".join(
+        (
+            event["date"] or "????-??-??",
+            where,
+            event["influence"] or " ",
+            event["code"],
+            event["description"] + effective,
+        )
+    )
+
+
+def patent_status(numbers: list[str], *, family_only: bool = False) -> dict:
+    """The legal events (INPADOC) and family of patent publications, by number, from EPO Open Patent Services: `keeptabs patent-status EP3155608 US9741327B2` (separate arguments, or one comma-separated string). Exit status 1 means at least one number failed; its line says why. Needs EPO_OPS_KEY and EPO_OPS_SECRET in the environment (a free registration at developers.epo.org). `family_only` skips the legal events."""
+    from keeptabs import fetchers, patents
+    from keeptabs.ops import ops_token
+
+    http_get = fetchers.http_get  # looked up now, so a caller can replace it
+
+    if isinstance(numbers, str):
+        numbers = [numbers]
+    wanted = [
+        n.strip()
+        for part in numbers or []
+        for n in re.split(r"[,;]+", part)
+        if n.strip()
+    ]
+    if not wanted:
+        raise ValueError("Give at least one publication number, such as EP3155608.")
+    for number in wanted:  # every number readable before any call is made
+        patents.parse_number(number)
+    try:
+        token = ops_token(http_get, os.environ)
+    except RuntimeError as error:  # no credentials, or OPS refused them: one line
+        return {"ok": False, "error": "RuntimeError", "text": f"keeptabs: {error}"}
+    results, lines = [], []
+    for number in wanted:
+        try:
+            if family_only:
+                members = patents.family(number, http_get=http_get, token=token)
+            else:
+                status = patents.legal_status(number, http_get=http_get, token=token)
+        except (KeyError, RuntimeError) as error:  # this number only: say so, go on
+            message = error.args[0] if error.args else str(error)
+            results.append({"number": number, "error": message})
+            lines.append(f"{number}: {message}")
+            continue
+        if family_only:
+            results.append({"number": number, "family": members})
+            lines.append(f"{number}: {len(members)} family members")
+            lines += [
+                f"  {m['published'] or '????-??-??'}  {m['number']}{m['kind'] or ''}"
+                for m in members
+            ]
+            continue
+        results.append(status)
+        lines.append(
+            f"{status['number']}: family {status['family_id']}, "
+            f"{len(status['family'])} members, {len(status['events'])} legal events"
+            + (
+                ""
+                if status["matched"]
+                else " (no family member has this number and kind; see --json for the family's events)"
+            )
+        )
+        lines += ["  " + _event_line(e) for e in status["events"]]
+    failed = sum("error" in r for r in results)
+    return {"ok": not failed, "results": results, "text": "\n".join(lines)}
+
+
 #: The single list every surface is built from.
 TOOLS = [
     examples,
@@ -597,4 +672,5 @@ TOOLS = [
     entities,
     digest,
     schedule,
+    patent_status,
 ]
