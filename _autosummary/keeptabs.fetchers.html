@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -326,6 +326,7 @@
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">keeptabs.fetchers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.matching.html">keeptabs.matching</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.ops.html">keeptabs.ops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.pages.html">keeptabs.pages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.patents.html">keeptabs.patents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.scholarly.html">keeptabs.scholarly</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.spec.html">keeptabs.spec</a></li>
@@ -409,7 +410,9 @@ replace it with a single argument. Its contract: <code class="docutils literal n
 passes <code class="docutils literal notranslate"><span class="pre">headers</span></code> (credentials) or <code class="docutils literal notranslate"><span class="pre">data</span></code> (a POST body) only when it needs them,
 so a replacement that predates them still serves every other kind. A replacement
 must not log those arguments: they can hold a credential,</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">items</span></code> are raw item dicts with at least <code class="docutils literal notranslate"><span class="pre">url</span></code> and <code class="docutils literal notranslate"><span class="pre">title</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">items</span></code> are raw item dicts with at least <code class="docutils literal notranslate"><span class="pre">url</span></code> and <code class="docutils literal notranslate"><span class="pre">title</span></code>; an item may
+also carry a <code class="docutils literal notranslate"><span class="pre">key</span></code>, which then identifies it instead of its URL (a watched page
+keeps one item per version of the same URL).</p></li>
 </ul>
 <p><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_FETCHERS</span></code> maps a source kind to its fetcher. Pass your own mapping
 to <a class="reference internal" href="keeptabs.engine.html#keeptabs.engine.tick" title="keeptabs.engine.tick"><code class="xref py py-func docutils literal notranslate"><span class="pre">keeptabs.engine.tick()</span></code></a> to add a kind or replace one. A spec may use any

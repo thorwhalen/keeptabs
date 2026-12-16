@@ -12,7 +12,9 @@ A fetcher is a function `fetch(source, *, state, http_get) -> (items, state)`:
   passes `headers` (credentials) or `data` (a POST body) only when it needs them,
   so a replacement that predates them still serves every other kind. A replacement
   must not log those arguments: they can hold a credential,
-- `items` are raw item dicts with at least `url` and `title`.
+- `items` are raw item dicts with at least `url` and `title`; an item may
+  also carry a `key`, which then identifies it instead of its URL (a watched page
+  keeps one item per version of the same URL).
 
 `DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping
 to [`keeptabs.engine.tick()`](keeptabs.engine.html.md#keeptabs.engine.tick) to add a kind or replace one. A spec may use any
@@ -47,7 +49,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 What a fetcher needs from an HTTP exchange.
 
-### keeptabs.fetchers.check_reply(reply, url, , hint='')
+### keeptabs.fetchers.check_reply(reply, url, `*`, hint='')
 
 Raise for a status other than 200: the error names the host, never the URL (it
 can carry a key); `Retry-After` and a service’s rejection reason are passed on.
@@ -91,7 +93,7 @@ The newest Hacker News stories matching `source['query']`.
 
 News articles matching `source['query']`, through Google News RSS.
 
-### keeptabs.fetchers.http_get(url, , etag=None, last_modified=None, timeout=30, headers=None, data=None)
+### keeptabs.fetchers.http_get(url, `*`, etag=None, last_modified=None, timeout=30, headers=None, data=None)
 
 GET a URL politely: identified, and conditional when validators are known.
 

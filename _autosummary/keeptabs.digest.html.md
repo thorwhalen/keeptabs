@@ -19,7 +19,7 @@ text cannot add a link, a tag or a mention of its own.
 | [`scheduled_digest`](#keeptabs.digest.scheduled_digest)(\*[, summarizer, senders])          | The `on_digest_due` callback for [`keeptabs.engine.tick()`](keeptabs.engine.html.md#keeptabs.engine.tick). |
 | [`whats_new`](#keeptabs.digest.whats_new)(spec, mall, \*[, since, max_items, now])   | The items acquired since `since`, grouped by subtopic, best first.                                                             |
 
-### keeptabs.digest.deliver(text, channels, , title, dry_run=True, senders=None)
+### keeptabs.digest.deliver(text, channels, `*`, title, dry_run=True, senders=None)
 
 Send a digest to each channel reference, such as `email:me@example.org`,
 `github:owner/repo#12` (a discussion) or `slack:`.
@@ -45,7 +45,7 @@ ping &#64;someone about &#35;12 &#35; A heading
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.digest.make_digest(spec, mall, , since=None, now=None, summarizer=None, send=False, senders=None, mark_reported=None)
+### keeptabs.digest.make_digest(spec, mall, `*`, since=None, now=None, summarizer=None, send=False, senders=None, mark_reported=None)
 
 Build a digest, store it, and deliver it (for real only when `send`).
 
@@ -79,7 +79,7 @@ A digest as Markdown, with no model involved.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.digest.scheduled_digest(, summarizer=None, senders=None)
+### keeptabs.digest.scheduled_digest(`*`, summarizer=None, senders=None)
 
 The `on_digest_due` callback for [`keeptabs.engine.tick()`](keeptabs.engine.html.md#keeptabs.engine.tick).
 
@@ -92,7 +92,7 @@ A period with nothing new is skipped. Otherwise the digest is written to the
   the items wait for the owner’s `digest --send`;
 - with no channel at all, the stored digest is the report.
 
-### keeptabs.digest.whats_new(spec, mall, , since=None, max_items=None, now=None)
+### keeptabs.digest.whats_new(spec, mall, `*`, since=None, max_items=None, now=None)
 
 The items acquired since `since`, grouped by subtopic, best first.
 

@@ -65,7 +65,7 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 A watch specification that cannot be used, with the reason and the fix.
 
-### keeptabs.deliver(text, channels, , title, dry_run=True, senders=None)
+### keeptabs.deliver(text, channels, `*`, title, dry_run=True, senders=None)
 
 Send a digest to each channel reference, such as `email:me@example.org`,
 `github:owner/repo#12` (a discussion) or `slack:`.
@@ -91,7 +91,7 @@ ping &#64;someone about &#35;12 &#35; A heading
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.http_get(url, , etag=None, last_modified=None, timeout=30, headers=None, data=None)
+### keeptabs.http_get(url, `*`, etag=None, last_modified=None, timeout=30, headers=None, data=None)
 
 GET a URL politely: identified, and conditional when validators are known.
 
@@ -103,7 +103,7 @@ needs it\*\*, so an `http_get` that predates them keeps working for every other 
 * **Return type:**
   [`Response`](keeptabs.fetchers.html.md#keeptabs.fetchers.Response)
 
-### keeptabs.keyword_matcher(item, spec, , mall=None)
+### keeptabs.keyword_matcher(item, spec, `*`, mall=None)
 
 Score an item against a spec’s keywords, subtopics and entities.
 
@@ -121,7 +121,7 @@ Score an item against a spec’s keywords, subtopics and entities.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.make_digest(spec, mall, , since=None, now=None, summarizer=None, send=False, senders=None, mark_reported=None)
+### keeptabs.make_digest(spec, mall, `*`, since=None, now=None, summarizer=None, send=False, senders=None, mark_reported=None)
 
 Build a digest, store it, and deliver it (for real only when `send`).
 
@@ -145,7 +145,7 @@ True
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.normalize_spec(spec, , watch_id=None)
+### keeptabs.normalize_spec(spec, `*`, watch_id=None)
 
 A complete, checked copy of a watch specification.
 
@@ -184,7 +184,7 @@ A digest as Markdown, with no model involved.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.scheduled_digest(, summarizer=None, senders=None)
+### keeptabs.scheduled_digest(`*`, summarizer=None, senders=None)
 
 The `on_digest_due` callback for [`keeptabs.engine.tick()`](keeptabs.engine.html.md#keeptabs.engine.tick).
 
@@ -204,7 +204,7 @@ Watch specifications, keyed by watch id, stored as YAML files.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
-### keeptabs.tick(watch_ids=None, , rootdir=None, specs=None, malls=None, fetchers=None, http_get=None, matcher=None, on_digest_due=None, lock=None, now=None, force=False)
+### keeptabs.tick(watch_ids=None, `*`, rootdir=None, specs=None, malls=None, fetchers=None, http_get=None, matcher=None, on_digest_due=None, lock=None, now=None, force=False)
 
 Run everything that is due, once, and say what happened.
 
@@ -225,7 +225,7 @@ A watch or a source that fails is reported in `failures` and does not stop the r
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.watch_mall(watch_id, , rootdir=None)
+### keeptabs.watch_mall(watch_id, `*`, rootdir=None)
 
 The stores of one watch.
 
@@ -242,7 +242,7 @@ The stores of one watch.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.whats_new(spec, mall, , since=None, max_items=None, now=None)
+### keeptabs.whats_new(spec, mall, `*`, since=None, max_items=None, now=None)
 
 The items acquired since `since`, grouped by subtopic, best first.
 
@@ -262,6 +262,7 @@ digest already reported is not reported again.
 | [`fetchers`](keeptabs.fetchers.html.md#module-keeptabs.fetchers)   | Acquiring raw items from each kind of source.                                                    |
 | [`matching`](keeptabs.matching.html.md#module-keeptabs.matching)   | Deciding whether an item belongs to a watch, and to which part of it.                            |
 | [`ops`](keeptabs.ops.html.md#module-keeptabs.ops)             | The EPO Open Patent Services (OPS 3.2) client that keeptabs' patent parts share.                 |
+| [`pages`](keeptabs.pages.html.md#module-keeptabs.pages)         | Watching a plain web page that has no feed: a pricing page, a changelog, a docs page.            |
 | [`patents`](keeptabs.patents.html.md#module-keeptabs.patents)     | A patent's family and legal events, by publication number (EPO OPS, INPADOC).                    |
 | [`scholarly`](keeptabs.scholarly.html.md#module-keeptabs.scholarly) | Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.                |
 | [`spec`](keeptabs.spec.html.md#module-keeptabs.spec)           | The watch specification: what one tracked area is, and how it is watched.                        |

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="_static/documentation_options.js?v=53b53b71"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -436,7 +436,11 @@ keeptabs<span class="w"> </span>tick<span class="w"> </span>--watch<span class="
 <td><p>a Europe PMC query</p></td>
 <td><p>newest by first index date; preprints and open-access status; no key</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">epo_ops</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">page</span></code></p></td>
+<td><p>a web page URL</p></td>
+<td><p>a page with no feed (pricing, changelog, docs): one item at the first capture, then one per change of its readable text (old → new, added, removed); keeps all its items by default; <code class="docutils literal notranslate"><span class="pre">ignore</span></code> (a regular expression, or a list) drops lines that change at every load</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">epo_ops</span></code></p></td>
 <td><p>an <a class="reference external" href="https://developers.epo.org">EPO Open Patent Services</a> CQL query, e.g. <code class="docutils literal notranslate"><span class="pre">ta=(music</span> <span class="pre">and</span> <span class="pre">synthesis)</span></code></p></td>
 <td><p>patent documents by publication date (the first fetch looks back 30 days; OPS cannot sort); needs <code class="docutils literal notranslate"><span class="pre">EPO_OPS_KEY</span></code> and <code class="docutils literal notranslate"><span class="pre">EPO_OPS_SECRET</span></code> (a free registration; yours to do)</p></td>
 </tr>
@@ -445,6 +449,14 @@ keeptabs<span class="w"> </span>tick<span class="w"> </span>--watch<span class="
 </div>
 <p>The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at <code class="docutils literal notranslate"><span class="pre">max_items</span></code>. <code class="docutils literal notranslate"><span class="pre">epo_ops</span></code> is the one kind that needs credentials (an OAuth token call; the key and secret go to the token endpoint only). A fetcher of your own can send request headers or a POST body through <code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">headers=...,</span> <span class="pre">data=...)</span></code>; pass them only when needed, so an <code class="docutils literal notranslate"><span class="pre">http_get</span></code> that predates them keeps working for the other kinds.</p>
 <p>Some things only you can do, such as subscribing to a newsletter or providing a key. An agent records them with <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">add-action</span></code>, the sources that depend on them are skipped until <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">resolve-action</span></code>, and <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">pending</span></code> lists what is waiting on you.</p>
+<section id="watching-a-page-that-has-no-feed">
+<h3>Watching a page that has no feed<a class="headerlink" href="#watching-a-page-that-has-no-feed" title="Link to this heading">#</a></h3>
+<p>A competitor’s pricing page, a changelog kept as a web page, a docs page: the <code class="docutils literal notranslate"><span class="pre">page</span></code> kind keeps one item per change of the page’s readable text (scripts, styles and the head are left out), so a reload of the same text adds nothing, a change becomes an item whose summary gives the lines changed (old → new), added and removed, and a return to an earlier version is reported too.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>keeptabs<span class="w"> </span>add-source<span class="w"> </span>vendor<span class="w"> </span>page<span class="w"> </span>https://vendor.example.org/pricing<span class="w"> </span>--cadence<span class="w"> </span>1d<span class="w"> </span>--ignore<span class="w"> </span><span class="s1">'^Last updated|\d+ users online'</span>
+</pre></div>
+</div>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">--ignore</span></code> (one regular expression, several joined with <code class="docutils literal notranslate"><span class="pre">|</span></code>; a list in the YAML) for a line that changes at every load, or every tick will report a change; changing it later starts a new baseline without reporting one. A page kind keeps all its items without a keyword match, since a change rarely repeats the watch’s keywords. It reads HTML as served: a page whose text is rendered by script in the browser is reported as a failing source. A watched page should be public: a page behind a login is not what this kind is for.</p>
+</section>
 </section>
 <section id="asking">
 <h2>Asking<a class="headerlink" href="#asking" title="Link to this heading">#</a></h2>
@@ -580,7 +592,7 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-13 22:23 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/1e852d616de6fe75afccdea6263be40bdfe8dfc3">1e852d6</a> (main) · keeptabs 0.0.7 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-16 11:44 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/a5d50c27f3dfe7b72321fb30569440d3410af7ca">a5d50c2</a> (main) · keeptabs 0.0.8 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -621,7 +633,10 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works">How it works</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-watch">Building a watch</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#building-a-watch">Building a watch</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#watching-a-page-that-has-no-feed">Watching a page that has no feed</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#asking">Asking</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#looking-up-a-patent-by-number">Looking up a patent by number</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scheduling">Scheduling</a></li>

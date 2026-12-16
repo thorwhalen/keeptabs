@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -739,6 +739,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"pubmed"</span><span class="p">,</span>
     <span class="s2">"europepmc"</span><span class="p">,</span>
     <span class="s2">"epo_ops"</span><span class="p">,</span>
+    <span class="s2">"page"</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="c1"># What identifies the thing to fetch, per source kind. Other kinds use ``target``.</span>
@@ -755,6 +756,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"pubmed"</span><span class="p">:</span> <span class="s2">"query"</span><span class="p">,</span>
     <span class="s2">"europepmc"</span><span class="p">:</span> <span class="s2">"query"</span><span class="p">,</span>
     <span class="s2">"epo_ops"</span><span class="p">:</span> <span class="s2">"query"</span><span class="p">,</span>
+    <span class="s2">"page"</span><span class="p">:</span> <span class="s2">"url"</span><span class="p">,</span>
 <span class="p">}</span>
 
 <span class="n">DEFAULT_SOURCE_CADENCE</span> <span class="o">=</span> <span class="s2">"1d"</span>
@@ -937,10 +939,22 @@ window.runMermaid = runMermaid;</script>
     <span class="n">source</span><span class="p">[</span><span class="s2">"enabled"</span><span class="p">]</span> <span class="o">=</span> <span class="n">as_bool</span><span class="p">(</span>
         <span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"enabled"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="n">what</span><span class="o">=</span><span class="sa">f</span><span class="s2">"enabled of </span><span class="si">{</span><span class="n">source</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
-    <span class="c1"># keep_all: a source curated for this very topic, whose items need no keyword match</span>
+    <span class="c1"># keep_all: a source curated for this very topic, whose items need no keyword match;</span>
+    <span class="c1"># a watched page is one by default (its changes rarely repeat the watch's keywords)</span>
     <span class="n">source</span><span class="p">[</span><span class="s2">"keep_all"</span><span class="p">]</span> <span class="o">=</span> <span class="n">as_bool</span><span class="p">(</span>
-        <span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"keep_all"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="n">what</span><span class="o">=</span><span class="sa">f</span><span class="s2">"keep_all of </span><span class="si">{</span><span class="n">source</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"keep_all"</span><span class="p">,</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"page"</span><span class="p">),</span> <span class="n">what</span><span class="o">=</span><span class="sa">f</span><span class="s2">"keep_all of </span><span class="si">{</span><span class="n">source</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
     <span class="p">)</span>
+    <span class="k">if</span> <span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="p">[]):</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">!=</span> <span class="s2">"page"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">SpecError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"'ignore' applies to page sources only, not to </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2"> (</span><span class="si">{</span><span class="n">source</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">)."</span>
+            <span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.pages</span><span class="w"> </span><span class="kn">import</span> <span class="n">compile_ignore</span>
+
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">compile_ignore</span><span class="p">(</span><span class="n">source</span><span class="p">[</span><span class="s2">"ignore"</span><span class="p">])</span>
+        <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">SpecError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2"> (source </span><span class="si">{</span><span class="n">source</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
     <span class="n">source</span><span class="p">[</span><span class="s2">"max_items"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_as_number</span><span class="p">(</span>
         <span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_items"</span><span class="p">,</span> <span class="n">DEFAULT_MAX_ITEMS_PER_FETCH</span><span class="p">),</span>
         <span class="n">what</span><span class="o">=</span><span class="sa">f</span><span class="s2">"max_items of </span><span class="si">{</span><span class="n">source</span><span class="p">[</span><span class="s1">'id'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>

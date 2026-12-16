@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+    <script src="../_static/documentation_options.js?v=53b53b71"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.7" />
+  <meta name="docsearch:version" content="0.0.8" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -326,6 +326,7 @@
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.fetchers.html">keeptabs.fetchers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.matching.html">keeptabs.matching</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.ops.html">keeptabs.ops</a></li>
+<li class="toctree-l2"><a class="reference internal" href="keeptabs.pages.html">keeptabs.pages</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.patents.html">keeptabs.patents</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.scholarly.html">keeptabs.scholarly</a></li>
 <li class="toctree-l2"><a class="reference internal" href="keeptabs.spec.html">keeptabs.spec</a></li>
@@ -745,19 +746,22 @@ digest already reported is not reported again.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="keeptabs.ops.html#module-keeptabs.ops" title="keeptabs.ops"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ops</span></code></a></p></td>
 <td><p>The EPO Open Patent Services (OPS 3.2) client that keeptabs' patent parts share.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.patents.html#module-keeptabs.patents" title="keeptabs.patents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">patents</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.pages.html#module-keeptabs.pages" title="keeptabs.pages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pages</span></code></a></p></td>
+<td><p>Watching a plain web page that has no feed: a pricing page, a changelog, a docs page.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="keeptabs.patents.html#module-keeptabs.patents" title="keeptabs.patents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">patents</span></code></a></p></td>
 <td><p>A patent's family and legal events, by publication number (EPO OPS, INPADOC).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="keeptabs.scholarly.html#module-keeptabs.scholarly" title="keeptabs.scholarly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scholarly</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.scholarly.html#module-keeptabs.scholarly" title="keeptabs.scholarly"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scholarly</span></code></a></p></td>
 <td><p>Scholarly and patent sources: OpenAlex, Crossref, PubMed, Europe PMC and EPO OPS.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.spec.html#module-keeptabs.spec" title="keeptabs.spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="keeptabs.spec.html#module-keeptabs.spec" title="keeptabs.spec"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spec</span></code></a></p></td>
 <td><p>The watch specification: what one tracked area is, and how it is watched.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="keeptabs.stores.html#module-keeptabs.stores" title="keeptabs.stores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stores</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.stores.html#module-keeptabs.stores" title="keeptabs.stores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stores</span></code></a></p></td>
 <td><p>Where specs and acquired data live, behind <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code> interfaces.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="keeptabs.util.html#module-keeptabs.util" title="keeptabs.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="keeptabs.util.html#module-keeptabs.util" title="keeptabs.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
 <td><p>Small pure helpers: app directories, durations, timestamps, URL canonicalisation.</p></td>
 </tr>
 </tbody>

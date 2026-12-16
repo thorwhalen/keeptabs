@@ -1,0 +1,26 @@
+keeptabs.pages
+==============
+
+.. automodule:: keeptabs.pages
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      MAX_SUMMARY_CHARS
+      MAX_STATE_LINES
+      MAX_DIFF_LINES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      compile_ignore
+      decode_page
+      describe_change
+      fetch_page
+      lines_hash
+      page_lines
+      page_title
+   

@@ -27,7 +27,7 @@ Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueEr
 
 A watch specification that cannot be used, with the reason and the fix.
 
-### keeptabs.spec.as_bool(value, , what)
+### keeptabs.spec.as_bool(value, `*`, what)
 
 A yes or no, from a boolean or from the words for one.
 
@@ -73,7 +73,7 @@ A kind with no fetcher of its own is accepted, and says what to fetch in `target
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.spec.normalize_spec(spec, , watch_id=None)
+### keeptabs.spec.normalize_spec(spec, `*`, watch_id=None)
 
 A complete, checked copy of a watch specification.
 
@@ -90,7 +90,7 @@ Only `id` (or `title`) is required: a spec starts as a vague idea.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.spec.str_list(value, , what='value')
+### keeptabs.spec.str_list(value, `*`, what='value')
 
 A list of strings from what a hand-written spec may hold.
 

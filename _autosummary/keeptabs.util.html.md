@@ -125,7 +125,7 @@ A sortable store key for a moment, in UTC.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.util.to_datetime(when, , now=None)
+### keeptabs.util.to_datetime(when, `*`, now=None)
 
 A timezone-aware datetime from a datetime, an ISO string, or a duration ago.
 

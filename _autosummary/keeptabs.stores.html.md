@@ -63,7 +63,7 @@ Watch specifications, keyed by watch id, stored as YAML files.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
-### keeptabs.stores.watch_mall(watch_id, , rootdir=None)
+### keeptabs.stores.watch_mall(watch_id, `*`, rootdir=None)
 
 The stores of one watch.
 

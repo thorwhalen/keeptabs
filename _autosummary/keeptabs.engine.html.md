@@ -28,14 +28,14 @@ Bases: [`RuntimeError`](https://docs.python.org/3/builtins/exceptions.html#Runti
 
 Another tick holds the lock.
 
-### keeptabs.engine.due_sources(spec, state_store, , now=None)
+### keeptabs.engine.due_sources(spec, state_store, `*`, now=None)
 
 The sources of a spec that should be fetched now.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### keeptabs.engine.fetch_source(spec, source, mall, , fetchers, http_get, matcher, now)
+### keeptabs.engine.fetch_source(spec, source, mall, `*`, fetchers, http_get, matcher, now)
 
 Fetch one source and store what is new. Returns the run record.
 
@@ -45,7 +45,7 @@ backs off, and the caller carries on.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### keeptabs.engine.is_due(state, , now)
+### keeptabs.engine.is_due(state, `*`, now)
 
 Whether a source (or a digest) with this stored state should run now.
 
@@ -72,7 +72,7 @@ The key of a source’s record in the `state` store.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### keeptabs.engine.tick(watch_ids=None, , rootdir=None, specs=None, malls=None, fetchers=None, http_get=None, matcher=None, on_digest_due=None, lock=None, now=None, force=False)
+### keeptabs.engine.tick(watch_ids=None, `*`, rootdir=None, specs=None, malls=None, fetchers=None, http_get=None, matcher=None, on_digest_due=None, lock=None, now=None, force=False)
 
 Run everything that is due, once, and say what happened.
 

@@ -17,7 +17,7 @@ the spec’s keywords and entity names, weighted by where they occur.
 | [`keyword_matcher`](#keeptabs.matching.keyword_matcher)(item, spec, \*[, mall])   | Score an item against a spec's keywords, subtopics and entities.   |
 |--------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 
-### keeptabs.matching.keyword_matcher(item, spec, , mall=None)
+### keeptabs.matching.keyword_matcher(item, spec, `*`, mall=None)
 
 Score an item against a spec’s keywords, subtopics and entities.
 
