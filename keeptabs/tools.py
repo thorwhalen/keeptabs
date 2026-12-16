@@ -248,9 +248,11 @@ def add_source(
     ignore: str = None,
     rootdir: str = None,
 ) -> dict:
-    """Add a source to a watch, or replace the one with the same id. `target` is the feed URL, the search query, the `owner/name` repository or the newsletter sender address, or the web page URL, by `kind` (feed, arxiv, github_releases, hackernews, news_search, email, openalex, crossref, pubmed, europepmc, epo_ops, page; any other kind needs its own fetcher at run time). `keep_all` keeps every item without a keyword match, for a source already dedicated to the topic. `ignore`, for a `page`, is a regular expression: lines of the page that match it are left out before versions are compared (a date or a counter that changes at every load)."""
+    """Add a source to a watch, or replace the one with the same id. `target` is the feed URL, the search query, the `owner/name` repository or the newsletter sender address, or the web page URL, by `kind` (feed, arxiv, github_releases, hackernews, news_search, email, openalex, crossref, pubmed, europepmc, epo_ops, page; any other kind needs its own fetcher at run time). `keep_all` keeps every item without a keyword match, for a source already dedicated to the topic (a `page` keeps all by default). `ignore`, for a `page` only, is one regular expression (join several with `|`): lines of the page that match it are left out before versions are compared (a date or a counter that changes at every load)."""
     specs, spec = _load(watch_id, rootdir)
-    source = {"kind": kind, target_field(kind): target, "keep_all": keep_all}
+    source = {"kind": kind, target_field(kind): target}
+    if keep_all:  # unset, the kind's default holds (a `page` keeps all by default)
+        source["keep_all"] = True
     source.update(
         {
             k: v
