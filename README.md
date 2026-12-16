@@ -77,11 +77,22 @@ keeptabs tick --watch music-ai --force
 | `crossref` | a [Crossref filter](https://api.crossref.org/swagger-ui/index.html), e.g. `container-title:Computer Music Journal` | newest by creation date; optional `CROSSREF_MAILTO` (polite pool) |
 | `pubmed` | a PubMed query, e.g. `"music therapy"[Title/Abstract]` | records by entry date (DOI url when known); no abstract; optional `NCBI_API_KEY`; combine MeSH terms with free text |
 | `europepmc` | a Europe PMC query | newest by first index date; preprints and open-access status; no key |
+| `page` | a web page URL | a page with no feed (pricing, changelog, docs): one item at the first capture, then one per change of its readable text, with the lines added and removed; `ignore` (a regular expression, or a list) drops lines that change at every load |
 | `epo_ops` | an [EPO Open Patent Services](https://developers.epo.org) CQL query, e.g. `ta=(music and synthesis)` | patent documents by publication date (the first fetch looks back 30 days; OPS cannot sort); needs `EPO_OPS_KEY` and `EPO_OPS_SECRET` (a free registration; yours to do) |
 
 The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at `max_items`. `epo_ops` is the one kind that needs credentials (an OAuth token call; the key and secret go to the token endpoint only). A fetcher of your own can send request headers or a POST body through `http_get(url, headers=..., data=...)`; pass them only when needed, so an `http_get` that predates them keeps working for the other kinds.
 
 Some things only you can do, such as subscribing to a newsletter or providing a key. An agent records them with `keeptabs add-action`, the sources that depend on them are skipped until `keeptabs resolve-action`, and `keeptabs pending` lists what is waiting on you.
+
+### Watching a page that has no feed
+
+A competitor's pricing page, a changelog kept as a web page, a docs page: the `page` kind keeps one item per version of the page's readable text (scripts, styles and the head are left out), so a reload of the same text adds nothing and a change becomes an item whose summary says which lines were added and which removed.
+
+```bash
+keeptabs add-source vendor page https://vendor.example.org/pricing --keep-all --cadence 1d --ignore '^Last updated'
+```
+
+Pass `--ignore` (a regular expression; a list in the YAML) for a line that changes at every load, or every tick will report a change. A watched page should be public: a page behind a login is not what this kind is for.
 
 ## Asking
 

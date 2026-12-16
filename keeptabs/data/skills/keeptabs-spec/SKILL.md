@@ -31,6 +31,7 @@ A watch starts as a vague idea and gets sharper over several conversations. Your
 | `hackernews` | search words | |
 | `news_search` | search words | news articles |
 | `email` | sender address of a newsletter | reads a mailbox through `correspond`; needs the user to subscribe first |
+| `page` | a web page URL with no feed (a pricing page, a changelog, a docs page) | one item at the first capture, then one per change of its readable text, saying which lines were added and removed; use `--keep-all`, and `--ignore '<regex>'` for a line that changes at every load (a date, a counter). Public pages only: never a page behind a login |
 
 `--keep-all` stores every item of a source without a keyword match. Use it for sources already dedicated to the topic.
 

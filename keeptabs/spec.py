@@ -25,6 +25,7 @@ SOURCE_KINDS = (
     "pubmed",
     "europepmc",
     "epo_ops",
+    "page",
 )
 
 # What identifies the thing to fetch, per source kind. Other kinds use ``target``.
@@ -41,6 +42,7 @@ SOURCE_TARGET_FIELD = {
     "pubmed": "query",
     "europepmc": "query",
     "epo_ops": "query",
+    "page": "url",
 }
 
 DEFAULT_SOURCE_CADENCE = "1d"
