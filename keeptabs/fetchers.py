@@ -10,7 +10,9 @@ A fetcher is a function ``fetch(source, *, state, http_get) -> (items, state)``:
   passes ``headers`` (credentials) or ``data`` (a POST body) only when it needs them,
   so a replacement that predates them still serves every other kind. A replacement
   must not log those arguments: they can hold a credential,
-- ``items`` are raw item dicts with at least ``url`` and ``title``.
+- ``items`` are raw item dicts with at least ``url`` and ``title``; an item may
+  also carry a ``key``, which then identifies it instead of its URL (a watched page
+  keeps one item per version of the same URL).
 
 :data:`DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping
 to :func:`keeptabs.engine.tick` to add a kind or replace one. A spec may use any
@@ -321,4 +323,11 @@ def _add_scholarly_kinds():
     DEFAULT_FETCHERS.update(SCHOLARLY_FETCHERS)
 
 
+def _add_page_kind():
+    from keeptabs.pages import fetch_page
+
+    DEFAULT_FETCHERS["page"] = fetch_page
+
+
 _add_scholarly_kinds()
+_add_page_kind()

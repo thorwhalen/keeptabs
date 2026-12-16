@@ -97,6 +97,8 @@ def state_key(source) -> str:
 
 
 def _item_key(raw: dict) -> str:
+    if raw.get("key"):  # a fetcher that names its items itself (a page's versions)
+        return str(raw["key"])
     url = raw.get("url") or ""
     return (
         canonical_url(url)

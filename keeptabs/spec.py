@@ -25,6 +25,7 @@ SOURCE_KINDS = (
     "pubmed",
     "europepmc",
     "epo_ops",
+    "page",
 )
 
 # What identifies the thing to fetch, per source kind. Other kinds use ``target``.
@@ -41,6 +42,7 @@ SOURCE_TARGET_FIELD = {
     "pubmed": "query",
     "europepmc": "query",
     "epo_ops": "query",
+    "page": "url",
 }
 
 DEFAULT_SOURCE_CADENCE = "1d"
@@ -209,10 +211,22 @@ def normalize_source(source: dict) -> dict:
     source["enabled"] = as_bool(
         source.get("enabled", True), what=f"enabled of {source['id']}"
     )
-    # keep_all: a source curated for this very topic, whose items need no keyword match
+    # keep_all: a source curated for this very topic, whose items need no keyword match;
+    # a watched page is one by default (its changes rarely repeat the watch's keywords)
     source["keep_all"] = as_bool(
-        source.get("keep_all", False), what=f"keep_all of {source['id']}"
+        source.get("keep_all", kind == "page"), what=f"keep_all of {source['id']}"
     )
+    if source.get("ignore") not in (None, "", []):
+        if kind != "page":
+            raise SpecError(
+                f"'ignore' applies to page sources only, not to {kind!r} ({source['id']})."
+            )
+        from keeptabs.pages import compile_ignore
+
+        try:
+            compile_ignore(source["ignore"])
+        except ValueError as error:
+            raise SpecError(f"{error} (source {source['id']}).") from None
     source["max_items"] = _as_number(
         source.get("max_items", DEFAULT_MAX_ITEMS_PER_FETCH),
         what=f"max_items of {source['id']}",
