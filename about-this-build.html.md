@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-16 11:44 UTC** from commit a5d50c2 on branch main, for **keeptabs 0.0.8** (from pyproject.toml).
+This documentation was built on **2026-12-24 04:49 UTC** from commit 81b2c56 on branch main, for **keeptabs 0.0.9** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install keeptabs` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a5d50c27f3dfe7b72321fb30569440d3410af7ca |
+| Commit              | 81b2c5604be872bac164a18da7751fa6563ed6e0 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/keeptabs                                                           |
-| Run          | 49788493576                                                                   |
+| Run          | 51512079026                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | a5d50c27f3dfe7b72321fb30569440d3410af7ca (in the history of the built commit) |
+| Event commit | 81b2c5604be872bac164a18da7751fa6563ed6e0 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.8, the same as the documented version.
+Latest release: 0.0.10, newer than the documented version (0.0.9).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/keeptabs && cd keeptabs
-git checkout a5d50c27f3dfe7b72321fb30569440d3410af7ca
-pip install "epythet==0.2.26"
+git checkout 81b2c5604be872bac164a18da7751fa6563ed6e0
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

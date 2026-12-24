@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=53b53b71"></script>
+    <script src="_static/documentation_options.js?v=f7cdbf68"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.8" />
+  <meta name="docsearch:version" content="0.0.9" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -447,7 +447,7 @@ keeptabs<span class="w"> </span>tick<span class="w"> </span>--watch<span class="
 </tbody>
 </table>
 </div>
-<p>The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and cap a fetch at <code class="docutils literal notranslate"><span class="pre">max_items</span></code>. <code class="docutils literal notranslate"><span class="pre">epo_ops</span></code> is the one kind that needs credentials (an OAuth token call; the key and secret go to the token endpoint only). A fetcher of your own can send request headers or a POST body through <code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">headers=...,</span> <span class="pre">data=...)</span></code>; pass them only when needed, so an <code class="docutils literal notranslate"><span class="pre">http_get</span></code> that predates them keeps working for the other kinds.</p>
+<p>The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and the first fetch takes at most <code class="docutils literal notranslate"><span class="pre">max_items</span></code>; a later one takes what is new, up to 1000. <code class="docutils literal notranslate"><span class="pre">openalex</span></code> is the exception to the day of overlap: it asks a fortnight back by publication date (works are often indexed late), and works already delivered do not count against the 1000. Each fetch therefore pages through the whole fortnight again (up to 200 works a request), so keep the filter narrow. Beyond 1000 new works a fetch, the rest wait for the next one and are lost once they leave the fortnight. A work indexed more than 14 days after its publication date may not be seen (OpenAlex’s filter for that needs a paid plan). <code class="docutils literal notranslate"><span class="pre">epo_ops</span></code> is the one kind that needs credentials (an OAuth token call; the key and secret go to the token endpoint only). A fetcher of your own can send request headers or a POST body through <code class="docutils literal notranslate"><span class="pre">http_get(url,</span> <span class="pre">headers=...,</span> <span class="pre">data=...)</span></code>; pass them only when needed, so an <code class="docutils literal notranslate"><span class="pre">http_get</span></code> that predates them keeps working for the other kinds.</p>
 <p>Some things only you can do, such as subscribing to a newsletter or providing a key. An agent records them with <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">add-action</span></code>, the sources that depend on them are skipped until <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">resolve-action</span></code>, and <code class="docutils literal notranslate"><span class="pre">keeptabs</span> <span class="pre">pending</span></code> lists what is waiting on you.</p>
 <section id="watching-a-page-that-has-no-feed">
 <h3>Watching a page that has no feed<a class="headerlink" href="#watching-a-page-that-has-no-feed" title="Link to this heading">#</a></h3>
@@ -592,7 +592,7 @@ keeptabs<span class="w"> </span>schedule<span class="w"> </span>--kind<span clas
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-16 11:44 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/a5d50c27f3dfe7b72321fb30569440d3410af7ca">a5d50c2</a> (main) · keeptabs 0.0.8 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 04:49 UTC from <a href="https://github.com/thorwhalen/keeptabs/commit/81b2c5604be872bac164a18da7751fa6563ed6e0">81b2c56</a> (main) · keeptabs 0.0.9 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

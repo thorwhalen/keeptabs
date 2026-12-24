@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=53b53b71"></script>
+    <script src="../../_static/documentation_options.js?v=f7cdbf68"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.8" />
+  <meta name="docsearch:version" content="0.0.9" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -719,7 +719,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">cursor, ``since``: the day of the last fetch. The next fetch asks for what is dated</span>
 <span class="sd">on or after the day *before* it (:data:`OVERLAP_DAYS`), so an item that arrives late</span>
 <span class="sd">is still seen; the engine stores each item once, so the overlap costs nothing. The</span>
-<span class="sd">first fetch has no date filter and takes the newest ``max_items``.</span>
+<span class="sd">first fetch has no date filter and takes the newest ``max_items``. ``openalex``</span>
+<span class="sd">asks a fortnight back, so its cursor also keeps the works already delivered in that</span>
+<span class="sd">window (``seen``): they do not count against the cap.</span>
 
 <span class="sd">Targets, by kind:</span>
 
@@ -871,10 +873,18 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="fetch_openalex">
 <a class="viewcode-back" href="../../_autosummary/keeptabs.scholarly.html#keeptabs.scholarly.fetch_openalex">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch_openalex</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">_http_get</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="n">today</span><span class="o">=</span><span class="n">_today</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""The newest OpenAlex works matching the filter ``source['target']``."""</span>
+<span class="w">    </span><span class="sd">"""The newest OpenAlex works matching the filter ``source['target']``.</span>
+
+<span class="sd">    A dated fetch pages until it has :data:`SAFETY_MAX_ITEMS` works that no earlier</span>
+<span class="sd">    fetch delivered, or the window ends. ``state['seen']`` maps the id of each</span>
+<span class="sd">    delivered work still inside the window to its publication date; a work cut off</span>
+<span class="sd">    by the cap is not in it, so a later fetch can still take it.</span>
+<span class="sd">    """</span>
     <span class="n">today</span> <span class="o">=</span> <span class="n">today</span><span class="p">()</span>
     <span class="n">since</span> <span class="o">=</span> <span class="n">_since</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="n">OPENALEX_OVERLAP_DAYS</span><span class="p">)</span>
     <span class="n">limit</span> <span class="o">=</span> <span class="n">_limit</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">since</span><span class="p">)</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">(</span><span class="n">state</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"seen"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">delivered</span><span class="p">,</span> <span class="n">new</span> <span class="o">=</span> <span class="p">{},</span> <span class="mi">0</span>
     <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"filter"</span><span class="p">:</span> <span class="n">_join_filters</span><span class="p">(</span>
             <span class="n">_target</span><span class="p">(</span><span class="n">source</span><span class="p">),</span>
@@ -891,9 +901,21 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
             <span class="n">params</span><span class="p">[</span><span class="n">param</span><span class="p">]</span> <span class="o">=</span> <span class="n">env</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
     <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">limit</span><span class="p">:</span>
+    <span class="k">while</span> <span class="n">new</span> <span class="o">&lt;</span> <span class="n">limit</span><span class="p">:</span>
         <span class="n">reply</span> <span class="o">=</span> <span class="n">_json</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">OPENALEX_API</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">(</span><span class="n">params</span><span class="p">,</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">':,*'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">http_get</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">work</span> <span class="ow">in</span> <span class="n">reply</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">,</span> <span class="p">[]):</span>
+            <span class="n">work_id</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span>
+            <span class="n">url</span> <span class="o">=</span> <span class="n">_doi_url</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">))</span> <span class="ow">or</span> <span class="n">work_id</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">work_id</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                <span class="n">delivered</span><span class="p">[</span><span class="n">work_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publication_date"</span><span class="p">)</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="n">new</span> <span class="o">&gt;=</span> <span class="n">limit</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="n">new</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">work_id</span><span class="p">:</span>
+                <span class="n">delivered</span><span class="p">[</span><span class="n">work_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publication_date"</span><span class="p">)</span>
             <span class="n">authors</span> <span class="o">=</span> <span class="p">[</span>
                 <span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authorships"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
@@ -903,7 +925,7 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
             <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">"url"</span><span class="p">:</span> <span class="n">_doi_url</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">))</span> <span class="ow">or</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
+                    <span class="s2">"url"</span><span class="p">:</span> <span class="n">url</span><span class="p">,</span>
                     <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">),</span>
                     <span class="s2">"summary"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span>
                         <span class="n">_abstract_from_inverted_index</span><span class="p">(</span>
@@ -927,7 +949,13 @@ window.runMermaid = runMermaid;</script>
         <span class="p">):</span>
             <span class="k">break</span>
         <span class="n">params</span><span class="p">[</span><span class="s2">"cursor"</span><span class="p">]</span> <span class="o">=</span> <span class="n">next_cursor</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">items</span> <span class="k">if</span> <span class="n">i</span><span class="p">[</span><span class="s2">"url"</span><span class="p">]][:</span><span class="n">limit</span><span class="p">],</span> <span class="n">_next_state</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">)</span></div>
+    <span class="n">window</span> <span class="o">=</span> <span class="p">(</span><span class="n">today</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">OPENALEX_OVERLAP_DAYS</span><span class="p">))</span><span class="o">.</span><span class="n">isoformat</span><span class="p">()</span>
+    <span class="n">kept</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">work_id</span><span class="p">:</span> <span class="n">published</span>
+        <span class="k">for</span> <span class="n">work_id</span><span class="p">,</span> <span class="n">published</span> <span class="ow">in</span> <span class="p">{</span><span class="o">**</span><span class="n">seen</span><span class="p">,</span> <span class="o">**</span><span class="n">delivered</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">published</span> <span class="ow">and</span> <span class="n">published</span> <span class="o">&gt;=</span> <span class="n">window</span>  <span class="c1"># older ones are never asked again</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="n">items</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="n">_next_state</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">today</span><span class="p">),</span> <span class="s2">"seen"</span><span class="p">:</span> <span class="n">kept</span><span class="p">}</span></div>
 
 
 

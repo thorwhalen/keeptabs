@@ -97,8 +97,8 @@ GET a URL politely: identified, and conditional when validators are known.
 
 `headers` adds or replaces request headers (an `Authorization` for a service
 that needs credentials); `data` (bytes) makes the request a POST with that body,
-for the token call of an OAuth service. A fetcher passes either one \*\*only when it
-needs it\*\*, so an `http_get` that predates them keeps working for every other kind.
+for the token call of an OAuth service. A fetcher passes either one **only when it
+needs it**, so an `http_get` that predates them keeps working for every other kind.
 
 * **Return type:**
   [`Response`](keeptabs.fetchers.html.md#keeptabs.fetchers.Response)

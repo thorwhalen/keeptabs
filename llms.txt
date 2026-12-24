@@ -20,7 +20,7 @@
 - [keeptabs.stores](_autosummary/keeptabs.stores.html.md): Where specs and acquired data live, behind MutableMapping interfaces.
 - [keeptabs.util](_autosummary/keeptabs.util.html.md): Small pure helpers: app directories, durations, timestamps, URL canonicalisation.
 - [For AI agents](ai-agents.html.md): keeptabs ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-16 11:44 UTC from commit a5d50c2 on branch main, for keeptab...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 04:49 UTC from commit 81b2c56 on branch main, for keeptab...
 
 ## Optional
 
