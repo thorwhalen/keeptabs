@@ -520,13 +520,13 @@ def test_openalex_works_already_delivered_do_not_use_up_the_cap(monkeypatch):
     first, state = fetch({})
     assert _numbers(first) == [1, 2] and set(state["seen"]) == {f"https://openalex.org/W{n}" for n in (1, 2)}
     second, state = fetch(state)
-    assert _numbers(second) == [1, 2, 3, 4]  # the two seen ones, then two new
+    assert _numbers(second) == [3, 4]  # the two seen ones are passed over
     third, state = fetch(state)
-    assert _numbers(third) == [1, 2, 3, 4, 5, 6]  # what the cap cut off is taken later
+    assert _numbers(third) == [5, 6]  # what the cap cut off is taken later
 
 
 def test_openalex_forgets_delivered_works_that_left_the_window():
     web = _openalex_window((3, "2026-12-05"))
-    state = {"since": "2026-12-05", "seen": {"old": "2026-11-01", "undated": None, "recent": "2026-12-01"}}
+    state = {"since": "2026-12-05", "seen": {"old": "2026-11-01", "undated": None, "edge": "2026-11-22", "recent": "2026-12-01"}}
     _, after = fetch_openalex(_source("openalex", "x"), state=state, http_get=web, env={}, today=lambda: TODAY)
-    assert set(after["seen"]) == {"undated", "recent", "https://openalex.org/W3"}
+    assert set(after["seen"]) == {"edge", "recent", "https://openalex.org/W3"}

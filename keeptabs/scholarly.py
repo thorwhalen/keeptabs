@@ -192,10 +192,12 @@ def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_
             url = _doi_url(work.get("doi")) or work_id
             if not url:
                 continue
-            if work_id not in seen:
-                if new >= limit:
-                    continue
-                new += 1
+            if work_id in seen:
+                delivered[work_id] = work.get("publication_date")
+                continue
+            if new >= limit:
+                break
+            new += 1
             if work_id:
                 delivered[work_id] = work.get("publication_date")
             authors = [
@@ -235,7 +237,7 @@ def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_
     kept = {
         work_id: published
         for work_id, published in {**seen, **delivered}.items()
-        if not published or published >= window  # older ones are never asked again
+        if published and published >= window  # older ones are never asked again
     }
     return items, {**_next_state(state, today), "seen": kept}
 
