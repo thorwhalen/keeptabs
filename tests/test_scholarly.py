@@ -71,7 +71,7 @@ def test_openalex_reads_works_and_keeps_a_day_cursor():
         env={},
         today=lambda: TODAY,
     )
-    assert len(items) == 2 and state == {"since": "2026-12-06"}
+    assert len(items) == 2 and state["since"] == "2026-12-06"
     first = items[0]
     assert first["url"].startswith("https://doi.org/") and first["guid"].startswith("https://openalex.org/W")
     assert first["published"] and first["title"]
@@ -89,7 +89,7 @@ def test_openalex_reads_works_and_keeps_a_day_cursor():
     second = _query(web.urls[-1])
     assert "from_publication_date:2026-11-22" in second["filter"]  # a fortnight of overlap
     assert second["api_key"] == "k" and second["mailto"] == "me@example.org"
-    assert again == {"since": "2026-12-06"}
+    assert again["since"] == "2026-12-06"
 
 
 def test_openalex_abstract_is_rebuilt_from_the_inverted_index():
@@ -492,3 +492,41 @@ def test_the_same_doi_from_openalex_and_crossref_has_one_url():
     a, _ = fetch_openalex(_source("openalex", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(alex).encode()), env={}, today=lambda: TODAY)
     c, _ = fetch_crossref(_source("crossref", "x"), state={}, http_get=lambda u, **k: Response(200, json.dumps(cross).encode()), env={}, today=lambda: TODAY)
     assert a[0]["url"] == c[0]["url"]
+
+
+def _openalex_window(*works):
+    """An OpenAlex stub serving ``(number, publication_date)`` works, two a page."""
+    results = [{"id": f"https://openalex.org/W{n}", "display_name": "t", "publication_date": d} for n, d in works]
+
+    def web(url, **kw):
+        start = 0 if _query(url)["cursor"] == "*" else int(_query(url)["cursor"])
+        more = str(start + 2) if start + 2 < len(results) else None
+        return Response(200, json.dumps({"results": results[start : start + 2], "meta": {"next_cursor": more}}).encode())
+
+    return web
+
+
+def _numbers(items):
+    return [int(i["guid"].rsplit("W", 1)[1]) for i in items]
+
+
+def test_openalex_works_already_delivered_do_not_use_up_the_cap(monkeypatch):
+    monkeypatch.setattr("keeptabs.scholarly.SAFETY_MAX_ITEMS", 2)
+    web = _openalex_window(*[(n, "2026-12-01") for n in range(1, 8)])
+
+    def fetch(state):
+        return fetch_openalex(_source("openalex", "x", max_items=2), state=state, http_get=web, env={}, today=lambda: TODAY)
+
+    first, state = fetch({})
+    assert _numbers(first) == [1, 2] and set(state["seen"]) == {f"https://openalex.org/W{n}" for n in (1, 2)}
+    second, state = fetch(state)
+    assert _numbers(second) == [1, 2, 3, 4]  # the two seen ones, then two new
+    third, state = fetch(state)
+    assert _numbers(third) == [1, 2, 3, 4, 5, 6]  # what the cap cut off is taken later
+
+
+def test_openalex_forgets_delivered_works_that_left_the_window():
+    web = _openalex_window((3, "2026-12-05"))
+    state = {"since": "2026-12-05", "seen": {"old": "2026-11-01", "undated": None, "recent": "2026-12-01"}}
+    _, after = fetch_openalex(_source("openalex", "x"), state=state, http_get=web, env={}, today=lambda: TODAY)
+    assert set(after["seen"]) == {"undated", "recent", "https://openalex.org/W3"}

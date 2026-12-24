@@ -5,7 +5,9 @@ Each fetcher follows the fetcher contract of :mod:`keeptabs.fetchers`
 cursor, ``since``: the day of the last fetch. The next fetch asks for what is dated
 on or after the day *before* it (:data:`OVERLAP_DAYS`), so an item that arrives late
 is still seen; the engine stores each item once, so the overlap costs nothing. The
-first fetch has no date filter and takes the newest ``max_items``.
+first fetch has no date filter and takes the newest ``max_items``. ``openalex``
+asks a fortnight back, so its cursor also keeps the works already delivered in that
+window (``seen``): they do not count against the cap.
 
 Targets, by kind:
 
@@ -155,10 +157,18 @@ def _abstract_from_inverted_index(index) -> str:
 
 
 def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_today):
-    """The newest OpenAlex works matching the filter ``source['target']``."""
+    """The newest OpenAlex works matching the filter ``source['target']``.
+
+    A dated fetch pages until it has :data:`SAFETY_MAX_ITEMS` works that no earlier
+    fetch delivered, or the window ends. ``state['seen']`` maps the id of each
+    delivered work still inside the window to its publication date; a work cut off
+    by the cap is not in it, so a later fetch can still take it.
+    """
     today = today()
     since = _since(state, today, overlap=OPENALEX_OVERLAP_DAYS)
     limit = _limit(source, since)
+    seen = (state or {}).get("seen") or {}
+    delivered, new = {}, 0
     params = {
         "filter": _join_filters(
             _target(source),
@@ -175,9 +185,19 @@ def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_
         if env.get(name):
             params[param] = env[name]
     items = []
-    while len(items) < limit:
+    while new < limit:
         reply = _json(f"{OPENALEX_API}?{urlencode(params, safe=':,*')}", http_get)
         for work in reply.get("results", []):
+            work_id = work.get("id")
+            url = _doi_url(work.get("doi")) or work_id
+            if not url:
+                continue
+            if work_id not in seen:
+                if new >= limit:
+                    continue
+                new += 1
+            if work_id:
+                delivered[work_id] = work.get("publication_date")
             authors = [
                 (a.get("author") or {}).get("display_name")
                 for a in work.get("authorships") or []
@@ -187,7 +207,7 @@ def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_
             )
             items.append(
                 {
-                    "url": _doi_url(work.get("doi")) or work.get("id"),
+                    "url": url,
                     "title": strip_html(work.get("display_name") or ""),
                     "summary": strip_html(
                         _abstract_from_inverted_index(
@@ -211,7 +231,13 @@ def fetch_openalex(source, *, state, http_get=_http_get, env=os.environ, today=_
         ):
             break
         params["cursor"] = next_cursor
-    return [i for i in items if i["url"]][:limit], _next_state(state, today)
+    window = (today - timedelta(days=OPENALEX_OVERLAP_DAYS)).isoformat()
+    kept = {
+        work_id: published
+        for work_id, published in {**seen, **delivered}.items()
+        if not published or published >= window  # older ones are never asked again
+    }
+    return items, {**_next_state(state, today), "seen": kept}
 
 
 def _crossref_date(parts) -> str | None:
