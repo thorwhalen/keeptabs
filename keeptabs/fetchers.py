@@ -12,7 +12,8 @@ A fetcher is a function ``fetch(source, *, state, http_get) -> (items, state)``:
   must not log those arguments: they can hold a credential,
 - ``items`` are raw item dicts with at least ``url`` and ``title``; an item may
   also carry a ``key``, which then identifies it instead of its URL (a watched page
-  keeps one item per version of the same URL).
+  keeps one item per version of the same URL), or an ``entry_url``, its URL with the
+  fragment kept, which tells apart the entries of one feed that link to one page.
 
 :data:`DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping
 to :func:`keeptabs.engine.tick` to add a kind or replace one. A spec may use any
@@ -27,10 +28,11 @@ import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import timedelta
 from html import unescape
-from urllib.parse import quote_plus, urlparse
+from urllib.parse import quote_plus, urldefrag, urlparse
 
-from keeptabs.util import item_id, to_datetime
+from keeptabs.util import canonical_url, isoformat, item_id, to_datetime, utcnow
 
 USER_AGENT = "keeptabs (+https://github.com/thorwhalen/keeptabs)"
 HTTP_TIMEOUT_SECONDS = 30
@@ -38,6 +40,8 @@ ARXIV_API = "https://export.arxiv.org/api/query"
 HACKERNEWS_API = "https://hn.algolia.com/api/v1/search_by_date"
 GOOGLE_NEWS_RSS = "https://news.google.com/rss/search"
 GITHUB = "https://github.com"
+# a message can arrive days after the date its sender wrote on it
+EMAIL_OVERLAP_DAYS = 3
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _SPACE_RE = re.compile(r"\s+")
@@ -163,7 +167,22 @@ def _conditional_get(url, *, state, http_get):
     return response, new_state
 
 
-def _parse_feed(body: bytes) -> list:
+def _entry_url(link: str) -> dict:
+    """The ``entry_url`` of a feed entry whose link has a fragment, else nothing.
+
+    >>> _entry_url('https://example.com/changelog/#v2')
+    {'entry_url': 'https://example.com/changelog#v2'}
+    >>> _entry_url('https://example.com/changelog')
+    {}
+    """
+    fragment = urldefrag(link).fragment
+    if not fragment or not link.startswith("http"):
+        return {}
+    return {"entry_url": f"{canonical_url(link)}#{fragment}"}
+
+
+def _parse_feed(body: bytes) -> tuple:
+    """``(items, format)`` of a reply; the format is empty when it is not a feed."""
     import feedparser  # imported here so that importing keeptabs stays cheap
 
     def published(entry):
@@ -172,7 +191,8 @@ def _parse_feed(body: bytes) -> list:
             return None
         return "%04d-%02d-%02dT%02d:%02d:%02d+00:00" % tuple(parsed[:6])
 
-    return [
+    parsed = feedparser.parse(body)
+    items = [
         {
             "url": entry.get("link", ""),
             "title": strip_html(entry.get("title", "")),
@@ -180,21 +200,33 @@ def _parse_feed(body: bytes) -> list:
             "published": published(entry),
             "author": entry.get("author"),
             "guid": entry.get("id"),
+            **_entry_url(entry["link"]),
         }
-        for entry in feedparser.parse(body).entries
+        for entry in parsed.entries
         if entry.get("link")
     ]
+    return items, parsed.get("version") or ("unknown" if parsed.entries else "")
 
 
 def _fetch_feed_url(url, source, *, state, http_get):
-    response, new_state = _conditional_get(url, state=state, http_get=http_get)
+    # validators are sent only for a reply that was read as a feed: "not modified" would
+    # otherwise vouch for a page that is not one
+    known = state if state.get("format") else {}
+    response, new_state = _conditional_get(url, state=known, http_get=http_get)
     if response.status == 304:
         return [], new_state
-    return _parse_feed(response.body)[: source["max_items"]], new_state
+    items, new_state["format"] = _parse_feed(response.body)
+    if not new_state["format"]:
+        kind = response.headers.get("content-type") or "no content type"
+        raise RuntimeError(
+            f"{urlparse(url).netloc} answered with something that is not a feed ({kind}). "
+            "The feed may have moved: look for its new address on the site."
+        )
+    return items[: source["max_items"]], new_state
 
 
 def fetch_feed(source, *, state, http_get=http_get):
-    """An RSS, Atom or JSON feed at ``source['url']``."""
+    """An RSS or Atom feed at ``source['url']``."""
     return _fetch_feed_url(source["url"], source, state=state, http_get=http_get)
 
 
@@ -264,15 +296,34 @@ def _read_mail(ref, *, since, limit):
     return correspond_tools.read(ref, since=since, limit=limit)
 
 
-def fetch_email(source, *, state, http_get=None, read_mail=_read_mail):
+def _mail_since(cursor, *, now) -> str | None:
+    """When to read mail from: :data:`EMAIL_OVERLAP_DAYS` before the cursor. ``None``, as
+    on a first fetch, for a cursor in the future: it says nothing about what was read.
+
+    >>> now = to_datetime('2026-01-08')
+    >>> _mail_since('2026-01-07T00:00:00+00:00', now=now)
+    '2026-01-04T00:00:00+00:00'
+    >>> _mail_since('2027-01-07T00:00:00+00:00', now=now), _mail_since(None, now=now)
+    (None, None)
+    """
+    if not cursor or to_datetime(cursor) > now:
+        return None
+    return isoformat(to_datetime(cursor) - timedelta(days=EMAIL_OVERLAP_DAYS))
+
+
+def fetch_email(source, *, state, http_get=None, read_mail=_read_mail, now=utcnow):
     """Newsletter issues in the inbox, from ``source['sender']`` (all mail if empty).
 
-    Each message becomes one item, carrying the links found in its body. The
-    cursor is the time of the newest message seen.
+    Each message becomes one item, carrying the links found in its body. The cursor is
+    the date of the newest message seen, never later than now, and each fetch looks
+    :data:`EMAIL_OVERLAP_DAYS` back from it: that date is the sender's, so it can be
+    wrong, and mail can arrive late. The engine stores each message once.
     """
+    now = now()
+    since = _mail_since(state.get("since"), now=now)
     result = read_mail(
         f"email:{source.get('sender') or ''}",
-        since=state.get("since"),
+        since=since,
         limit=source["max_items"],
     )
     if isinstance(result, dict) and not result.get("ok", True):
@@ -281,7 +332,7 @@ def fetch_email(source, *, state, http_get=None, read_mail=_read_mail):
         )
     messages = result.get("messages", []) if isinstance(result, dict) else result
     items = []
-    newest = state.get("since")
+    newest = to_datetime(state["since"]) if since else None
     for message in messages:
         native = message.get("native") or {}
         body = message.get("body") or message.get("text") or ""
@@ -302,9 +353,10 @@ def fetch_email(source, *, state, http_get=None, read_mail=_read_mail):
                 "links": extract_links(native.get("html") or body)[:200],
             }
         )
-        if sent_at and (newest is None or to_datetime(sent_at) > to_datetime(newest)):
-            newest = sent_at
-    return items, {**state, "since": newest}
+        if sent_at:
+            sent = min(to_datetime(sent_at), now)
+            newest = max(newest or sent, sent)
+    return items, {**state, "since": isoformat(newest) if newest else None}
 
 
 DEFAULT_FETCHERS = {

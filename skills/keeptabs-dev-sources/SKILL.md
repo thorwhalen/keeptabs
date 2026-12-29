@@ -16,7 +16,7 @@ def fetch_<kind>(source, *, state, http_get=http_get) -> tuple[list[dict], dict]
 - `source` is a normalized source record. Its target field is named in `SOURCE_TARGET_FIELD` in `keeptabs/spec.py`, and is `target` for a kind that is not listed there.
 - `state` is the cursor this fetcher returned last time. Return the new one.
 - Every request goes through `http_get`. A fetcher that opens its own connection cannot be tested offline.
-- Each raw item has `url` and `title`, and when known `summary`, `published` (ISO 8601), `author`, `guid`.
+- Each raw item has `url` and `title`, and when known `summary`, `published` (ISO 8601), `author`, `guid`. The engine drops the fragment of `url` to recognize a page; a fetcher whose entries differ only by it adds `entry_url`, the URL with its fragment.
 - Raise on failure. The engine records the error, backs off, and carries on with the other sources.
 
 ## Adding a kind

@@ -5,6 +5,7 @@ is due is computed from stored state, so any trigger works (cron, launchd, a
 systemd timer, a loop) and a missed run is simply caught up by the next one.
 """
 
+from collections import Counter
 from contextlib import contextmanager, nullcontext
 from datetime import timedelta
 from functools import partial
@@ -107,6 +108,45 @@ def _item_key(raw: dict) -> str:
     )
 
 
+def _same_entry(stored: dict, raw: dict) -> bool:
+    """Whether a stored item is this feed entry. The title or the date must agree too:
+    some feeds give all their entries one ``guid``."""
+    if stored.get("guid") and raw.get("guid") and stored["guid"] != raw["guid"]:
+        return False
+    return any(
+        raw.get(name) and stored.get(name) == raw[name]
+        for name in ("title", "published")
+    )
+
+
+def _shared_urls(raw_items) -> set:
+    """The keys that several entries of one fetch share, though their links differ."""
+    links = {(_item_key(raw), raw.get("entry_url")) for raw in raw_items}
+    counts = Counter(key for key, _ in links)
+    return {key for key, count in counts.items() if count > 1}
+
+
+def _own_key(raw: dict, mall, *, source_id, shared) -> str:
+    """The key of a raw item: its URL without the fragment, so that one page is one item
+    however it was linked, except for a feed entry that is one of several on that page
+    (a changelog's ``page#v1``, ``page#v2``), which keeps its fragment.
+
+    An entry stored under the plain URL before a second one appeared keeps that key.
+    """
+    key, entry_url = _item_key(raw), raw.get("entry_url")
+    if not entry_url or raw.get("key"):
+        return key
+    own_id, plain_id = item_id(entry_url), item_id(key)
+    if own_id in mall["items"] or own_id in mall["dropped"]:
+        return entry_url
+    stored = mall["items"].get(plain_id) or mall["dropped"].get(plain_id)
+    if stored is None:
+        return entry_url if key in shared else key
+    if _same_entry(stored, raw):
+        return key
+    return entry_url if key in shared or stored.get("source") == source_id else key
+
+
 def _observe_entities(entities_store, spec, item, *, now):
     known = {entity["id"]: entity for entity in spec["entities"]}
     for entity_id in item["entities"]:
@@ -131,9 +171,11 @@ def _observe_entities(entities_store, spec, item, *, now):
 
 
 def _store_new_items(raw_items, spec, source, mall, *, matcher, now, run):
+    raw_items = list(raw_items)
+    shared = _shared_urls(raw_items)
     for raw in raw_items:
         run["fetched"] += 1
-        key = _item_key(raw)
+        key = _own_key(raw, mall, source_id=source["id"], shared=shared)
         if not key:
             continue
         identifier = item_id(key)
