@@ -156,6 +156,60 @@ def test_one_page_is_still_one_item_across_sources():
     assert list(mall["items"]) == [item_id("https://blog.example.org/post")]
 
 
+def _item(title, date, *, fragment, guid=None):
+    guid = f"<guid isPermaLink='false'>{guid}</guid>" if guid else ""
+    date = f"<pubDate>{date:02d} Jan 2026 09:00:00 GMT</pubDate>" if date else ""
+    return f"<item><title>{title}</title><link>{PAGE}#{fragment}</link>{guid}{date}</item>"
+
+
+def _kept(mall, *runs):
+    return [_fetch(mall, _rss(*run))["items_kept"] for run in runs]
+
+
+@pytest.mark.parametrize(
+    "runs",
+    [
+        [_item("A", 1, fragment="rss", guid="g"), _item("B", 2, fragment="rss", guid="g")],
+        [_item("A", None, fragment="rss", guid="g"), _item("B", None, fragment="rss", guid="g")],
+        [_item("A", 1, fragment="rss", guid=f"g{n}") for n in range(4)],
+        [_item("ABCD"[n], 1 + n, fragment=f"r{n}", guid="g") for n in range(4)],
+        [_item("A", 1, fragment=f"r{n}") for n in range(4)],
+    ],
+    ids=["edited", "edited, no date", "a new guid each run", "a new fragment each run", "a new fragment, no guid"],
+)
+def test_one_entry_with_a_fragment_is_delivered_once(runs):
+    assert sum(_kept(memory_mall(), *([run] for run in runs))) == 1
+
+
+@pytest.mark.parametrize("guid", [None, PAGE], ids=["no guid", "one guid for all"])
+def test_entries_that_share_a_title_or_a_date_are_told_apart(guid):
+    same_day = [_item(v, 1, fragment=v, guid=guid) for v in ("v1", "v2", "v3")]
+    assert _kept(memory_mall(), same_day[:1], same_day[::-1]) == [1, 2]
+    same_title = [_item("Bug fixes", n, fragment=f"v{n}", guid=guid) for n in (1, 2, 3)]
+    assert _kept(memory_mall(), *([entry] for entry in same_title)) == [1, 1, 1]
+
+
+def test_a_page_and_a_place_on_it_with_one_guid_are_one_item():
+    page = _item("A", 1, fragment="more", guid="g").replace("#more", "")
+    assert _kept(memory_mall(), [_item("A", 1, fragment="more", guid="g"), page], [page]) == [1, 0]
+
+
+def test_an_entry_dropped_under_its_own_fragment_stays_dropped():
+    mall = memory_mall()
+    v1, v2 = _item("v1", 1, fragment="v1"), _item("v2", 2, fragment="v2")
+    _kept(mall, [v1, v2])
+    for key in list(mall["items"]):
+        mall["dropped"][key] = mall["items"][key]
+        del mall["items"][key]
+    assert _kept(mall, [v2], [v2, v1]) == [0, 0]
+
+
+def test_a_malformed_link_does_not_cost_the_entries_before_it():
+    bad = "<item><title>bad</title><link>https://b.example.org:port/x#b</link></item>"
+    good, mall = _item("v1", 1, fragment="v1"), memory_mall()
+    assert _fetch(mall, _rss(good, bad))["failures"] and _titles(mall) == ["v1"]
+
+
 # --- feeds: a reply that is not a feed
 
 
@@ -165,6 +219,10 @@ def test_a_reply_that_is_not_a_feed_is_a_failure(body):
     result = _fetch(mall, body)
     assert "feeds.example.org answered with something that is not a feed" in result["failures"][0]["error"]
     assert mall["state"]["source--feed0"]["failures"] == 1
+
+
+def test_entries_without_the_root_of_a_feed_are_still_read():
+    assert _fetch(memory_mall(), _rss(_entry("v1"))[len("<rss version='2.0'>") : -len("</rss>")])["items_kept"] == 1
 
 
 @pytest.mark.parametrize("body", [_rss(), b"<feed xmlns='http://www.w3.org/2005/Atom'><title>t</title></feed>", b"<rss version='2.0'><channel><title>cut"])

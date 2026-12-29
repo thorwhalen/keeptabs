@@ -109,21 +109,33 @@ def _item_key(raw: dict) -> str:
 
 
 def _same_entry(stored: dict, raw: dict) -> bool:
-    """Whether a stored item is this feed entry. The title or the date must agree too:
-    some feeds give all their entries one ``guid``."""
-    if stored.get("guid") and raw.get("guid") and stored["guid"] != raw["guid"]:
-        return False
-    return any(
-        raw.get(name) and stored.get(name) == raw[name]
+    """Whether the item stored under a page's plain URL is this feed entry.
+
+    The link with its fragment, or the ``guid``, says so. Without them the title and
+    the date do, and for an item stored without its fragment (by an earlier version)
+    one of the two is enough, so that an entry edited since is not delivered twice.
+    """
+    agree = [
+        bool(raw.get(name)) and stored.get(name) == raw[name]
         for name in ("title", "published")
-    )
+    ]
+    if stored.get("entry_url"):
+        if stored["entry_url"] == raw["entry_url"]:
+            return True
+    elif all(agree):
+        return True
+    guid, known = raw.get("guid"), stored.get("guid")
+    if guid and known and _item_key({"url": guid}) != _item_key(raw):
+        return guid == known  # a guid that is only the page's URL tells nothing apart
+    return all(agree) if stored.get("entry_url") else any(agree)
 
 
 def _shared_urls(raw_items) -> set:
-    """The keys that several entries of one fetch share, though their links differ."""
-    links = {(_item_key(raw), raw.get("entry_url")) for raw in raw_items}
-    counts = Counter(key for key, _ in links)
-    return {key for key, count in counts.items() if count > 1}
+    """The keys that several entries of one fetch share while their fragments differ."""
+    links = {
+        raw["entry_url"]: _item_key(raw) for raw in raw_items if raw.get("entry_url")
+    }
+    return {key for key, count in Counter(links.values()).items() if count > 1}
 
 
 def _own_key(raw: dict, mall, *, source_id, shared) -> str:

@@ -175,10 +175,13 @@ def _entry_url(link: str) -> dict:
     >>> _entry_url('https://example.com/changelog')
     {}
     """
-    fragment = urldefrag(link).fragment
-    if not fragment or not link.startswith("http"):
-        return {}
-    return {"entry_url": f"{canonical_url(link)}#{fragment}"}
+    try:
+        fragment = urldefrag(link).fragment
+        if fragment and link.startswith("http"):
+            return {"entry_url": f"{canonical_url(link)}#{fragment}"}
+    except ValueError:  # a malformed link must not cost the entries around it
+        pass
+    return {}
 
 
 def _parse_feed(body: bytes) -> tuple:
