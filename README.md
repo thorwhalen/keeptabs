@@ -67,7 +67,7 @@ keeptabs tick --watch music-ai --force
 
 | Source kind | Target | Notes |
 |---|---|---|
-| `feed` | feed URL | RSS, Atom or JSON Feed, fetched conditionally |
+| `feed` | feed URL | RSS or Atom, fetched conditionally |
 | `arxiv` | arXiv query | newest first |
 | `github_releases` | `owner/name` | releases of a repository |
 | `hackernews` | search words | |
@@ -79,6 +79,8 @@ keeptabs tick --watch music-ai --force
 | `europepmc` | a Europe PMC query | newest by first index date; preprints and open-access status; no key |
 | `page` | a web page URL | a page with no feed (pricing, changelog, docs): one item at the first capture, then one per change of its readable text (old → new, added, removed); keeps all its items by default; `ignore` (a regular expression, or a list) drops lines that change at every load |
 | `epo_ops` | an [EPO Open Patent Services](https://developers.epo.org) CQL query, e.g. `ta=(music and synthesis)` | patent documents by publication date (the first fetch looks back 30 days; OPS cannot sort); needs `EPO_OPS_KEY` and `EPO_OPS_SECRET` (a free registration; yours to do) |
+
+A `feed` whose entries link to places on one page (a changelog's `page#v1`, `page#v2`) gives one item per entry; any other page is one item, whatever fragment its links have. A reply that is not a feed (a site that moved and answers with a web page) is a failure, shown by `keeptabs due`. The `email` kind looks three days back at each run, so mail that arrives late, or after a message with a wrong date, is still read.
 
 The scholarly kinds keep a date cursor (the day of the last fetch, with a day of overlap, so a late arrival is still seen), take their keys and contact addresses from the environment only, and the first fetch takes at most `max_items`; a later one takes what is new, up to 1000. `openalex` is the exception to the day of overlap: it asks a fortnight back by publication date (works are often indexed late), and works already delivered do not count against the 1000. Each fetch therefore pages through the whole fortnight again (up to 200 works a request), so keep the filter narrow. Beyond 1000 new works a fetch, the rest wait for the next one and are lost once they leave the fortnight. A work indexed more than 14 days after its publication date may not be seen (OpenAlex's filter for that needs a paid plan). `epo_ops` is the one kind that needs credentials (an OAuth token call; the key and secret go to the token endpoint only). A fetcher of your own can send request headers or a POST body through `http_get(url, headers=..., data=...)`; pass them only when needed, so an `http_get` that predates them keeps working for the other kinds.
 

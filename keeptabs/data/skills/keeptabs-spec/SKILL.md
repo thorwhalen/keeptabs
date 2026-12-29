@@ -25,7 +25,7 @@ A watch starts as a vague idea and gets sharper over several conversations. Your
 
 | kind | target | notes |
 |---|---|---|
-| `feed` | feed URL | RSS, Atom or JSON Feed |
+| `feed` | feed URL | RSS or Atom |
 | `arxiv` | arXiv query, e.g. `cat:cs.SD AND all:"real-time"` | newest first |
 | `github_releases` | `owner/name` | use `--keep-all`: every release of a tracked repository matters |
 | `hackernews` | search words | |
