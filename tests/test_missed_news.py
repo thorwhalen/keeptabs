@@ -189,6 +189,26 @@ def test_entries_that_share_a_title_or_a_date_are_told_apart(guid):
     assert _kept(memory_mall(), *([entry] for entry in same_title)) == [1, 1, 1]
 
 
+def test_entries_whose_fragments_move_are_known_by_their_guid():
+    runs = [[_item(f"e{n}", n, fragment=f"r{run}-{n}", guid=f"g{n}") for n in (1, 2)] for run in range(4)]
+    assert _kept(memory_mall(), *runs) == [2, 0, 0, 0]
+    grows = [[_item(f"e{n}", n, fragment=f"item-{count - n}", guid=f"g{n}") for n in range(count, 0, -1)] for count in (2, 3, 4)]
+    mall = memory_mall()
+    _kept(mall, *grows)
+    titles = [item["title"] for item in mall["items"].values()]
+    assert len(titles) == len(set(titles))
+
+
+def test_one_entry_listed_twice_in_a_fetch_is_one_item():
+    assert _kept(memory_mall(), [_item("A", 1, fragment=f"rss-{n}", guid="g") for n in (1, 2)]) == [1]
+
+
+def test_an_old_item_with_the_same_guid_is_known_after_an_edit():
+    mall, link = memory_mall(), f"{PAGE}#unreleased"
+    mall["items"][item_id(PAGE)] = {"id": item_id(PAGE), "url": PAGE, "title": "A", "published": None, "guid": link, "source": "feed0", "acquired": isoformat(T0)}  # fmt: skip
+    assert _kept(mall, [_item("B", 2, fragment="unreleased", guid=link)]) == [0]
+
+
 def test_a_page_and_a_place_on_it_with_one_guid_are_one_item():
     page = _item("A", 1, fragment="more", guid="g").replace("#more", "")
     assert _kept(memory_mall(), [_item("A", 1, fragment="more", guid="g"), page], [page]) == [1, 0]

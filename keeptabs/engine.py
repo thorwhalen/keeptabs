@@ -8,7 +8,7 @@ systemd timer, a loop) and a missed run is simply caught up by the next one.
 from collections import Counter
 from contextlib import contextmanager, nullcontext
 from datetime import timedelta
-from functools import partial
+from functools import lru_cache, partial
 
 from keeptabs.digest import scheduled_digest
 from keeptabs.fetchers import DEFAULT_FETCHERS, http_get as default_http_get
@@ -108,6 +108,13 @@ def _item_key(raw: dict) -> str:
     )
 
 
+def _own_guid(raw: dict) -> str | None:
+    """The ``guid`` of a feed entry, or ``None`` when it is only its page's URL, which
+    some feeds give to every entry on that page."""
+    guid = str(raw.get("guid") or "")
+    return guid if guid and _item_key({"url": guid}) != _item_key(raw) else None
+
+
 def _same_entry(stored: dict, raw: dict) -> bool:
     """Whether the item stored under a page's plain URL is this feed entry.
 
@@ -124,9 +131,10 @@ def _same_entry(stored: dict, raw: dict) -> bool:
             return True
     elif all(agree):
         return True
-    guid, known = raw.get("guid"), stored.get("guid")
-    if guid and known and _item_key({"url": guid}) != _item_key(raw):
-        return guid == known  # a guid that is only the page's URL tells nothing apart
+    if _own_guid(raw) and stored.get("guid"):
+        return raw["guid"] == stored["guid"]
+    if "#" in str(raw.get("guid") or "") and raw["guid"] == stored.get("guid"):
+        return True
     return all(agree) if stored.get("entry_url") else any(agree)
 
 
@@ -138,12 +146,27 @@ def _shared_urls(raw_items) -> set:
     return {key for key, count in Counter(links.values()).items() if count > 1}
 
 
-def _own_key(raw: dict, mall, *, source_id, shared) -> str:
+def _urls_by_guid(mall, source_id) -> dict:
+    """The entries of a source that were stored with their fragment: page and guid to URL."""
+    return {
+        (_item_key(item), item["guid"]): item["url"]
+        for store in (mall["items"], mall["dropped"])
+        for item in store.values()
+        if item.get("source") == source_id
+        and item.get("entry_url")
+        and item.get("guid")
+    }
+
+
+def _own_key(raw: dict, mall, *, source_id, shared, urls_by_guid) -> str:
     """The key of a raw item: its URL without the fragment, so that one page is one item
     however it was linked, except for a feed entry that is one of several on that page
     (a changelog's ``page#v1``, ``page#v2``), which keeps its fragment.
 
-    An entry stored under the plain URL before a second one appeared keeps that key.
+    An entry stored under the plain URL before a second one appeared keeps that key, and
+    one whose fragment changed while its ``guid`` did not keeps the key it has.
+    ``urls_by_guid()`` gives those (it reads the stores, so it is called only for an
+    entry not found otherwise).
     """
     key, entry_url = _item_key(raw), raw.get("entry_url")
     if not entry_url or raw.get("key"):
@@ -153,10 +176,15 @@ def _own_key(raw: dict, mall, *, source_id, shared) -> str:
         return entry_url
     stored = mall["items"].get(plain_id) or mall["dropped"].get(plain_id)
     if stored is None:
-        return entry_url if key in shared else key
-    if _same_entry(stored, raw):
+        distinct = key in shared
+    elif _same_entry(stored, raw):
+        distinct = False
+    else:
+        distinct = key in shared or stored.get("source") == source_id
+    if not distinct:
         return key
-    return entry_url if key in shared or stored.get("source") == source_id else key
+    guid = _own_guid(raw)
+    return urls_by_guid().get((key, guid), entry_url) if guid else entry_url
 
 
 def _observe_entities(entities_store, spec, item, *, now):
@@ -185,15 +213,20 @@ def _observe_entities(entities_store, spec, item, *, now):
 def _store_new_items(raw_items, spec, source, mall, *, matcher, now, run):
     raw_items = list(raw_items)
     shared = _shared_urls(raw_items)
+    urls_by_guid = lru_cache(maxsize=None)(partial(_urls_by_guid, mall, source["id"]))
     for raw in raw_items:
         run["fetched"] += 1
-        key = _own_key(raw, mall, source_id=source["id"], shared=shared)
+        key = _own_key(
+            raw, mall, source_id=source["id"], shared=shared, urls_by_guid=urls_by_guid
+        )
         if not key:
             continue
         identifier = item_id(key)
         if identifier in mall["items"] or identifier in mall["dropped"]:
             continue
         run["new"] += 1
+        if key == raw.get("entry_url") and _own_guid(raw):  # listed twice in one fetch
+            urls_by_guid()[_item_key(raw), raw["guid"]] = key
         match = dict(matcher(raw, spec, mall=mall))
         # a matcher may name anything: what becomes a store key is made safe first
         named = (
