@@ -199,6 +199,18 @@ def test_entries_whose_fragments_move_are_known_by_their_guid():
     assert len(titles) == len(set(titles))
 
 
+def test_entries_whose_guid_is_a_place_on_the_page_are_known_when_their_links_move():
+    runs = [[_item(f"e{n}", n, fragment=f"r{run}-{n}", guid=f"{PAGE}#id{n}") for n in (1, 2)] for run in range(4)]
+    assert _kept(memory_mall(), *runs) == [2, 0, 0, 0]
+
+
+@pytest.mark.parametrize("guid", ["http://tool.example.org: v2", "https://[2026-01-05] release", "http://[x", "https://a.example.org:99999999/"])
+def test_a_malformed_guid_does_not_cost_the_entries_around_it(guid):
+    run = [_item("v3", 3, fragment="v3", guid="g3"), _item("v2", 2, fragment="v2", guid=guid), _item("v1", 1, fragment="v1", guid="g1")]
+    other = _item("other", 1, fragment="x", guid="g0").replace(f"{PAGE}#x", "https://tool.example.org/other")
+    assert _kept(memory_mall(), [*run, other], [*run, other]) == [4, 0]
+
+
 def test_one_entry_listed_twice_in_a_fetch_is_one_item():
     assert _kept(memory_mall(), [_item("A", 1, fragment=f"rss-{n}", guid="g") for n in (1, 2)]) == [1]
 

@@ -112,7 +112,16 @@ def _own_guid(raw: dict) -> str | None:
     """The ``guid`` of a feed entry, or ``None`` when it is only its page's URL, which
     some feeds give to every entry on that page."""
     guid = str(raw.get("guid") or "")
-    return guid if guid and _item_key({"url": guid}) != _item_key(raw) else None
+    try:
+        is_page = _item_key({"url": guid}) == _item_key(raw)
+    except ValueError:  # a malformed URL still names the entry
+        is_page = False
+    return None if is_page or not guid else guid
+
+
+def _names_entry(raw: dict) -> bool:
+    """Whether the ``guid`` can find a stored entry whose fragment changed."""
+    return "#" in str(raw.get("guid") or "") or _own_guid(raw) is not None
 
 
 def _same_entry(stored: dict, raw: dict) -> bool:
@@ -183,8 +192,9 @@ def _own_key(raw: dict, mall, *, source_id, shared, urls_by_guid) -> str:
         distinct = key in shared or stored.get("source") == source_id
     if not distinct:
         return key
-    guid = _own_guid(raw)
-    return urls_by_guid().get((key, guid), entry_url) if guid else entry_url
+    if not _names_entry(raw):
+        return entry_url
+    return urls_by_guid().get((key, raw["guid"]), entry_url)
 
 
 def _observe_entities(entities_store, spec, item, *, now):
@@ -225,7 +235,8 @@ def _store_new_items(raw_items, spec, source, mall, *, matcher, now, run):
         if identifier in mall["items"] or identifier in mall["dropped"]:
             continue
         run["new"] += 1
-        if key == raw.get("entry_url") and _own_guid(raw):  # listed twice in one fetch
+        if key == raw.get("entry_url") and _names_entry(raw):
+            # the same entry may be listed twice in one fetch
             urls_by_guid()[_item_key(raw), raw["guid"]] = key
         match = dict(matcher(raw, spec, mall=mall))
         # a matcher may name anything: what becomes a store key is made safe first
