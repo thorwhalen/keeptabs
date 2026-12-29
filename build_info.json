@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T04:49:10Z",
+  "built_at": "2026-12-29T21:01:35Z",
   "package": {
     "name": "keeptabs",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "display_name": "keeptabs",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "81b2c5604be872bac164a18da7751fa6563ed6e0",
-    "short_commit": "81b2c56",
+    "commit": "94f613273bec906905effe216fd1768c6f6acf8b",
+    "short_commit": "94f6132",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/keeptabs",
-    "commit_url": "https://github.com/thorwhalen/keeptabs/commit/81b2c5604be872bac164a18da7751fa6563ed6e0",
+    "commit_url": "https://github.com/thorwhalen/keeptabs/commit/94f613273bec906905effe216fd1768c6f6acf8b",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/keeptabs",
-    "sha": "81b2c5604be872bac164a18da7751fa6563ed6e0",
+    "sha": "94f613273bec906905effe216fd1768c6f6acf8b",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51512079026",
-    "run_url": "https://github.com/thorwhalen/keeptabs/actions/runs/51512079026",
+    "run_id": "52612639480",
+    "run_url": "https://github.com/thorwhalen/keeptabs/actions/runs/52612639480",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.32",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.10",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/keeptabs && cd keeptabs\ngit checkout 81b2c5604be872bac164a18da7751fa6563ed6e0\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/keeptabs && cd keeptabs\ngit checkout 94f613273bec906905effe216fd1768c6f6acf8b\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.9) is behind the latest release on PyPI (0.0.10): `pip install keeptabs` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }

@@ -26,22 +26,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=933dc1fd" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=f7cdbf68"></script>
+    <script src="../../_static/documentation_options.js?v=a83ce22a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.9" />
+  <meta name="docsearch:version" content="0.0.10" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -433,7 +433,8 @@ window.runMermaid = runMermaid;</script>
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -448,7 +449,7 @@ window.runMermaid = runMermaid;</script>
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -517,10 +518,10 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -562,10 +563,10 @@ window.runMermaid = runMermaid;</script>
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -719,9 +720,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">systemd timer, a loop) and a missed run is simply caught up by the next one.</span>
 <span class="sd">"""</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span><span class="p">,</span> <span class="n">nullcontext</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">timedelta</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span><span class="p">,</span> <span class="n">partial</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.digest</span><span class="w"> </span><span class="kn">import</span> <span class="n">scheduled_digest</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.fetchers</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_FETCHERS</span><span class="p">,</span> <span class="n">http_get</span> <span class="k">as</span> <span class="n">default_http_get</span>
@@ -839,6 +841,95 @@ window.runMermaid = runMermaid;</script>
     <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_own_guid</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``guid`` of a feed entry, or ``None`` when it is only its page's URL, which</span>
+<span class="sd">    some feeds give to every entry on that page."""</span>
+    <span class="n">guid</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"guid"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">is_page</span> <span class="o">=</span> <span class="n">_item_key</span><span class="p">({</span><span class="s2">"url"</span><span class="p">:</span> <span class="n">guid</span><span class="p">})</span> <span class="o">==</span> <span class="n">_item_key</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># a malformed URL still names the entry</span>
+        <span class="n">is_page</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">is_page</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">guid</span> <span class="k">else</span> <span class="n">guid</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_names_entry</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the ``guid`` can find a stored entry whose fragment changed."""</span>
+    <span class="k">return</span> <span class="s2">"#"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"guid"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="n">_own_guid</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_same_entry</span><span class="p">(</span><span class="n">stored</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">raw</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether the item stored under a page's plain URL is this feed entry.</span>
+
+<span class="sd">    The link with its fragment, or the ``guid``, says so. Without them the title and</span>
+<span class="sd">    the date do, and for an item stored without its fragment (by an earlier version)</span>
+<span class="sd">    one of the two is enough, so that an entry edited since is not delivered twice.</span>
+<span class="sd">    """</span>
+    <span class="n">agree</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="nb">bool</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">))</span> <span class="ow">and</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">==</span> <span class="n">raw</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"published"</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_url"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"entry_url"</span><span class="p">]</span> <span class="o">==</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"entry_url"</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">elif</span> <span class="nb">all</span><span class="p">(</span><span class="n">agree</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="n">_own_guid</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="ow">and</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"guid"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"guid"</span><span class="p">]</span> <span class="o">==</span> <span class="n">stored</span><span class="p">[</span><span class="s2">"guid"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="s2">"#"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"guid"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">and</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"guid"</span><span class="p">]</span> <span class="o">==</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"guid"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">agree</span><span class="p">)</span> <span class="k">if</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_url"</span><span class="p">)</span> <span class="k">else</span> <span class="nb">any</span><span class="p">(</span><span class="n">agree</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_shared_urls</span><span class="p">(</span><span class="n">raw_items</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The keys that several entries of one fetch share while their fragments differ."""</span>
+    <span class="n">links</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">raw</span><span class="p">[</span><span class="s2">"entry_url"</span><span class="p">]:</span> <span class="n">_item_key</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">raw_items</span> <span class="k">if</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_url"</span><span class="p">)</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">Counter</span><span class="p">(</span><span class="n">links</span><span class="o">.</span><span class="n">values</span><span class="p">())</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">count</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_urls_by_guid</span><span class="p">(</span><span class="n">mall</span><span class="p">,</span> <span class="n">source_id</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The entries of a source that were stored with their fragment: page and guid to URL."""</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="p">(</span><span class="n">_item_key</span><span class="p">(</span><span class="n">item</span><span class="p">),</span> <span class="n">item</span><span class="p">[</span><span class="s2">"guid"</span><span class="p">]):</span> <span class="n">item</span><span class="p">[</span><span class="s2">"url"</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">store</span> <span class="ow">in</span> <span class="p">(</span><span class="n">mall</span><span class="p">[</span><span class="s2">"items"</span><span class="p">],</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"dropped"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">store</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">==</span> <span class="n">source_id</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_url"</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"guid"</span><span class="p">)</span>
+    <span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_own_key</span><span class="p">(</span><span class="n">raw</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">mall</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source_id</span><span class="p">,</span> <span class="n">shared</span><span class="p">,</span> <span class="n">urls_by_guid</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The key of a raw item: its URL without the fragment, so that one page is one item</span>
+<span class="sd">    however it was linked, except for a feed entry that is one of several on that page</span>
+<span class="sd">    (a changelog's ``page#v1``, ``page#v2``), which keeps its fragment.</span>
+
+<span class="sd">    An entry stored under the plain URL before a second one appeared keeps that key, and</span>
+<span class="sd">    one whose fragment changed while its ``guid`` did not keeps the key it has.</span>
+<span class="sd">    ``urls_by_guid()`` gives those (it reads the stores, so it is called only for an</span>
+<span class="sd">    entry not found otherwise).</span>
+<span class="sd">    """</span>
+    <span class="n">key</span><span class="p">,</span> <span class="n">entry_url</span> <span class="o">=</span> <span class="n">_item_key</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_url"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">entry_url</span> <span class="ow">or</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"key"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">key</span>
+    <span class="n">own_id</span><span class="p">,</span> <span class="n">plain_id</span> <span class="o">=</span> <span class="n">item_id</span><span class="p">(</span><span class="n">entry_url</span><span class="p">),</span> <span class="n">item_id</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">own_id</span> <span class="ow">in</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"items"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">own_id</span> <span class="ow">in</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"dropped"</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="n">entry_url</span>
+    <span class="n">stored</span> <span class="o">=</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"items"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">plain_id</span><span class="p">)</span> <span class="ow">or</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"dropped"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">plain_id</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">stored</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">distinct</span> <span class="o">=</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">shared</span>
+    <span class="k">elif</span> <span class="n">_same_entry</span><span class="p">(</span><span class="n">stored</span><span class="p">,</span> <span class="n">raw</span><span class="p">):</span>
+        <span class="n">distinct</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">distinct</span> <span class="o">=</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">shared</span> <span class="ow">or</span> <span class="n">stored</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">==</span> <span class="n">source_id</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">distinct</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">key</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_names_entry</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">entry_url</span>
+    <span class="k">return</span> <span class="n">urls_by_guid</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">key</span><span class="p">,</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"guid"</span><span class="p">]),</span> <span class="n">entry_url</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_observe_entities</span><span class="p">(</span><span class="n">entities_store</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
     <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">entity</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">entity</span> <span class="k">for</span> <span class="n">entity</span> <span class="ow">in</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"entities"</span><span class="p">]}</span>
     <span class="k">for</span> <span class="n">entity_id</span> <span class="ow">in</span> <span class="n">item</span><span class="p">[</span><span class="s2">"entities"</span><span class="p">]:</span>
@@ -863,15 +954,23 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_store_new_items</span><span class="p">(</span><span class="n">raw_items</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">mall</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">matcher</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">run</span><span class="p">):</span>
+    <span class="n">raw_items</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">raw_items</span><span class="p">)</span>
+    <span class="n">shared</span> <span class="o">=</span> <span class="n">_shared_urls</span><span class="p">(</span><span class="n">raw_items</span><span class="p">)</span>
+    <span class="n">urls_by_guid</span> <span class="o">=</span> <span class="n">lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="kc">None</span><span class="p">)(</span><span class="n">partial</span><span class="p">(</span><span class="n">_urls_by_guid</span><span class="p">,</span> <span class="n">mall</span><span class="p">,</span> <span class="n">source</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]))</span>
     <span class="k">for</span> <span class="n">raw</span> <span class="ow">in</span> <span class="n">raw_items</span><span class="p">:</span>
         <span class="n">run</span><span class="p">[</span><span class="s2">"fetched"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="n">key</span> <span class="o">=</span> <span class="n">_item_key</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">_own_key</span><span class="p">(</span>
+            <span class="n">raw</span><span class="p">,</span> <span class="n">mall</span><span class="p">,</span> <span class="n">source_id</span><span class="o">=</span><span class="n">source</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="n">shared</span><span class="o">=</span><span class="n">shared</span><span class="p">,</span> <span class="n">urls_by_guid</span><span class="o">=</span><span class="n">urls_by_guid</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="p">:</span>
             <span class="k">continue</span>
         <span class="n">identifier</span> <span class="o">=</span> <span class="n">item_id</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">identifier</span> <span class="ow">in</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"items"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">identifier</span> <span class="ow">in</span> <span class="n">mall</span><span class="p">[</span><span class="s2">"dropped"</span><span class="p">]:</span>
             <span class="k">continue</span>
         <span class="n">run</span><span class="p">[</span><span class="s2">"new"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="n">raw</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_url"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_names_entry</span><span class="p">(</span><span class="n">raw</span><span class="p">):</span>
+            <span class="c1"># the same entry may be listed twice in one fetch</span>
+            <span class="n">urls_by_guid</span><span class="p">()[</span><span class="n">_item_key</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"guid"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">key</span>
         <span class="n">match</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">matcher</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">spec</span><span class="p">,</span> <span class="n">mall</span><span class="o">=</span><span class="n">mall</span><span class="p">))</span>
         <span class="c1"># a matcher may name anything: what becomes a store key is made safe first</span>
         <span class="n">named</span> <span class="o">=</span> <span class="p">(</span>
@@ -1106,9 +1205,9 @@ window.runMermaid = runMermaid;</script>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1120,7 +1219,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

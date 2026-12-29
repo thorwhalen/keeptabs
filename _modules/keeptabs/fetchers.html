@@ -26,22 +26,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=933dc1fd" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=f7cdbf68"></script>
+    <script src="../../_static/documentation_options.js?v=a83ce22a"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.9" />
+  <meta name="docsearch:version" content="0.0.10" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -433,7 +433,8 @@ window.runMermaid = runMermaid;</script>
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -448,7 +449,7 @@ window.runMermaid = runMermaid;</script>
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -517,10 +518,10 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -562,10 +563,10 @@ window.runMermaid = runMermaid;</script>
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -726,7 +727,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">  must not log those arguments: they can hold a credential,</span>
 <span class="sd">- ``items`` are raw item dicts with at least ``url`` and ``title``; an item may</span>
 <span class="sd">  also carry a ``key``, which then identifies it instead of its URL (a watched page</span>
-<span class="sd">  keeps one item per version of the same URL).</span>
+<span class="sd">  keeps one item per version of the same URL), or an ``entry_url``, its URL with the</span>
+<span class="sd">  fragment kept, which tells apart the entries of one feed that link to one page.</span>
 
 <span class="sd">:data:`DEFAULT_FETCHERS` maps a source kind to its fetcher. Pass your own mapping</span>
 <span class="sd">to :func:`keeptabs.engine.tick` to add a kind or replace one. A spec may use any</span>
@@ -741,10 +743,11 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.error</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">timedelta</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">html</span><span class="w"> </span><span class="kn">import</span> <span class="n">unescape</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote_plus</span><span class="p">,</span> <span class="n">urlparse</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote_plus</span><span class="p">,</span> <span class="n">urldefrag</span><span class="p">,</span> <span class="n">urlparse</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">item_id</span><span class="p">,</span> <span class="n">to_datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">keeptabs.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">canonical_url</span><span class="p">,</span> <span class="n">isoformat</span><span class="p">,</span> <span class="n">item_id</span><span class="p">,</span> <span class="n">to_datetime</span><span class="p">,</span> <span class="n">utcnow</span>
 
 <span class="n">USER_AGENT</span> <span class="o">=</span> <span class="s2">"keeptabs (+https://github.com/thorwhalen/keeptabs)"</span>
 <span class="n">HTTP_TIMEOUT_SECONDS</span> <span class="o">=</span> <span class="mi">30</span>
@@ -752,6 +755,8 @@ window.runMermaid = runMermaid;</script>
 <span class="n">HACKERNEWS_API</span> <span class="o">=</span> <span class="s2">"https://hn.algolia.com/api/v1/search_by_date"</span>
 <span class="n">GOOGLE_NEWS_RSS</span> <span class="o">=</span> <span class="s2">"https://news.google.com/rss/search"</span>
 <span class="n">GITHUB</span> <span class="o">=</span> <span class="s2">"https://github.com"</span>
+<span class="c1"># a message can arrive days after the date its sender wrote on it</span>
+<span class="n">EMAIL_OVERLAP_DAYS</span> <span class="o">=</span> <span class="mi">3</span>
 
 <span class="n">_TAG_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;[^&gt;]+&gt;"</span><span class="p">)</span>
 <span class="n">_SPACE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">)</span>
@@ -895,7 +900,25 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">response</span><span class="p">,</span> <span class="n">new_state</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_parse_feed</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_entry_url</span><span class="p">(</span><span class="n">link</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``entry_url`` of a feed entry whose link has a fragment, else nothing.</span>
+
+<span class="sd">    &gt;&gt;&gt; _entry_url('https://example.com/changelog/#v2')</span>
+<span class="sd">    {'entry_url': 'https://example.com/changelog#v2'}</span>
+<span class="sd">    &gt;&gt;&gt; _entry_url('https://example.com/changelog')</span>
+<span class="sd">    {}</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">fragment</span> <span class="o">=</span> <span class="n">urldefrag</span><span class="p">(</span><span class="n">link</span><span class="p">)</span><span class="o">.</span><span class="n">fragment</span>
+        <span class="k">if</span> <span class="n">fragment</span> <span class="ow">and</span> <span class="n">link</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"http"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">{</span><span class="s2">"entry_url"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">canonical_url</span><span class="p">(</span><span class="n">link</span><span class="p">)</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">fragment</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># a malformed link must not cost the entries around it</span>
+        <span class="k">pass</span>
+    <span class="k">return</span> <span class="p">{}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_parse_feed</span><span class="p">(</span><span class="n">body</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``(items, format)`` of a reply; the format is empty when it is not a feed."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">feedparser</span>  <span class="c1"># imported here so that importing keeptabs stays cheap</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">published</span><span class="p">(</span><span class="n">entry</span><span class="p">):</span>
@@ -904,7 +927,8 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="s2">"</span><span class="si">%04d</span><span class="s2">-</span><span class="si">%02d</span><span class="s2">-</span><span class="si">%02d</span><span class="s2">T</span><span class="si">%02d</span><span class="s2">:</span><span class="si">%02d</span><span class="s2">:</span><span class="si">%02d</span><span class="s2">+00:00"</span> <span class="o">%</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">parsed</span><span class="p">[:</span><span class="mi">6</span><span class="p">])</span>
 
-    <span class="k">return</span> <span class="p">[</span>
+    <span class="n">parsed</span> <span class="o">=</span> <span class="n">feedparser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="n">items</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">{</span>
             <span class="s2">"url"</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"link"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
             <span class="s2">"title"</span><span class="p">:</span> <span class="n">strip_html</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
@@ -912,23 +936,35 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"published"</span><span class="p">:</span> <span class="n">published</span><span class="p">(</span><span class="n">entry</span><span class="p">),</span>
             <span class="s2">"author"</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">),</span>
             <span class="s2">"guid"</span><span class="p">:</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">),</span>
+            <span class="o">**</span><span class="n">_entry_url</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"link"</span><span class="p">]),</span>
         <span class="p">}</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">feedparser</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="o">.</span><span class="n">entries</span>
+        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">parsed</span><span class="o">.</span><span class="n">entries</span>
         <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"link"</span><span class="p">)</span>
     <span class="p">]</span>
+    <span class="k">return</span> <span class="n">items</span><span class="p">,</span> <span class="n">parsed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"version"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="s2">"unknown"</span> <span class="k">if</span> <span class="n">parsed</span><span class="o">.</span><span class="n">entries</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_fetch_feed_url</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="p">):</span>
-    <span class="n">response</span><span class="p">,</span> <span class="n">new_state</span> <span class="o">=</span> <span class="n">_conditional_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">http_get</span><span class="p">)</span>
+    <span class="c1"># validators are sent only for a reply that was read as a feed: "not modified" would</span>
+    <span class="c1"># otherwise vouch for a page that is not one</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="n">state</span> <span class="k">if</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="n">response</span><span class="p">,</span> <span class="n">new_state</span> <span class="o">=</span> <span class="n">_conditional_get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">known</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">http_get</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="mi">304</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">[],</span> <span class="n">new_state</span>
-    <span class="k">return</span> <span class="n">_parse_feed</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">)[:</span> <span class="n">source</span><span class="p">[</span><span class="s2">"max_items"</span><span class="p">]],</span> <span class="n">new_state</span>
+    <span class="n">items</span><span class="p">,</span> <span class="n">new_state</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_parse_feed</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">body</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">new_state</span><span class="p">[</span><span class="s2">"format"</span><span class="p">]:</span>
+        <span class="n">kind</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">headers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"content-type"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"no content type"</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">urlparse</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">netloc</span><span class="si">}</span><span class="s2"> answered with something that is not a feed (</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">). "</span>
+            <span class="s2">"The feed may have moved: look for its new address on the site."</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">items</span><span class="p">[:</span> <span class="n">source</span><span class="p">[</span><span class="s2">"max_items"</span><span class="p">]],</span> <span class="n">new_state</span>
 
 
 <div class="viewcode-block" id="fetch_feed">
 <a class="viewcode-back" href="../../_autosummary/keeptabs.fetchers.html#keeptabs.fetch_feed">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fetch_feed</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">http_get</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""An RSS, Atom or JSON feed at ``source['url']``."""</span>
+<span class="w">    </span><span class="sd">"""An RSS or Atom feed at ``source['url']``."""</span>
     <span class="k">return</span> <span class="n">_fetch_feed_url</span><span class="p">(</span><span class="n">source</span><span class="p">[</span><span class="s2">"url"</span><span class="p">],</span> <span class="n">source</span><span class="p">,</span> <span class="n">state</span><span class="o">=</span><span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="n">http_get</span><span class="p">)</span></div>
 
 
@@ -1011,17 +1047,36 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">correspond_tools</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span> <span class="n">since</span><span class="o">=</span><span class="n">since</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="n">limit</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_mail_since</span><span class="p">(</span><span class="n">cursor</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">now</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""When to read mail from: :data:`EMAIL_OVERLAP_DAYS` before the cursor. ``None``, as</span>
+<span class="sd">    on a first fetch, for a cursor in the future: it says nothing about what was read.</span>
+
+<span class="sd">    &gt;&gt;&gt; now = to_datetime('2026-01-08')</span>
+<span class="sd">    &gt;&gt;&gt; _mail_since('2026-01-07T00:00:00+00:00', now=now)</span>
+<span class="sd">    '2026-01-04T00:00:00+00:00'</span>
+<span class="sd">    &gt;&gt;&gt; _mail_since('2027-01-07T00:00:00+00:00', now=now), _mail_since(None, now=now)</span>
+<span class="sd">    (None, None)</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cursor</span> <span class="ow">or</span> <span class="n">to_datetime</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">now</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">isoformat</span><span class="p">(</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">cursor</span><span class="p">)</span> <span class="o">-</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">EMAIL_OVERLAP_DAYS</span><span class="p">))</span>
+
+
 <div class="viewcode-block" id="fetch_email">
 <a class="viewcode-back" href="../../_autosummary/keeptabs.fetchers.html#keeptabs.fetch_email">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">fetch_email</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">read_mail</span><span class="o">=</span><span class="n">_read_mail</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_email</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">state</span><span class="p">,</span> <span class="n">http_get</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">read_mail</span><span class="o">=</span><span class="n">_read_mail</span><span class="p">,</span> <span class="n">now</span><span class="o">=</span><span class="n">utcnow</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Newsletter issues in the inbox, from ``source['sender']`` (all mail if empty).</span>
 
-<span class="sd">    Each message becomes one item, carrying the links found in its body. The</span>
-<span class="sd">    cursor is the time of the newest message seen.</span>
+<span class="sd">    Each message becomes one item, carrying the links found in its body. The cursor is</span>
+<span class="sd">    the date of the newest message seen, never later than now, and each fetch looks</span>
+<span class="sd">    :data:`EMAIL_OVERLAP_DAYS` back from it: that date is the sender's, so it can be</span>
+<span class="sd">    wrong, and mail can arrive late. The engine stores each message once.</span>
 <span class="sd">    """</span>
+    <span class="n">now</span> <span class="o">=</span> <span class="n">now</span><span class="p">()</span>
+    <span class="n">since</span> <span class="o">=</span> <span class="n">_mail_since</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"since"</span><span class="p">),</span> <span class="n">now</span><span class="o">=</span><span class="n">now</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">read_mail</span><span class="p">(</span>
         <span class="sa">f</span><span class="s2">"email:</span><span class="si">{</span><span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'sender'</span><span class="p">)</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">''</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="n">since</span><span class="o">=</span><span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"since"</span><span class="p">),</span>
+        <span class="n">since</span><span class="o">=</span><span class="n">since</span><span class="p">,</span>
         <span class="n">limit</span><span class="o">=</span><span class="n">source</span><span class="p">[</span><span class="s2">"max_items"</span><span class="p">],</span>
     <span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ok"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
@@ -1030,7 +1085,7 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
     <span class="n">messages</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"messages"</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="n">result</span>
     <span class="n">items</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">newest</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"since"</span><span class="p">)</span>
+    <span class="n">newest</span> <span class="o">=</span> <span class="n">to_datetime</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="s2">"since"</span><span class="p">])</span> <span class="k">if</span> <span class="n">since</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
         <span class="n">native</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"native"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
         <span class="n">body</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"body"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">message</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"text"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
@@ -1051,9 +1106,10 @@ window.runMermaid = runMermaid;</script>
                 <span class="s2">"links"</span><span class="p">:</span> <span class="n">extract_links</span><span class="p">(</span><span class="n">native</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"html"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">body</span><span class="p">)[:</span><span class="mi">200</span><span class="p">],</span>
             <span class="p">}</span>
         <span class="p">)</span>
-        <span class="k">if</span> <span class="n">sent_at</span> <span class="ow">and</span> <span class="p">(</span><span class="n">newest</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">to_datetime</span><span class="p">(</span><span class="n">sent_at</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">to_datetime</span><span class="p">(</span><span class="n">newest</span><span class="p">)):</span>
-            <span class="n">newest</span> <span class="o">=</span> <span class="n">sent_at</span>
-    <span class="k">return</span> <span class="n">items</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="n">state</span><span class="p">,</span> <span class="s2">"since"</span><span class="p">:</span> <span class="n">newest</span><span class="p">}</span></div>
+        <span class="k">if</span> <span class="n">sent_at</span><span class="p">:</span>
+            <span class="n">sent</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">sent_at</span><span class="p">),</span> <span class="n">now</span><span class="p">)</span>
+            <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">newest</span> <span class="ow">or</span> <span class="n">sent</span><span class="p">,</span> <span class="n">sent</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">items</span><span class="p">,</span> <span class="p">{</span><span class="o">**</span><span class="n">state</span><span class="p">,</span> <span class="s2">"since"</span><span class="p">:</span> <span class="n">isoformat</span><span class="p">(</span><span class="n">newest</span><span class="p">)</span> <span class="k">if</span> <span class="n">newest</span> <span class="k">else</span> <span class="kc">None</span><span class="p">}</span></div>
 
 
 
@@ -1109,9 +1165,9 @@ window.runMermaid = runMermaid;</script>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1123,7 +1179,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

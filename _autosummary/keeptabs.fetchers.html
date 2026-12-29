@@ -29,22 +29,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=933dc1fd" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=f7cdbf68"></script>
+    <script src="../_static/documentation_options.js?v=a83ce22a"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.9" />
+  <meta name="docsearch:version" content="0.0.10" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -80,7 +80,8 @@
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../search.html"
@@ -95,7 +96,7 @@
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -164,10 +165,10 @@
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -209,10 +210,10 @@
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -412,7 +413,8 @@ so a replacement that predates them still serves every other kind. A replacement
 must not log those arguments: they can hold a credential,</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">items</span></code> are raw item dicts with at least <code class="docutils literal notranslate"><span class="pre">url</span></code> and <code class="docutils literal notranslate"><span class="pre">title</span></code>; an item may
 also carry a <code class="docutils literal notranslate"><span class="pre">key</span></code>, which then identifies it instead of its URL (a watched page
-keeps one item per version of the same URL).</p></li>
+keeps one item per version of the same URL), or an <code class="docutils literal notranslate"><span class="pre">entry_url</span></code>, its URL with the
+fragment kept, which tells apart the entries of one feed that link to one page.</p></li>
 </ul>
 <p><code class="xref py py-data docutils literal notranslate"><span class="pre">DEFAULT_FETCHERS</span></code> maps a source kind to its fetcher. Pass your own mapping
 to <a class="reference internal" href="keeptabs.engine.html#keeptabs.engine.tick" title="keeptabs.engine.tick"><code class="xref py py-func docutils literal notranslate"><span class="pre">keeptabs.engine.tick()</span></code></a> to add a kind or replace one. A spec may use any
@@ -435,7 +437,7 @@ escaped again where it is rendered (<a class="reference internal" href="keeptabs
 <td><p>Newsletter issues in the inbox, from <code class="docutils literal notranslate"><span class="pre">source['sender']</span></code> (all mail if empty).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_feed" title="keeptabs.fetchers.fetch_feed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_feed</span></code></a>(source, *, state[, http_get])</p></td>
-<td><p>An RSS, Atom or JSON feed at <code class="docutils literal notranslate"><span class="pre">source['url']</span></code>.</p></td>
+<td><p>An RSS or Atom feed at <code class="docutils literal notranslate"><span class="pre">source['url']</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#keeptabs.fetchers.fetch_github_releases" title="keeptabs.fetchers.fetch_github_releases"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_github_releases</span></code></a>(source, *, state[, ...])</p></td>
 <td><p>The releases of the repository <code class="docutils literal notranslate"><span class="pre">source['repo']</span></code> (<code class="docutils literal notranslate"><span class="pre">owner/name</span></code>).</p></td>
@@ -506,16 +508,18 @@ can carry a key); <code class="docutils literal notranslate"><span class="pre">R
 
 <dl class="py function">
 <dt class="sig sig-object py" id="keeptabs.fetchers.fetch_email">
-<span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">fetch_email</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">http_get</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_mail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_read_mail&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#fetch_email"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.fetch_email" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">fetch_email</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">http_get</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">read_mail</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_read_mail&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">now</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">utcnow&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#fetch_email"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.fetch_email" title="Link to this definition">#</a></dt>
 <dd><p>Newsletter issues in the inbox, from <code class="docutils literal notranslate"><span class="pre">source['sender']</span></code> (all mail if empty).</p>
-<p>Each message becomes one item, carrying the links found in its body. The
-cursor is the time of the newest message seen.</p>
+<p>Each message becomes one item, carrying the links found in its body. The cursor is
+the date of the newest message seen, never later than now, and each fetch looks
+<code class="xref py py-data docutils literal notranslate"><span class="pre">EMAIL_OVERLAP_DAYS</span></code> back from it: that date is the sender’s, so it can be
+wrong, and mail can arrive late. The engine stores each message once.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="keeptabs.fetchers.fetch_feed">
 <span class="sig-prename descclassname"><span class="pre">keeptabs.fetchers.</span></span><span class="sig-name descname"><span class="pre">fetch_feed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">http_get</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">http_get&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/keeptabs/fetchers.html#fetch_feed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#keeptabs.fetchers.fetch_feed" title="Link to this definition">#</a></dt>
-<dd><p>An RSS, Atom or JSON feed at <code class="docutils literal notranslate"><span class="pre">source['url']</span></code>.</p>
+<dd><p>An RSS or Atom feed at <code class="docutils literal notranslate"><span class="pre">source['url']</span></code>.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -664,9 +668,9 @@ come back to life.</p>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -678,7 +682,7 @@ come back to life.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>
